@@ -1,20 +1,15 @@
-// Inicio de sesión (index.html).
+// Inicio de sesión del sistema.
 
 let camposLogin = ["correoLogin", "contrasenaLogin"];
 
+// Guarda los datos públicos del usuario y abre el inicio.
 function iniciarSesion(usuario) {
-  let sesion = {
-    nombre: usuario.nombre,
-    apellidos: usuario.apellidos,
-    correo: usuario.correoInstitucional,
-    rol: usuario.rol,
-    imagen: usuario.imagen || "A1"
-  };
-  guardarSesion(sesion);
+  guardarSesion(usuario);
   window.location.href = "pages/inicio.html";
 }
 
-function ingresar(evento) {
+// Iniciar sesión con correo y contraseña.
+async function ingresar(evento) {
   evento.preventDefault();
   ocultarMensaje("mensajeLogin");
 
@@ -24,20 +19,84 @@ function ingresar(evento) {
 
   let correo = document.getElementById("correoLogin").value.trim();
   let contrasena = document.getElementById("contrasenaLogin").value;
-  let usuario = buscarPorCorreo(correo);
 
-  if (usuario !== null && cumplePolitica(contrasena) && usuario.contrasena === btoa(contrasena)) {
-    // Un usuario inactivo no puede ingresar.
-    if (usuario.estado === "Inactivo") {
-      mostrarMensaje("mensajeLogin", "Tu usuario está inactivo. Contacta al administrador.", "error");
-      return;
-    }
-    iniciarSesion(usuario);
-  } else {
-    mostrarMensaje("mensajeLogin", "Correo o contraseña incorrectos.", "error");
+  try {
+    let respuesta = await pedirApi("POST", "/sesiones/login", {
+      correo,
+      contrasena
+    });
+
+    iniciarSesion(respuesta.usuario);
+
+  } catch (error) {
+    mostrarMensaje("mensajeLogin", error.message, "error");
   }
 }
 
-cargarAdministrador();
+// Iniciar sesión con Google.
+async function ingresarConGoogle(respuestaGoogle) {
+  ocultarMensaje("mensajeLogin");
+
+  try {
+    let respuesta = await pedirApi("POST", "/sesiones/google", {
+      credential: respuestaGoogle.credential
+    });
+
+    iniciarSesion(respuesta.usuario);
+
+  } catch (error) {
+    mostrarMensaje("mensajeLogin", error.message, "error");
+  }
+}
+
+// Configura el botón oficial de Google.
+async function configurarGoogle() {
+  let contenedor = document.getElementById("googleButtonContainer");
+
+  try {
+    let configuracion = await pedirApi(
+      "GET",
+      "/sesiones/configuracion-google"
+    );
+
+    if (!configuracion.clientId) {
+      contenedor.classList.add("oculto");
+      return;
+    }
+
+    if (!window.google || !window.google.accounts) {
+      throw new Error("No se pudo cargar Google.");
+    }
+
+    window.google.accounts.id.initialize({
+      client_id: configuracion.clientId,
+      callback: ingresarConGoogle
+    });
+
+    window.google.accounts.id.renderButton(contenedor, {
+      type: "standard",
+      theme: "outline",
+      size: "large",
+      text: "continue_with",
+      shape: "rectangular",
+      width: 350
+    });
+
+  } catch (error) {
+    contenedor.classList.add("oculto");
+    mostrarMensaje(
+      "mensajeLogin",
+      "No se pudo configurar el inicio de sesión con Google.",
+      "error"
+    );
+  }
+}
+
 agregarEventosBlur(camposLogin);
-document.getElementById("formLogin").addEventListener("submit", ingresar);
+
+document.getElementById("formLogin").addEventListener(
+  "submit",
+  ingresar
+);
+
+configurarGoogle();
