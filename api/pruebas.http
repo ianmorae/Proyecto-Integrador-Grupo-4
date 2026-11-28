@@ -495,3 +495,51 @@ Content-Type: application/json
   "nombre": "Otra carrera",
   "escuela": "ESC-01"
 }
+
+### 65. Niveles de complejidad: listar
+GET {{api}}/nivelesComplejidad
+
+### 66. Niveles de complejidad: obtener uno por su id
+GET {{api}}/nivelesComplejidad/1
+
+### 67. Niveles de complejidad: uno que no existe, debe responder 404
+GET {{api}}/nivelesComplejidad/999
+
+### 68. Niveles de complejidad: registrar
+POST {{api}}/nivelesComplejidad
+Content-Type: application/json
+
+{
+  "nombre": "Experto",
+  "nivel": "Avanzado",
+  "descripcion": "Para profesionales con experiencia en el tema."
+}
+
+### 69. Niveles de complejidad: registrar sin descripción, debe responder 400
+POST {{api}}/nivelesComplejidad
+Content-Type: application/json
+
+{
+  "nombre": "Sin descripción",
+  "nivel": "Básico"
+}
+
+### 70. Niveles de complejidad: nivel que no está en la lista, debe responder 400
+POST {{api}}/nivelesComplejidad
+Content-Type: application/json
+
+{
+  "nombre": "Otro nivel",
+  "nivel": "Experto",
+  "descripcion": "Nivel que no existe."
+}
+
+### 71. Niveles de complejidad: nombre repetido, debe responder 409
+POST {{api}}/nivelesComplejidad
+Content-Type: application/json
+
+{
+  "nombre": "básico",
+  "nivel": "Básico",
+  "descripcion": "Repetido."
+}

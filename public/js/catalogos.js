@@ -570,6 +570,18 @@ cargarCertificaciones();
 // ===== RF-30: Nivel de complejidad =====
 let opcionesNivel = ["Básico", "Intermedio", "Avanzado", "Certificación", "Nivel variable"];
 let camposNivel = ["nombreNivel", "tipoNivel", "descripcionNivel"];
+let nivelesApi = [];
+
+async function cargarNiveles() {
+  try {
+    nivelesApi = await pedirApi("GET", "/nivelesComplejidad");
+  } catch (error) {
+    nivelesApi = [];
+    mostrarMensaje("mensajeNivel", "No se pudieron cargar los niveles de complejidad.", "error");
+  }
+  mostrarCodigoNivel();
+  dibujarNiveles();
+}
 
 function cargarOpcionesNivel() {
   let lista = document.getElementById("tipoNivel");
@@ -605,7 +617,7 @@ function siguienteCodigoNivel(niveles) {
 }
 
 function mostrarCodigoNivel() {
-  document.getElementById("codigoNivel").value = siguienteCodigoNivel(obtenerNiveles());
+  document.getElementById("codigoNivel").value = siguienteCodigoNivel(nivelesApi);
 }
 
 function limpiarFormularioNivel() {
@@ -626,7 +638,7 @@ function coincideNivel(nivel, texto) {
 }
 
 function dibujarNiveles() {
-  let niveles = obtenerNiveles();
+  let niveles = nivelesApi;
   let texto = document.getElementById("buscarNivel").value.trim().toLowerCase();
   let cuerpo = document.getElementById("tablaNiveles");
   let encontrados = 0;
@@ -680,7 +692,7 @@ async function guardarNivel(evento) {
   }
 
   let campoNombre = document.getElementById("nombreNivel");
-  let niveles = obtenerNiveles();
+  let niveles = nivelesApi;
 
   if (buscarNivel(campoNombre.value.trim(), niveles) !== null) {
     mostrarError(campoNombre, "Ya existe un nivel de complejidad con ese nombre.");
@@ -689,7 +701,6 @@ async function guardarNivel(evento) {
   }
 
   let nivel = {
-    codigo: siguienteCodigoNivel(niveles),
     nombre: campoNombre.value.trim(),
     nivel: document.getElementById("tipoNivel").value,
     descripcion: document.getElementById("descripcionNivel").value.trim()
@@ -699,6 +710,7 @@ async function guardarNivel(evento) {
     let resultado = await pedirApi("POST", "/nivelesComplejidad", nivel);
     limpiarFormularioNivel();
     mostrarMensaje("mensajeNivel", resultado.mensaje, "valido");
+    cargarNiveles();
   } catch (error) {
     mostrarMensaje("mensajeNivel", error.message, "error");
   }
@@ -708,8 +720,7 @@ cargarOpcionesNivel();
 agregarEventosBlur(camposNivel);
 document.getElementById("formNivel").addEventListener("submit", guardarNivel);
 document.getElementById("buscarNivel").addEventListener("input", dibujarNiveles);
-mostrarCodigoNivel();
-dibujarNiveles();
+cargarNiveles();
 
 /* ===== RF-28 y RF-29: Catálogos de cursos ===== */
 
