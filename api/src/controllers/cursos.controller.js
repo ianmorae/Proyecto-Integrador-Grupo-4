@@ -33,17 +33,61 @@ function buscar(id) {
   return cursos.find((curso) => curso._id === id);
 }
 
+// HU-07: Comprueba si el curso pertenece a una escuela del Director.
+function perteneceASuEscuela(curso, usuario) {
+  // El Administrador puede acceder a todos los cursos.
+  if (usuario.rol === 'Administrador') {
+    return true;
+  }
+
+  // Busca la escuela que dirige el usuario.
+  const escuela = escuelas.find(
+    (e) => e.codigo === curso.escuela &&
+      e.director === usuario.correo
+  );
+
+  return Boolean(escuela);
+}
+
 // GET /api/v1/cursos
+// El Director solamente consulta los cursos de su escuela.
 function listar(req, res) {
+  const usuario = req.session.usuario;
+
+  if (usuario.rol === 'Director de Escuela') {
+    const cursosPropios = cursos.filter(
+      (curso) => perteneceASuEscuela(curso, usuario)
+    );
+
+    return res.json(cursosPropios);
+  }
+
+  // Los demás roles autorizados consultan la lista completa.
   res.json(cursos);
 }
 
 // GET /api/v1/cursos/:id
 function obtener(req, res) {
   const curso = buscar(req.params.id);
+
   if (!curso) {
-    return res.status(404).json({ mensaje: 'El curso no existe' });
+    return res.status(404).json({
+      mensaje: 'El curso no existe'
+    });
   }
+
+  const usuario = req.session.usuario;
+
+  // El Director solamente puede consultar cursos de su escuela.
+  if (
+    usuario.rol === 'Director de Escuela' &&
+    !perteneceASuEscuela(curso, usuario)
+  ) {
+    return res.status(403).json({
+      mensaje: 'No tienes permiso para consultar este curso.'
+    });
+  }
+
   res.json(curso);
 }
 
@@ -52,6 +96,22 @@ function crear(req, res) {
   const error = validar(req.body);
   if (error) {
     return res.status(400).json({ mensaje: error });
+  }
+
+    const usuario = req.session.usuario;
+
+  // El Director solamente puede registrar cursos en su propia escuela.
+  if (usuario.rol === 'Director de Escuela') {
+    const escuelaPropia = escuelas.some(
+      (escuela) => escuela.codigo === req.body.escuela &&
+        escuela.director === usuario.correo
+    );
+
+    if (!escuelaPropia) {
+      return res.status(403).json({
+        mensaje: 'No puedes registrar cursos para otra escuela.'
+      });
+    }
   }
 
   // Solo se toman los campos del esquema de la colección cursos.
