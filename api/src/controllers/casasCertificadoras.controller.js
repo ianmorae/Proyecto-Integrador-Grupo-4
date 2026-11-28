@@ -67,4 +67,55 @@ function crear(req, res) {
   res.status(201).json({ mensaje: 'Casa certificadora guardada.', casaCertificadora: casa });
 }
 
-module.exports = { listar, obtener, crear };
+// PUT /api/v1/casasCertificadoras/:id
+function actualizar(req, res) {
+  const casa = buscar(req.params.id);
+
+  if (!casa) {
+    return res.status(404).json({
+      mensaje: 'La casa certificadora no existe'
+    });
+  }
+
+  const error = validar(req.body);
+
+  if (error) {
+    return res.status(400).json({
+      mensaje: error
+    });
+  }
+
+  const codigo = Number(req.body.codigo);
+  const nombre = req.body.nombre.trim();
+
+  // Comprueba que el código no pertenezca a otra casa.
+  const otros = casas.filter(
+    (otra) => otra._id !== casa._id
+  );
+
+  if (otros.some((otra) => otra.codigo === codigo)) {
+    return res.status(409).json({
+      mensaje: 'Ya existe una casa certificadora con ese código'
+    });
+  }
+
+  // Comprueba que el nombre no pertenezca a otra casa.
+  if (otros.some(
+    (otra) => otra.nombre.toLowerCase() === nombre.toLowerCase()
+  )) {
+    return res.status(409).json({
+      mensaje: 'Ya existe una casa certificadora con ese nombre'
+    });
+  }
+
+  // Actualiza los datos de la casa certificadora.
+  casa.codigo = codigo;
+  casa.nombre = nombre;
+
+  res.json({
+    mensaje: 'Casa certificadora actualizada.',
+    casaCertificadora: casa
+  });
+}
+
+module.exports = { listar, obtener, crear, actualizar };
