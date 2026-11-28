@@ -5,9 +5,16 @@ const { requiereRol } = require('../middlewares/autenticacion');
 
 const router = express.Router();
 
+// HU-07: Consulta de cursos.
 router.get('/', controlador.listar);
 router.get('/:id', controlador.obtener);
-router.post('/', controlador.crear);
+
+// HU-07: Administrador y Director de Escuela pueden registrar cursos.
+router.post(
+  '/',
+  requiereRol('Administrador', 'Director de Escuela'),
+  controlador.crear
+);
 
 // HU-20: solamente Administrador y Director de Escuela.
 router.patch(
