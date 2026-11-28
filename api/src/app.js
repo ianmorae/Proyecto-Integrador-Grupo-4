@@ -3,6 +3,9 @@ require('dotenv').config({ quiet: true });
 
 const express = require('express');
 const cors = require('cors');
+const session = require('express-session');
+const sesionesRoutes = require('./routes/sesiones.routes');
+const { requiereSesion } = require('./middlewares/autenticacion');
 const usuariosRoutes = require('./routes/usuarios.routes');
 const escuelasRoutes = require('./routes/escuelas.routes');
 const carrerasRoutes = require('./routes/carreras.routes');
@@ -18,18 +21,40 @@ const manejarErrores = require('./middlewares/manejarErrores');
 const app = express();
 
 // 1. Permite las peticiones del frontend.
-// credentials se usará más adelante, con el inicio de sesión.
-app.use(cors({ origin: process.env.ORIGEN_FRONTEND, credentials: true }));
+app.use(cors({
+  origin: process.env.ORIGEN_FRONTEND || 'http://localhost:3000',
+  credentials: true
+}));
 
-// 2. Lee el JSON que envía el frontend y lo deja en req.body.
+// 2. Lee los datos enviados en formato JSON.
 app.use(express.json());
+
+// 3. Configura las sesiones de los usuarios.
+app.use(session({
+  name: 'sgc.sid',
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    secure: false,
+    sameSite: 'lax',
+    maxAge: 1000 * 60 * 60 * 8
+  }
+}));
 
 // 3. Ruta de prueba: confirma que la API responde.
 app.get('/api/v1', (req, res) => {
   res.json({ mensaje: 'API del Sistema de Gestión Curricular funcionando' });
 });
 
-// 4. Conecta cada grupo de URL con sus rutas.
+// 4. Rutas públicas para iniciar, consultar y cerrar sesiones.
+app.use('/api/v1/sesiones', sesionesRoutes);
+
+// 5. Protege las demás rutas de la API.
+app.use('/api/v1', requiereSesion);
+
+// 6. Conecta cada grupo de URL con sus rutas.
 app.use('/api/v1/usuarios', usuariosRoutes);
 app.use('/api/v1/escuelas', escuelasRoutes);
 app.use('/api/v1/carreras', carrerasRoutes);
