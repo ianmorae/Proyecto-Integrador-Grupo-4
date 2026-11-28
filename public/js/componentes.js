@@ -94,11 +94,10 @@ function crearMenu() {
     opcionMenu("reportes.html", "Reportes") +
     opcionMenu("perfil.html", "Mi perfil");
 
-  if (nombrePagina() === "perfil.html") {
-    html +=
-      '<button type="button" id="btnCerrarSesion" ' +
-      'class="list-group-item list-group-item-action cerrar-sesion">Cerrar sesión</button>';
-  }
+  html +=
+    '<button type="button" id="btnCerrarSesion" ' +
+    'class="list-group-item list-group-item-action cerrar-sesion">' +
+    'Cerrar sesión</button>';
   html += '</div></div>';
 
   menu.innerHTML = html;
@@ -113,3 +112,23 @@ function crearPiePagina() {
 crearEncabezado();
 crearMenu();
 crearPiePagina();
+
+// Cierra la sesión utilizando la API.
+document.getElementById("btnCerrarSesion").addEventListener(
+  "click",
+  async function () {
+
+    try {
+      await pedirApi("DELETE", "/sesiones/actual");
+
+      // Elimina los datos de sesión guardados en el navegador.
+      cerrarSesion();
+
+      // Regresa a la pantalla de inicio de sesión.
+      window.location.href = "../index.html";
+
+    } catch (error) {
+      alert("No se pudo cerrar la sesión. Intenta nuevamente.");
+    }
+  }
+);
