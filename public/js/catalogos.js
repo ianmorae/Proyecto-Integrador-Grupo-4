@@ -227,6 +227,7 @@ let camposSfia = ["nombreSfia"];
 
 // Áreas SFIA que respondió la API.
 let areasSfiaApi = [];
+let idSfiaEditando = "";
 
 // Pide las áreas SFIA a la API y actualiza la tabla.
 async function cargarAreasSfia() {
@@ -281,7 +282,31 @@ function limpiarFormularioSfia() {
     quitarEstadoCampo(document.getElementById(camposSfia[i]));
   }
 
+  idSfiaEditando = "";
+  document.getElementById("tituloFormSfia").textContent = "Nueva área SFIA";
+  document.getElementById("btnCancelarSfia").classList.add("oculto");
   mostrarCodigoSfia();
+}
+
+async function editarAreaSfia(id) {
+  let area;
+
+  try {
+    area = await pedirApi("GET", "/areasSfia/" + id);
+  } catch (error) {
+    mostrarMensaje("mensajeSfia", error.message, "error");
+    return;
+  }
+
+  ocultarMensaje("mensajeSfia");
+  quitarEstadoCampo(document.getElementById("nombreSfia"));
+  idSfiaEditando = area._id;
+  document.getElementById("codigoSfia").value = area.codigo;
+  document.getElementById("nombreSfia").value = area.nombre;
+  document.getElementById("descripcionSfia").value = area.descripcion || "";
+  document.getElementById("tituloFormSfia").textContent = "Editar área SFIA";
+  document.getElementById("btnCancelarSfia").classList.remove("oculto");
+  document.getElementById("nombreSfia").focus();
 }
 
 // Revisa si el código o el nombre contienen el texto buscado.
@@ -312,14 +337,25 @@ function dibujarTablaSfia() {
     let celdaCodigo = document.createElement("td");
     let celdaNombre = document.createElement("td");
     let celdaDescripcion = document.createElement("td");
+    let celdaAcciones = document.createElement("td");
+    let botonEditar = document.createElement("button");
 
     celdaCodigo.textContent = areas[i].codigo;
     celdaNombre.textContent = areas[i].nombre;
     celdaDescripcion.textContent = areas[i].descripcion || "";
 
+    botonEditar.type = "button";
+    botonEditar.className = "btn-enlace";
+    botonEditar.textContent = "Editar";
+    botonEditar.addEventListener("click", function () {
+      editarAreaSfia(areas[i]._id);
+    });
+    celdaAcciones.appendChild(botonEditar);
+
     fila.appendChild(celdaCodigo);
     fila.appendChild(celdaNombre);
     fila.appendChild(celdaDescripcion);
+    fila.appendChild(celdaAcciones);
 
     tabla.appendChild(fila);
   }
@@ -353,7 +389,9 @@ async function guardarAreaSfia(evento) {
   let areas = areasSfiaApi;
 
   // Comprueba que el nombre no esté repetido.
-  if (buscarAreaSfia(campoNombre.value.trim(), areas) !== null) {
+  let repetida = buscarAreaSfia(campoNombre.value.trim(), areas);
+
+  if (repetida !== null && repetida._id !== idSfiaEditando) {
     mostrarError(campoNombre, "Ya existe un área SFIA con ese nombre.");
     campoNombre.focus();
     return;
@@ -367,7 +405,13 @@ async function guardarAreaSfia(evento) {
 
   // Envía el área a la API.
   try {
-    let resultado = await pedirApi("POST", "/areasSfia", area);
+    let resultado;
+
+    if (idSfiaEditando !== "") {
+      resultado = await pedirApi("PUT", "/areasSfia/" + idSfiaEditando, area);
+    } else {
+      resultado = await pedirApi("POST", "/areasSfia", area);
+    }
 
     limpiarFormularioSfia();
     mostrarMensaje("mensajeSfia", resultado.mensaje, "valido");
@@ -385,6 +429,7 @@ agregarEventosBlur(camposSfia);
 
 // Ejecuta el registro al enviar el formulario.
 document.getElementById("formSfia").addEventListener("submit", guardarAreaSfia);
+document.getElementById("btnCancelarSfia").addEventListener("click", limpiarFormularioSfia);
 
 // Actualiza la tabla al escribir en el buscador.
 document.getElementById("buscarSfia").addEventListener("input", dibujarTablaSfia);

@@ -28,6 +28,10 @@ function siguienteCodigo() {
   return mayor + 1;
 }
 
+function buscar(id) {
+  return areasSfia.find((area) => area._id === id);
+}
+
 // GET /api/v1/areasSfia
 function listar(req, res) {
   res.json(areasSfia);
@@ -71,4 +75,36 @@ function crear(req, res) {
   });
 }
 
-module.exports = { listar, crear };
+function obtener(req, res) {
+  const area = buscar(req.params.id);
+  if (!area) {
+    return res.status(404).json({ mensaje: 'El área SFIA no existe' });
+  }
+  res.json(area);
+}
+
+function actualizar(req, res) {
+  const area = buscar(req.params.id);
+  if (!area) {
+    return res.status(404).json({ mensaje: 'El área SFIA no existe' });
+  }
+
+  const error = validar(req.body || {});
+  if (error) {
+    return res.status(400).json({ mensaje: error });
+  }
+
+  const nombre = req.body.nombre.trim();
+  const descripcion = req.body.descripcion ? req.body.descripcion.trim() : '';
+
+  if (areasSfia.some((otra) => otra._id !== area._id && otra.nombre.toLowerCase() === nombre.toLowerCase())) {
+    return res.status(409).json({ mensaje: 'Ya existe un área SFIA con ese nombre' });
+  }
+
+  area.nombre = nombre;
+  area.descripcion = descripcion;
+
+  res.json({ mensaje: 'Área SFIA actualizada.', areaSfia: area });
+}
+
+module.exports = { listar, obtener, crear, actualizar };

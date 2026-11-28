@@ -611,3 +611,44 @@ Content-Type: application/json
   "nombre": "aprendizaje basado en proyectos",
   "descripcion": "Prueba"
 }
+
+### 80. Áreas SFIA: registrar una para las pruebas de editar
+# @name areaNueva
+POST {{api}}/areasSfia
+Content-Type: application/json
+
+{
+  "nombre": "Desarrollo de software",
+  "descripcion": "Diseño y programación de sistemas"
+}
+
+### 81. Áreas SFIA: obtener una por su id
+GET {{api}}/areasSfia/{{areaNueva.response.body.areaSfia._id}}
+
+### 82. Áreas SFIA: una que no existe, debe responder 404
+GET {{api}}/areasSfia/999
+
+### 83. Áreas SFIA: actualizar
+PUT {{api}}/areasSfia/{{areaNueva.response.body.areaSfia._id}}
+Content-Type: application/json
+
+{
+  "nombre": "Desarrollo de software",
+  "descripcion": "Diseño, programación y pruebas de sistemas"
+}
+
+### 84. Áreas SFIA: actualizar una que no existe, debe responder 404
+PUT {{api}}/areasSfia/999
+Content-Type: application/json
+
+{
+  "nombre": "No existe"
+}
+
+### 85. Áreas SFIA: actualizar sin nombre, debe responder 400
+PUT {{api}}/areasSfia/{{areaNueva.response.body.areaSfia._id}}
+Content-Type: application/json
+
+{
+  "nombre": ""
+}

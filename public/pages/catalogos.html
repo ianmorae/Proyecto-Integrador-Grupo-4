@@ -252,7 +252,7 @@
 
       <section id="panelSfia" class="panel-catalogo oculto">
         <form id="formSfia" class="card card-body mb-4" novalidate autocomplete="off">
-          <h2>Nueva área SFIA</h2>
+          <h2 id="tituloFormSfia">Nueva área SFIA</h2>
 
           <div class="row">
             <div class="col-md-6 mb-3">
@@ -276,6 +276,7 @@
 
           <div class="d-flex flex-wrap gap-2">
             <button type="submit" class="btn btn-primary">Guardar</button>
+            <button type="button" id="btnCancelarSfia" class="btn btn-outline-primary oculto">Cancelar</button>
           </div>
 
           <p id="mensajeSfia" class="mensaje-general oculto"></p>
@@ -293,6 +294,7 @@
                 <th scope="col">Código</th>
                 <th scope="col">Nombre</th>
                 <th scope="col">Descripción</th>
+                <th scope="col">Acciones</th>
               </tr>
             </thead>
             <tbody id="tablaSfia"></tbody>
