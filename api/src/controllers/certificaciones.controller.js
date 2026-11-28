@@ -66,4 +66,58 @@ function crear(req, res) {
   res.status(201).json({ mensaje: 'Certificación guardada.', certificacion });
 }
 
-module.exports = { listar, obtener, crear };
+// PUT /api/v1/certificaciones/:id
+function actualizar(req, res) {
+  const certificacion = buscar(req.params.id);
+
+  if (!certificacion) {
+    return res.status(404).json({
+      mensaje: 'La certificación no existe'
+    });
+  }
+
+  const error = validar(req.body);
+
+  if (error) {
+    return res.status(400).json({
+      mensaje: error
+    });
+  }
+
+  const codigo = req.body.codigo.trim();
+  const nombre = req.body.nombre.trim();
+
+  // Excluye la certificación que se está editando.
+  const otras = certificaciones.filter(
+    (otra) => otra._id !== certificacion._id
+  );
+
+  // Comprueba que el código no esté repetido.
+  if (otras.some(
+    (otra) => otra.codigo.toLowerCase() === codigo.toLowerCase()
+  )) {
+    return res.status(409).json({
+      mensaje: 'Ya existe una certificación con ese código'
+    });
+  }
+
+  // Comprueba que el nombre no esté repetido.
+  if (otras.some(
+    (otra) => otra.nombre.toLowerCase() === nombre.toLowerCase()
+  )) {
+    return res.status(409).json({
+      mensaje: 'Ya existe una certificación con ese nombre'
+    });
+  }
+
+  // Actualiza los datos de la certificación.
+  certificacion.codigo = codigo;
+  certificacion.nombre = nombre;
+
+  res.json({
+    mensaje: 'Certificación actualizada.',
+    certificacion
+  });
+}
+
+module.exports = { listar, obtener, crear, actualizar };
