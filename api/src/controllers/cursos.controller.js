@@ -1,6 +1,7 @@
 // cursos.controller.js: recibe las peticiones de /api/v1/cursos y responde.
 const crypto = require('crypto');
 const cursos = require('../data/cursos');
+const escuelas = require('../data/escuelas');
 
 // Estados que puede tener un curso.
 const ESTADOS = ['Borrador', 'En desarrollo', 'Aprobado', 'En producción', 'Inactivo'];
@@ -116,4 +117,49 @@ function crear(req, res) {
   res.status(201).json({ mensaje: 'Curso registrado correctamente', curso });
 }
 
-module.exports = { listar, obtener, crear };
+// PATCH /api/v1/cursos/:id/estado
+// Cambia el curso a Inactivo sin eliminarlo.
+function cambiarEstado(req, res) {
+  const curso = buscar(req.params.id);
+
+  if (!curso) {
+    return res.status(404).json({
+      mensaje: 'El curso no existe.'
+    });
+  }
+
+  const { estado } = req.body;
+
+  // HU-20 únicamente permite pasar el curso a Inactivo.
+  if (estado !== 'Inactivo') {
+    return res.status(400).json({
+      mensaje: 'El estado solicitado no es válido.'
+    });
+  }
+
+  const usuario = req.session.usuario;
+
+  // El Director de Escuela solamente puede inactivar
+  // cursos pertenecientes a sus propias escuelas.
+  if (usuario.rol === 'Director de Escuela') {
+    const escuela = escuelas.find(
+      (e) => e.codigo === curso.escuela
+    );
+
+    if (!escuela || escuela.director !== usuario.correo) {
+      return res.status(403).json({
+        mensaje: 'No tienes permiso para modificar este curso.'
+      });
+    }
+  }
+
+  // Se modifica el estado sin eliminar el registro.
+  curso.estado = 'Inactivo';
+
+  res.json({
+    mensaje: 'El curso ahora está Inactivo.',
+    curso
+  });
+}
+
+module.exports = {listar, obtener, crear, cambiarEstado};
