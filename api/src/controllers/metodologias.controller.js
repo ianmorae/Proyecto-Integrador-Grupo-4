@@ -71,4 +71,28 @@ function crear(req, res) {
   res.status(201).json({ mensaje: 'Metodología guardada con el código ' + metodologia.codigo + '.', metodologia });
 }
 
-module.exports = { listar, obtener, crear };
+function actualizar(req, res) {
+  const metodologia = buscar(req.params.id);
+  if (!metodologia) {
+    return res.status(404).json({ mensaje: 'La metodología no existe' });
+  }
+
+  const error = validar(req.body || {});
+  if (error) {
+    return res.status(400).json({ mensaje: error });
+  }
+
+  const nombre = req.body.nombre.trim();
+  const descripcion = req.body.descripcion.trim();
+
+  if (metodologias.some((otra) => otra._id !== metodologia._id && otra.nombre.toLowerCase() === nombre.toLowerCase())) {
+    return res.status(409).json({ mensaje: 'Ya existe una metodología con ese nombre' });
+  }
+
+  metodologia.nombre = nombre;
+  metodologia.descripcion = descripcion;
+
+  res.json({ mensaje: 'Metodología actualizada.', metodologia });
+}
+
+module.exports = { listar, obtener, crear, actualizar };

@@ -576,3 +576,38 @@ Content-Type: application/json
 {
   "nombre": "programación"
 }
+
+### 76. Metodologías: actualizar
+PUT {{api}}/metodologias/2
+Content-Type: application/json
+
+{
+  "nombre": "Aula invertida",
+  "descripcion": "El estudiante revisa la teoría en casa y practica en clase"
+}
+
+### 77. Metodologías: actualizar una que no existe, debe responder 404
+PUT {{api}}/metodologias/999
+Content-Type: application/json
+
+{
+  "nombre": "No existe",
+  "descripcion": "No existe"
+}
+
+### 78. Metodologías: actualizar sin descripción, debe responder 400
+PUT {{api}}/metodologias/2
+Content-Type: application/json
+
+{
+  "nombre": "Aula invertida"
+}
+
+### 79. Metodologías: actualizar con el nombre de otra, debe responder 409
+PUT {{api}}/metodologias/2
+Content-Type: application/json
+
+{
+  "nombre": "aprendizaje basado en proyectos",
+  "descripcion": "Prueba"
+}
