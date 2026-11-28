@@ -5,12 +5,11 @@ const { requiereRol } = require('../middlewares/autenticacion');
 
 const router = express.Router();
 
-// HU-10: solamente el Administrador puede administrar este catálogo.
-router.use(requiereRol('Administrador'));
-
 router.get('/', controlador.listar);
 router.get('/:id', controlador.obtener);
-router.post('/', controlador.crear);
-router.put('/:id', controlador.actualizar);
+
+// HU-10: solo el Administrador puede registrar y editar.
+router.post('/', requiereRol('Administrador'), controlador.crear);
+router.put('/:id', requiereRol('Administrador'), controlador.actualizar);
 
 module.exports = router;
