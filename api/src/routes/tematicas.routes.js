@@ -1,11 +1,11 @@
 // tematicas.routes.js: conecta cada URL de /api/v1/tematicas con su controlador.
 const express = require('express');
 const controlador = require('../controllers/tematicas.controller');
-
+const { requiereRol } = require('../middlewares/autenticacion');
 const router = express.Router();
 
 router.get('/', controlador.listar);
 router.get('/:id', controlador.obtener);
-router.post('/', controlador.crear);
+router.post('/', requiereRol('Administrador'), controlador.crear);
 
 module.exports = router;
