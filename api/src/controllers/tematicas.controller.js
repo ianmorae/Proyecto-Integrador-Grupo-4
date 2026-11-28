@@ -71,4 +71,28 @@ function crear(req, res) {
   res.status(201).json({ mensaje: 'Temática guardada con el código ' + tematica.codigo + '.', tematica });
 }
 
-module.exports = { listar, obtener, crear };
+function actualizar(req, res) {
+  const tematica = buscar(req.params.id);
+  if (!tematica) {
+    return res.status(404).json({ mensaje: 'La temática no existe' });
+  }
+
+  const error = validar(req.body || {});
+  if (error) {
+    return res.status(400).json({ mensaje: error });
+  }
+
+  const nombre = req.body.nombre.trim();
+  const descripcion = req.body.descripcion ? req.body.descripcion.trim() : '';
+
+  if (tematicas.some((otra) => otra._id !== tematica._id && otra.nombre.toLowerCase() === nombre.toLowerCase())) {
+    return res.status(409).json({ mensaje: 'Ya existe una temática con ese nombre' });
+  }
+
+  tematica.nombre = nombre;
+  tematica.descripcion = descripcion;
+
+  res.json({ mensaje: 'Temática actualizada.', tematica });
+}
+
+module.exports = { listar, obtener, crear, actualizar };

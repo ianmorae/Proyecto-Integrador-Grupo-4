@@ -543,3 +543,36 @@ Content-Type: application/json
   "nivel": "Básico",
   "descripcion": "Repetido."
 }
+
+### 72. Temáticas: actualizar
+PUT {{api}}/tematicas/3
+Content-Type: application/json
+
+{
+  "nombre": "Ciberseguridad",
+  "descripcion": "Protección de sistemas y datos"
+}
+
+### 73. Temáticas: actualizar una que no existe, debe responder 404
+PUT {{api}}/tematicas/999
+Content-Type: application/json
+
+{
+  "nombre": "No existe"
+}
+
+### 74. Temáticas: actualizar sin nombre, debe responder 400
+PUT {{api}}/tematicas/3
+Content-Type: application/json
+
+{
+  "nombre": ""
+}
+
+### 75. Temáticas: actualizar con el nombre de otra, debe responder 409
+PUT {{api}}/tematicas/2
+Content-Type: application/json
+
+{
+  "nombre": "programación"
+}
