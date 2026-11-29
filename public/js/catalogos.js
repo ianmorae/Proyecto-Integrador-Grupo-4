@@ -227,6 +227,8 @@ let camposSfia = ["nombreSfia"];
 
 // Áreas SFIA que respondió la API.
 let areasSfiaApi = [];
+
+// Id del área que se está editando; vacío si es nueva.
 let idSfiaEditando = "";
 
 // Pide las áreas SFIA a la API y actualiza la tabla.
@@ -282,12 +284,14 @@ function limpiarFormularioSfia() {
     quitarEstadoCampo(document.getElementById(camposSfia[i]));
   }
 
+  // Sale del modo edición.
   idSfiaEditando = "";
   document.getElementById("tituloFormSfia").textContent = "Nueva área SFIA";
   document.getElementById("btnCancelarSfia").classList.add("oculto");
   mostrarCodigoSfia();
 }
 
+// Pide el área a la API y la carga en el formulario para editarla.
 async function editarAreaSfia(id) {
   let area;
 
@@ -344,6 +348,7 @@ function dibujarTablaSfia() {
     celdaNombre.textContent = areas[i].nombre;
     celdaDescripcion.textContent = areas[i].descripcion || "";
 
+    // Crea el botón para editar.
     botonEditar.type = "button";
     botonEditar.className = "btn-enlace";
     botonEditar.textContent = "Editar";
@@ -407,6 +412,7 @@ async function guardarAreaSfia(evento) {
   try {
     let resultado;
 
+    // Modifica el área (PUT) o agrega una nueva (POST).
     if (idSfiaEditando !== "") {
       resultado = await pedirApi("PUT", "/areasSfia/" + idSfiaEditando, area);
     } else {
@@ -429,6 +435,8 @@ agregarEventosBlur(camposSfia);
 
 // Ejecuta el registro al enviar el formulario.
 document.getElementById("formSfia").addEventListener("submit", guardarAreaSfia);
+
+// Permite cancelar la edición.
 document.getElementById("btnCancelarSfia").addEventListener("click", limpiarFormularioSfia);
 
 // Actualiza la tabla al escribir en el buscador.
@@ -615,8 +623,11 @@ cargarCertificaciones();
 // ===== RF-30: Nivel de complejidad =====
 let opcionesNivel = ["Básico", "Intermedio", "Avanzado", "Certificación", "Nivel variable"];
 let camposNivel = ["nombreNivel", "tipoNivel", "descripcionNivel"];
+
+// Niveles de complejidad que respondió la API.
 let nivelesApi = [];
 
+// Pide los niveles a la API y actualiza la tabla.
 async function cargarNiveles() {
   try {
     nivelesApi = await pedirApi("GET", "/nivelesComplejidad");

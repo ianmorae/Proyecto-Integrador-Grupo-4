@@ -1,8 +1,11 @@
+// nivelesComplejidad.controller.js: recibe las peticiones de /api/v1/nivelesComplejidad y responde.
 const crypto = require('crypto');
 const niveles = require('../data/nivelesComplejidad');
 
+// Niveles que se pueden elegir en el formulario.
 const opcionesNivel = ['Básico', 'Intermedio', 'Avanzado', 'Certificación', 'Nivel variable'];
 
+// Revisa los datos recibidos. Devuelve un mensaje de error o null.
 function validar(datos) {
   if (typeof datos.nombre !== 'string' || datos.nombre.trim() === '') {
     return 'Falta el nombre';
@@ -19,10 +22,12 @@ function validar(datos) {
   return null;
 }
 
+// Busca un nivel por su id. Devuelve undefined si no existe.
 function buscar(id) {
   return niveles.find((nivel) => nivel._id === id);
 }
 
+// El código es el más alto del catálogo más uno.
 function siguienteCodigo() {
   let mayor = 0;
 
@@ -34,10 +39,12 @@ function siguienteCodigo() {
   return mayor + 1;
 }
 
+// GET /api/v1/nivelesComplejidad
 function listar(req, res) {
   res.json(niveles);
 }
 
+// GET /api/v1/nivelesComplejidad/:id
 function obtener(req, res) {
   const nivel = buscar(req.params.id);
   if (!nivel) {
@@ -46,6 +53,7 @@ function obtener(req, res) {
   res.json(nivel);
 }
 
+// POST /api/v1/nivelesComplejidad
 function crear(req, res) {
   const error = validar(req.body || {});
   if (error) {
@@ -54,10 +62,12 @@ function crear(req, res) {
 
   const nombre = req.body.nombre.trim();
 
+  // Comprueba que no exista otro nivel con el mismo nombre.
   if (niveles.some((otro) => otro.nombre.toLowerCase() === nombre.toLowerCase())) {
     return res.status(409).json({ mensaje: 'Ya existe un nivel de complejidad con ese nombre' });
   }
 
+  // Crea el nivel con un código automático.
   const nivel = {
     _id: crypto.randomUUID(),
     codigo: siguienteCodigo(),

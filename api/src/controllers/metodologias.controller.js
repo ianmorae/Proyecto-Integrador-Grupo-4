@@ -71,6 +71,7 @@ function crear(req, res) {
   res.status(201).json({ mensaje: 'Metodología guardada con el código ' + metodologia.codigo + '.', metodologia });
 }
 
+// PUT /api/v1/metodologias/:id
 function actualizar(req, res) {
   const metodologia = buscar(req.params.id);
   if (!metodologia) {
@@ -85,10 +86,12 @@ function actualizar(req, res) {
   const nombre = req.body.nombre.trim();
   const descripcion = req.body.descripcion.trim();
 
+  // Comprueba que el nombre no pertenezca a otro registro.
   if (metodologias.some((otra) => otra._id !== metodologia._id && otra.nombre.toLowerCase() === nombre.toLowerCase())) {
     return res.status(409).json({ mensaje: 'Ya existe una metodología con ese nombre' });
   }
 
+  // Actualiza los datos del registro.
   metodologia.nombre = nombre;
   metodologia.descripcion = descripcion;
 

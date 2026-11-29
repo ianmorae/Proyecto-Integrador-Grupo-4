@@ -28,6 +28,7 @@ function siguienteCodigo() {
   return mayor + 1;
 }
 
+// Busca un área por su id. Devuelve undefined si no existe.
 function buscar(id) {
   return areasSfia.find((area) => area._id === id);
 }
@@ -75,6 +76,7 @@ function crear(req, res) {
   });
 }
 
+// GET /api/v1/areasSfia/:id
 function obtener(req, res) {
   const area = buscar(req.params.id);
   if (!area) {
@@ -83,6 +85,7 @@ function obtener(req, res) {
   res.json(area);
 }
 
+// PUT /api/v1/areasSfia/:id
 function actualizar(req, res) {
   const area = buscar(req.params.id);
   if (!area) {
@@ -97,10 +100,12 @@ function actualizar(req, res) {
   const nombre = req.body.nombre.trim();
   const descripcion = req.body.descripcion ? req.body.descripcion.trim() : '';
 
+  // Comprueba que el nombre no pertenezca a otro registro.
   if (areasSfia.some((otra) => otra._id !== area._id && otra.nombre.toLowerCase() === nombre.toLowerCase())) {
     return res.status(409).json({ mensaje: 'Ya existe un área SFIA con ese nombre' });
   }
 
+  // Actualiza los datos del registro.
   area.nombre = nombre;
   area.descripcion = descripcion;
 

@@ -1,3 +1,4 @@
+// nivelesComplejidad.routes.js: conecta cada URL de /api/v1/nivelesComplejidad con su controlador.
 const express = require('express');
 const controlador = require('../controllers/nivelesComplejidad.controller');
 const { requiereRol } = require('../middlewares/autenticacion');

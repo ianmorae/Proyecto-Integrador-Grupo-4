@@ -1,3 +1,4 @@
+// nivelesComplejidad.js: datos en memoria. Más adelante se reemplazan por MongoDB.
 const nivelesComplejidad = [
   { _id: '1', codigo: 1, nombre: 'Básico', nivel: 'Básico', descripcion: 'Curso introductorio, no requiere conocimientos previos.' },
   { _id: '2', codigo: 2, nombre: 'Intermedio', nivel: 'Intermedio', descripcion: 'Requiere conocimientos básicos del tema.' },
