@@ -551,6 +551,25 @@
 
       </section>
     </main>
+
+    <!-- Ventana para confirmar la eliminación de un registro -->
+    <div class="modal fade" id="modalEliminar" tabindex="-1" aria-labelledby="tituloModalEliminar" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="tituloModalEliminar">Eliminar registro</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <p id="textoModalEliminar" class="mb-0"></p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" id="btnConfirmarEliminar" class="btn btn-danger">Eliminar</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <footer class="pie-pagina" id="piePagina"></footer>

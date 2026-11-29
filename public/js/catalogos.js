@@ -5,6 +5,26 @@ let codigoEditando = "";
 let idCasaEditando = "";
 let casasApi = [];
 
+// Acción que se ejecuta al confirmar la ventana de eliminar.
+let accionEliminar = null;
+
+// Abre la ventana de confirmación y guarda lo que se hará al confirmar.
+function confirmarEliminar(texto, accion) {
+  document.getElementById("textoModalEliminar").textContent = texto;
+  accionEliminar = accion;
+  bootstrap.Modal.getOrCreateInstance(document.getElementById("modalEliminar")).show();
+}
+
+// Cierra la ventana y ejecuta la eliminación.
+document.getElementById("btnConfirmarEliminar").addEventListener("click", function () {
+  bootstrap.Modal.getOrCreateInstance(document.getElementById("modalEliminar")).hide();
+
+  if (accionEliminar !== null) {
+    accionEliminar();
+    accionEliminar = null;
+  }
+});
+
 
 function buscarCasaPorCodigo(codigo, casas) {
   for (let i = 0; i < casas.length; i++) {
@@ -66,6 +86,18 @@ async function editarCasa(id) {
   campoNombre.focus();
 }
 
+// Elimina la casa en la API y actualiza la tabla.
+async function eliminarCasa(id) {
+  try {
+    let resultado = await pedirApi("DELETE", "/casasCertificadoras/" + id);
+    limpiarFormularioCasa();
+    mostrarMensaje("mensajeCasa", resultado.mensaje, "valido");
+    cargarCasas();
+  } catch (error) {
+    mostrarMensaje("mensajeCasa", error.message, "error");
+  }
+}
+
 function coincideCasa(casa, texto) {
   let codigo = String(casa.codigo).toLowerCase();
   let nombre = casa.nombre.toLowerCase();
@@ -92,6 +124,7 @@ function dibujarTablaCasas() {
     let celdaNombre = document.createElement("td");
     let celdaAcciones = document.createElement("td");
     let botonEditar = document.createElement("button");
+    let botonEliminar = document.createElement("button");
 
     celdaCodigo.textContent = casas[i].codigo;
     celdaNombre.textContent = casas[i].nombre;
@@ -103,7 +136,18 @@ function dibujarTablaCasas() {
       editarCasa(casas[i]._id);
     });
 
+    // Crea el botón para eliminar, que pide confirmación.
+    botonEliminar.type = "button";
+    botonEliminar.className = "btn-enlace ms-3";
+    botonEliminar.textContent = "Eliminar";
+    botonEliminar.addEventListener("click", function () {
+      confirmarEliminar("¿Desea eliminar la casa certificadora " + casas[i].nombre + "?", function () {
+        eliminarCasa(casas[i]._id);
+      });
+    });
+
     celdaAcciones.appendChild(botonEditar);
+    celdaAcciones.appendChild(botonEliminar);
     fila.appendChild(celdaCodigo);
     fila.appendChild(celdaNombre);
     fila.appendChild(celdaAcciones);

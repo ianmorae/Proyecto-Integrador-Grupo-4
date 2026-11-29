@@ -1,6 +1,7 @@
 // casasCertificadoras.controller.js: recibe las peticiones de /api/v1/casasCertificadoras y responde.
 const crypto = require('crypto');
 const casas = require('../data/casasCertificadoras');
+const cursos = require('../data/cursos');
 
 // Revisa los datos recibidos. Devuelve un mensaje de error o null.
 function validar(datos) {
@@ -118,4 +119,24 @@ function actualizar(req, res) {
   });
 }
 
-module.exports = { listar, obtener, crear, actualizar };
+// DELETE /api/v1/casasCertificadoras/:id
+function eliminar(req, res) {
+  const indice = casas.findIndex((casa) => casa._id === req.params.id);
+
+  if (indice === -1) {
+    return res.status(404).json({ mensaje: 'La casa certificadora no existe' });
+  }
+
+  const casa = casas[indice];
+
+  // No se elimina si algún curso la usa.
+  if (cursos.some((curso) => String(curso.casaCertificadora) === String(casa.codigo))) {
+    return res.status(409).json({ mensaje: 'No se puede eliminar: hay cursos que usan esta casa certificadora' });
+  }
+
+  casas.splice(indice, 1);
+
+  res.json({ mensaje: 'Casa certificadora eliminada.', casaCertificadora: casa });
+}
+
+module.exports = { listar, obtener, crear, actualizar, eliminar };
