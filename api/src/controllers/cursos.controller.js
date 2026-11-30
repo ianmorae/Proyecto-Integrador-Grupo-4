@@ -13,6 +13,11 @@ function validar(datos) {
     return 'Falta la escuela';
   }
 
+  // HU-13: la escuela debe existir en el catálogo.
+  if (!escuelas.some((escuela) => escuela.codigo === datos.escuela)) {
+    return 'La escuela no existe';
+  }
+
   if (!datos.codigoDc && (!datos.codigo || datos.codigo.trim() === '')) {
     return 'Falta el código del curso';
   }
@@ -21,11 +26,29 @@ function validar(datos) {
     return 'Falta el nombre oficial del curso';
   }
 
+  // HU-13: el nombre en Power Campus admite como máximo 40 caracteres.
+  if (datos.nombrePowerCampus && datos.nombrePowerCampus.trim().length > 40) {
+    return 'El nombre en Power Campus no puede superar 40 caracteres';
+  }
+
+  if (datos.ecommerce && !['Sí', 'No'].includes(datos.ecommerce)) {
+    return 'E-commerce debe ser Sí o No';
+  }
+
   if (datos.estado && !ESTADOS.includes(datos.estado)) {
     return 'Estado no válido';
   }
 
   return null;
+}
+
+// Devuelve la fecha de hoy con el formato AAAA-MM-DD.
+function fechaDeHoy() {
+  const hoy = new Date();
+  const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+  const dia = String(hoy.getDate()).padStart(2, '0');
+
+  return hoy.getFullYear() + '-' + mes + '-' + dia;
 }
 
 // Busca un curso por su id. Devuelve undefined si no existe.
@@ -93,7 +116,7 @@ function obtener(req, res) {
 
 // POST /api/v1/cursos
 function crear(req, res) {
-  const error = validar(req.body);
+  const error = validar(req.body || {});
   if (error) {
     return res.status(400).json({ mensaje: error });
   }
@@ -117,7 +140,7 @@ function crear(req, res) {
   // Solo se toman los campos del esquema de la colección cursos.
   const {
     escuela, codigo, codigoDc, nombreOficial, nombrePowerCampus, ecommerce,
-    periodo, estado, areaSfia, tematica, fechaModificacion, creditos, horasClase,
+    periodo, estado, areaSfia, tematica, creditos, horasClase,
     horasExtraclase, totalHoras, modalidad, nivel, metodologia,
     requisitosIndispensables, requisitosDeseables, programa, moneda,
     certificacion, casaCertificadora, competencia, capacidades, descripcionCorta,
@@ -125,13 +148,14 @@ function crear(req, res) {
     metadata, documentoWord, documentoPdf
   } = req.body;
 
-  const codigoLimpio = codigo ? codigo.trim() : '';
+  // HU-13: si el código lo asigna Desarrollo Curricular, queda vacío.
+  const codigoLimpio = codigoDc === true || !codigo ? '' : codigo.trim();
 
   const repetido = cursos.some(
     (curso) => codigoLimpio !== '' && curso.codigo.toLowerCase() === codigoLimpio.toLowerCase()
   );
   if (repetido) {
-    return res.status(409).json({ mensaje: 'Ya existe un curso con ese código' });
+    return res.status(409).json({ mensaje: 'El código ya existe en otro curso.' });
   }
 
   const curso = {
@@ -140,13 +164,13 @@ function crear(req, res) {
     codigo: codigoLimpio,
     codigoDc: codigoDc === true,
     nombreOficial: nombreOficial.trim(),
-    nombrePowerCampus,
+    nombrePowerCampus: nombrePowerCampus ? nombrePowerCampus.trim() : '',
     ecommerce,
     periodo,
     estado: estado || 'Borrador',
     areaSfia,
     tematica,
-    fechaModificacion,
+    fechaModificacion: fechaDeHoy(),
     creditos,
     horasClase,
     horasExtraclase,

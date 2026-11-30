@@ -306,7 +306,7 @@ POST {{api}}/cursos
 Content-Type: application/json
 
 {
-  "escuela": "1",
+  "escuela": "ESC-01",
   "codigo": "CUR-101",
   "codigoDc": false,
   "nombreOficial": "Introducción a la programación",
@@ -347,7 +347,7 @@ POST {{api}}/cursos
 Content-Type: application/json
 
 {
-  "escuela": "1",
+  "escuela": "ESC-01",
   "codigo": "CUR-102",
   "codigoDc": false
 }
@@ -357,7 +357,7 @@ POST {{api}}/cursos
 Content-Type: application/json
 
 {
-  "escuela": "1",
+  "escuela": "ESC-01",
   "codigo": "CUR-101",
   "codigoDc": false,
   "nombreOficial": "Otro curso"
@@ -651,4 +651,69 @@ Content-Type: application/json
 
 {
   "nombre": ""
+}
+
+### 86. Casas certificadoras: registrar una para la prueba de eliminar
+# @name casaNueva
+POST {{api}}/casasCertificadoras
+Content-Type: application/json
+
+{
+  "codigo": 40,
+  "nombre": "CompTIA"
+}
+
+### 87. Casas certificadoras: eliminar
+DELETE {{api}}/casasCertificadoras/{{casaNueva.response.body.casaCertificadora._id}}
+
+### 88. Casas certificadoras: eliminar otra vez la misma, debe responder 404
+DELETE {{api}}/casasCertificadoras/{{casaNueva.response.body.casaCertificadora._id}}
+
+### 89. Cursos: código asignado por Desarrollo Curricular, se guarda sin código
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "",
+  "codigoDc": true,
+  "nombreOficial": "Curso con código de DC",
+  "nombrePowerCampus": "Curso con código de DC",
+  "ecommerce": "No",
+  "periodo": "I cuatrimestre",
+  "tematica": "1"
+}
+
+### 90. Cursos: nombre en Power Campus de más de 40 caracteres, debe responder 400
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "CUR-201",
+  "codigoDc": false,
+  "nombreOficial": "Curso de prueba",
+  "nombrePowerCampus": "Este nombre tiene bastante más de cuarenta caracteres"
+}
+
+### 91. Cursos: escuela que no existe, debe responder 400
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-99",
+  "codigo": "CUR-202",
+  "codigoDc": false,
+  "nombreOficial": "Curso de prueba"
+}
+
+### 92. Cursos: código de otro curso, debe responder 409 con «El código ya existe en otro curso.»
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "soft-01",
+  "codigoDc": false,
+  "nombreOficial": "Curso repetido"
 }
