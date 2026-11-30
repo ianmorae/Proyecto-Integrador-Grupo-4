@@ -6,6 +6,19 @@ const escuelas = require('../data/escuelas');
 // Estados que puede tener un curso.
 const ESTADOS = ['Borrador', 'En desarrollo', 'Aprobado', 'En producción', 'Inactivo'];
 
+// HU-14: modalidades en las que se imparte un curso.
+const MODALIDADES = ['Virtual', 'En vivo', 'Presencial', 'Híbrida'];
+
+// Indica si un campo llegó vacío.
+function estaVacio(valor) {
+  return valor === undefined || valor === null || valor === '';
+}
+
+// Indica si un valor es un número entero mayor o igual al mínimo.
+function esEnteroDesde(valor, minimo) {
+  return Number.isInteger(Number(valor)) && Number(valor) >= minimo;
+}
+
 // Revisa los datos recibidos. Devuelve un mensaje de error o null.
 // Un borrador solo necesita la escuela, el código (o la casilla de DC) y el nombre oficial.
 function validar(datos) {
@@ -37,6 +50,23 @@ function validar(datos) {
 
   if (datos.estado && !ESTADOS.includes(datos.estado)) {
     return 'Estado no válido';
+  }
+
+  // HU-14: la carga académica, si se envía, debe ser numérica.
+  if (!estaVacio(datos.creditos) && !esEnteroDesde(datos.creditos, 1)) {
+    return 'Los créditos deben ser un número entero mayor o igual a 1';
+  }
+
+  if (!estaVacio(datos.horasClase) && !esEnteroDesde(datos.horasClase, 1)) {
+    return 'Las horas clase deben ser un número entero mayor o igual a 1';
+  }
+
+  if (!estaVacio(datos.horasExtraclase) && !esEnteroDesde(datos.horasExtraclase, 0)) {
+    return 'Las horas extraclase deben ser un número entero mayor o igual a 0';
+  }
+
+  if (datos.modalidad && !MODALIDADES.includes(datos.modalidad)) {
+    return 'La modalidad debe ser Virtual, En vivo, Presencial o Híbrida';
   }
 
   return null;
@@ -141,7 +171,7 @@ function crear(req, res) {
   const {
     escuela, codigo, codigoDc, nombreOficial, nombrePowerCampus, ecommerce,
     periodo, estado, areaSfia, tematica, creditos, horasClase,
-    horasExtraclase, totalHoras, modalidad, nivel, metodologia,
+    horasExtraclase, modalidad, nivel, metodologia,
     requisitosIndispensables, requisitosDeseables, programa, moneda,
     certificacion, casaCertificadora, competencia, capacidades, descripcionCorta,
     metaDescripcion, descripcionLarga, perfilIngreso, perfilSalida, palabrasClave,
@@ -158,6 +188,15 @@ function crear(req, res) {
     return res.status(409).json({ mensaje: 'El código ya existe en otro curso.' });
   }
 
+  // HU-14: el total de horas lo calcula el API como la suma de ambas.
+  let totalHoras = '';
+  if (!estaVacio(horasClase) && !estaVacio(horasExtraclase)) {
+    totalHoras = Number(horasClase) + Number(horasExtraclase);
+  }
+
+  // HU-14: sin certificación no hay casa certificadora.
+  const casa = certificacion === 'No tiene' ? '' : casaCertificadora;
+
   const curso = {
     _id: crypto.randomUUID(),
     escuela,
@@ -171,9 +210,9 @@ function crear(req, res) {
     areaSfia,
     tematica,
     fechaModificacion: fechaDeHoy(),
-    creditos,
-    horasClase,
-    horasExtraclase,
+    creditos: estaVacio(creditos) ? '' : Number(creditos),
+    horasClase: estaVacio(horasClase) ? '' : Number(horasClase),
+    horasExtraclase: estaVacio(horasExtraclase) ? '' : Number(horasExtraclase),
     totalHoras,
     modalidad,
     nivel,
@@ -183,7 +222,7 @@ function crear(req, res) {
     programa,
     moneda,
     certificacion,
-    casaCertificadora,
+    casaCertificadora: casa,
     competencia,
     capacidades,
     descripcionCorta,

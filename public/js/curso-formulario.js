@@ -36,7 +36,6 @@ function agregarOpcionesFijas(id, valores) {
 // Llena las listas del formulario. Los catálogos que ya tienen API se piden con GET.
 async function cargarListasCurso() {
   agregarOpcionesFijas("certificacion", ["No tiene"]);
-  agregarOpciones("nivel", obtenerNiveles(), "codigo", "nombre");
   agregarOpcionesFijas("estado", estadosCurso);
   agregarOpcionesFijas("modalidad", modalidadesCurso);
   agregarOpcionesFijas("periodo", periodosCurso);
@@ -44,6 +43,7 @@ async function cargarListasCurso() {
 
   try {
     agregarOpciones("areaSfia", await pedirApi("GET", "/areasSfia"), "codigo", "nombre");
+    agregarOpciones("nivel", await pedirApi("GET", "/nivelesComplejidad"), "codigo", "nombre");
     agregarOpciones("escuela", await pedirApi("GET", "/escuelas"), "codigo", "nombre");
     agregarOpciones("tematica", await pedirApi("GET", "/tematicas"), "codigo", "nombre");
     agregarOpciones("metodologia", await pedirApi("GET", "/metodologias"), "codigo", "nombre");

@@ -717,3 +717,58 @@ Content-Type: application/json
   "codigoDc": false,
   "nombreOficial": "Curso repetido"
 }
+
+### 93. Cursos: carga académica completa, el total lo calcula el API
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "CUR-301",
+  "codigoDc": false,
+  "nombreOficial": "Curso con carga académica",
+  "creditos": 3,
+  "horasClase": 20,
+  "horasExtraclase": 12,
+  "totalHoras": 999,
+  "modalidad": "Híbrida",
+  "certificacion": "No tiene",
+  "casaCertificadora": "10"
+}
+
+### 94. Cursos: modalidad que no existe, debe responder 400
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "CUR-302",
+  "codigoDc": false,
+  "nombreOficial": "Curso de prueba",
+  "modalidad": "A distancia"
+}
+
+### 95. Cursos: horas clase en cero, debe responder 400
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "CUR-303",
+  "codigoDc": false,
+  "nombreOficial": "Curso de prueba",
+  "horasClase": 0,
+  "horasExtraclase": 5
+}
+
+### 96. Cursos: créditos con decimales, debe responder 400
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "CUR-304",
+  "codigoDc": false,
+  "nombreOficial": "Curso de prueba",
+  "creditos": 2.5
+}
