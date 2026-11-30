@@ -49,6 +49,12 @@ async function ingresarConGoogle(respuestaGoogle) {
   }
 }
 
+// Oculta el botón de Google y la "o" que lo separa del formulario.
+function ocultarGoogle() {
+  document.getElementById("googleButtonContainer").classList.add("oculto");
+  document.getElementById("separadorGoogle").classList.add("oculto");
+}
+
 // Configura el botón oficial de Google.
 async function configurarGoogle() {
   let contenedor = document.getElementById("googleButtonContainer");
@@ -60,7 +66,7 @@ async function configurarGoogle() {
     );
 
     if (!configuracion.clientId) {
-      contenedor.classList.add("oculto");
+      ocultarGoogle();
       return;
     }
 
@@ -83,12 +89,18 @@ async function configurarGoogle() {
     });
 
   } catch (error) {
-    contenedor.classList.add("oculto");
-    mostrarMensaje(
-      "mensajeLogin",
-      "No se pudo configurar el inicio de sesión con Google.",
-      "error"
-    );
+    ocultarGoogle();
+
+    // Si la API no responde, se muestra ese mensaje y no el de Google.
+    if (error.message === "No se pudo conectar con la API") {
+      mostrarMensaje("mensajeLogin", error.message, "error");
+    } else {
+      mostrarMensaje(
+        "mensajeLogin",
+        "No se pudo configurar el inicio de sesión con Google.",
+        "error"
+      );
+    }
   }
 }
 
