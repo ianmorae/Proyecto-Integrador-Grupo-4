@@ -10,6 +10,11 @@ function esCorreo(valor) {
   return arroba > 0 && punto > arroba + 1 && punto < valor.length - 1;
 }
 
+// Cédula costarricense: un dígito, guion, cuatro dígitos, guion y cuatro dígitos.
+function esIdentificacion(valor) {
+  return /^[1-9]-[0-9]{4}-[0-9]{4}$/.test(valor);
+}
+
 // El correo institucional debe ser de la universidad.
 function esCorreoInstitucional(valor) {
   return esCorreo(valor) && valor.toLowerCase().endsWith("@ucenfotec.ac.cr");
@@ -223,6 +228,9 @@ function obtenerMensaje(id, valor) {
   }
   if (id === "identificacionUsuario" && valor === "") {
     return "La identificación es obligatoria.";
+  }
+  if (id === "identificacionUsuario" && !esIdentificacion(valor)) {
+    return "La identificación debe tener el formato 1-1111-1111.";
   }
   if (id === "correoInstitucional" && !esCorreo(valor)) {
     return "Ingresa un correo institucional válido.";

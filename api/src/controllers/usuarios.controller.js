@@ -9,6 +9,9 @@ const ROLES = ['Administrador', 'Rectoría', 'Vicerrectoría', 'Director de Escu
 // Roles que solo puede tener un usuario (RF-15).
 const ROLES_UNICOS = ['Administrador', 'Rectoría', 'Vicerrectoría'];
 
+// Opciones de sexo del formulario (RF-08).
+const SEXOS = ['Femenino', 'Masculino', 'Prefiere no decirlo'];
+
 // Imágenes de perfil disponibles (RF-09).
 const AVATARES = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10'];
 
@@ -32,19 +35,40 @@ const OBLIGATORIOS = {
 
 // Revisa los datos recibidos. Devuelve un mensaje de error o null.
 function validar(datos) {
+  // Un campo falta si no llega, si no es texto o si solo tiene espacios.
   const faltante = Object.keys(OBLIGATORIOS).find(
-    (campo) => datos[campo] === undefined || datos[campo] === ''
+    (campo) => typeof datos[campo] !== 'string' || datos[campo].trim() === ''
   );
   if (faltante) {
     return OBLIGATORIOS[faltante];
   }
 
-  if (!datos.correoInstitucional.toLowerCase().endsWith('@ucenfotec.ac.cr')) {
+  // Cédula costarricense: un dígito, guion, cuatro dígitos, guion y cuatro dígitos.
+  if (!/^[1-9]-[0-9]{4}-[0-9]{4}$/.test(datos.identificacion)) {
+    return 'La identificación debe tener el formato 1-1111-1111';
+  }
+
+  if (!/^[^\s@]+@ucenfotec\.ac\.cr$/i.test(datos.correoInstitucional)) {
     return 'El correo institucional debe terminar en @ucenfotec.ac.cr';
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.correoPersonal)) {
+    return 'El correo personal no es válido';
   }
 
   if (!/^[0-9]{8}$/.test(datos.celular)) {
     return 'El celular debe tener 8 dígitos';
+  }
+
+  // La fecha llega como AAAA-MM-DD y no puede ser posterior a hoy.
+  const fecha = new Date(datos.fechaNacimiento + 'T00:00:00');
+  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(datos.fechaNacimiento) ||
+      Number.isNaN(fecha.getTime()) || fecha > new Date()) {
+    return 'La fecha de nacimiento no es válida';
+  }
+
+  if (!SEXOS.includes(datos.sexo)) {
+    return 'Sexo no válido';
   }
 
   if (!ROLES.includes(datos.rol)) {
@@ -95,7 +119,10 @@ function obtener(req, res) {
 
 // POST /api/v1/usuarios
 function crear(req, res) {
-  const error = validar(req.body);
+  // Si la petición llega sin cuerpo, se usa un objeto vacío para responder 400 y no 500.
+  const datos = req.body || {};
+
+  const error = validar(datos);
   if (error) {
     return res.status(400).json({ mensaje: error });
   }
@@ -103,7 +130,7 @@ function crear(req, res) {
   const {
     identificacion, nombre, primerApellido, segundoApellido, fechaNacimiento,
     sexo, correoInstitucional, correoPersonal, celular, rol, imagen, contrasena
-  } = req.body;
+  } = datos;
 
   // La contraseña solo se pide al registrar (RF-03).
   if (!contrasena || !POLITICA_CONTRASENA.test(contrasena)) {
@@ -148,12 +175,15 @@ function crear(req, res) {
 
 // PUT /api/v1/usuarios/:id
 function actualizar(req, res) {
+  // Si la petición llega sin cuerpo, se usa un objeto vacío para responder 400 y no 500.
+  const datos = req.body || {};
+
   const usuario = buscar(req.params.id);
   if (!usuario) {
     return res.status(404).json({ mensaje: 'El usuario no existe' });
   }
 
-  const error = validar(req.body);
+  const error = validar(datos);
   if (error) {
     return res.status(400).json({ mensaje: error });
   }
@@ -161,7 +191,7 @@ function actualizar(req, res) {
   const {
     identificacion, nombre, primerApellido, segundoApellido, fechaNacimiento,
     sexo, correoInstitucional, correoPersonal, celular, rol, imagen
-  } = req.body;
+  } = datos;
 
   const identificacionRepetida = usuarios.some(
     (otro) => otro.identificacion === identificacion && otro._id !== usuario._id
@@ -207,12 +237,15 @@ function actualizar(req, res) {
 // PATCH /api/v1/usuarios/:id/estado
 // El usuario no se elimina: se activa o se desactiva (RF-22).
 function cambiarEstado(req, res) {
+  // Si la petición llega sin cuerpo, se usa un objeto vacío para responder 400 y no 500.
+  const datos = req.body || {};
+
   const usuario = buscar(req.params.id);
   if (!usuario) {
     return res.status(404).json({ mensaje: 'El usuario no existe' });
   }
 
-  const { estado } = req.body;
+  const { estado } = datos;
   if (estado !== 'Activo' && estado !== 'Inactivo') {
     return res.status(400).json({ mensaje: 'Estado no válido' });
   }
@@ -254,12 +287,15 @@ function obtenerPerfil(req, res) {
 // PATCH /api/v1/perfil/imagen
 // Cualquier usuario con sesión cambia su propia imagen de perfil (RF-10).
 function cambiarImagenPerfil(req, res) {
+  // Si la petición llega sin cuerpo, se usa un objeto vacío para responder 400 y no 500.
+  const datos = req.body || {};
+
   const usuario = buscar(req.session.usuario.id);
   if (!usuario) {
     return res.status(404).json({ mensaje: 'El usuario no existe' });
   }
 
-  const { imagen } = req.body;
+  const { imagen } = datos;
   if (!AVATARES.includes(imagen)) {
     return res.status(400).json({ mensaje: 'Imagen de perfil no válida' });
   }

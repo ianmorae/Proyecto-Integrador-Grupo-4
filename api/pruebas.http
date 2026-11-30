@@ -971,7 +971,120 @@ Content-Type: application/json
   "moneda": "Euros"
 }
 
-### 123. Iniciar sesión con el usuario registrado en la prueba 4
+### 123. Usuarios: registrar sin cuerpo, debe responder 400
+POST {{api}}/usuarios
+
+### 124. Usuarios: editar sin cuerpo, debe responder 400
+PUT {{api}}/usuarios/1
+
+### 125. Usuarios: cambiar el estado sin cuerpo, debe responder 400
+PATCH {{api}}/usuarios/1/estado
+
+### 126. Perfil: cambiar la imagen sin cuerpo, debe responder 400
+PATCH {{api}}/perfil/imagen
+
+### 127. Escuelas: registrar sin cuerpo, debe responder 400
+POST {{api}}/escuelas
+
+### 128. Carreras: registrar sin cuerpo, debe responder 400
+POST {{api}}/carreras
+
+### 129. Usuarios: identificación sin el formato 1-1111-1111, debe responder 400
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+  "identificacion": "111111111",
+  "nombre": "Sofía",
+  "primerApellido": "Araya",
+  "segundoApellido": "Vega",
+  "fechaNacimiento": "1993-06-18",
+  "sexo": "Femenino",
+  "correoInstitucional": "saraya@ucenfotec.ac.cr",
+  "correoPersonal": "sofia.araya@gmail.com",
+  "celular": "81112222",
+  "rol": "Desarrollo Curricular",
+  "imagen": "A4",
+  "contrasena": "Clave2026"
+}
+
+### 130. Usuarios: un dato que no es texto, debe responder 400
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+  "identificacion": "9-1111-1111",
+  "nombre": "Sofía",
+  "primerApellido": "Araya",
+  "segundoApellido": "Vega",
+  "fechaNacimiento": "1993-06-18",
+  "sexo": "Femenino",
+  "correoInstitucional": 12345,
+  "correoPersonal": "sofia.araya@gmail.com",
+  "celular": "81112222",
+  "rol": "Desarrollo Curricular",
+  "imagen": "A4",
+  "contrasena": "Clave2026"
+}
+
+### 131. Usuarios: fecha de nacimiento en el futuro, debe responder 400
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+  "identificacion": "9-1111-1111",
+  "nombre": "Sofía",
+  "primerApellido": "Araya",
+  "segundoApellido": "Vega",
+  "fechaNacimiento": "2099-01-01",
+  "sexo": "Femenino",
+  "correoInstitucional": "saraya@ucenfotec.ac.cr",
+  "correoPersonal": "sofia.araya@gmail.com",
+  "celular": "81112222",
+  "rol": "Desarrollo Curricular",
+  "imagen": "A4",
+  "contrasena": "Clave2026"
+}
+
+### 132. Usuarios: sexo que no está en la lista, debe responder 400
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+  "identificacion": "9-1111-1111",
+  "nombre": "Sofía",
+  "primerApellido": "Araya",
+  "segundoApellido": "Vega",
+  "fechaNacimiento": "1993-06-18",
+  "sexo": "Otro",
+  "correoInstitucional": "saraya@ucenfotec.ac.cr",
+  "correoPersonal": "sofia.araya@gmail.com",
+  "celular": "81112222",
+  "rol": "Desarrollo Curricular",
+  "imagen": "A4",
+  "contrasena": "Clave2026"
+}
+
+### 133. Usuarios: correo personal sin formato, debe responder 400
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+  "identificacion": "9-1111-1111",
+  "nombre": "Sofía",
+  "primerApellido": "Araya",
+  "segundoApellido": "Vega",
+  "fechaNacimiento": "1993-06-18",
+  "sexo": "Femenino",
+  "correoInstitucional": "saraya@ucenfotec.ac.cr",
+  "correoPersonal": "sofia.gmail.com",
+  "celular": "81112222",
+  "rol": "Desarrollo Curricular",
+  "imagen": "A4",
+  "contrasena": "Clave2026"
+}
+
+### 134. Iniciar sesión con el usuario registrado en la prueba 4
 POST {{api}}/sesiones/login
 Content-Type: application/json
 
@@ -980,14 +1093,14 @@ Content-Type: application/json
   "contrasena": "Clave2026"
 }
 
-### 124. Perfil: ahora muestra los datos de Pedro
+### 135. Perfil: ahora muestra los datos de Pedro
 GET {{api}}/perfil
 
-### 125. Usuarios: Desarrollo Curricular no administra usuarios, debe responder 403
+### 136. Usuarios: Desarrollo Curricular no administra usuarios, debe responder 403
 GET {{api}}/usuarios
 
-### 126. Cerrar la sesión
+### 137. Cerrar la sesión
 DELETE {{api}}/sesiones/actual
 
-### 127. Sin sesión, la API no responde los datos, debe responder 401
+### 138. Sin sesión, la API no responde los datos, debe responder 401
 GET {{api}}/perfil

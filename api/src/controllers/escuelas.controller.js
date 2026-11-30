@@ -12,8 +12,9 @@ const OBLIGATORIOS = {
 
 // Revisa los datos recibidos. Devuelve un mensaje de error o null.
 function validar(datos) {
+  // Un campo falta si no llega, si no es texto o si solo tiene espacios.
   const faltante = Object.keys(OBLIGATORIOS).find(
-    (campo) => datos[campo] === undefined || datos[campo] === ''
+    (campo) => typeof datos[campo] !== 'string' || datos[campo].trim() === ''
   );
   if (faltante) {
     return OBLIGATORIOS[faltante];
@@ -51,14 +52,17 @@ function obtener(req, res) {
 
 // POST /api/v1/escuelas
 function crear(req, res) {
-  const error = validar(req.body);
+  // Si la petición llega sin cuerpo, se usa un objeto vacío para responder 400 y no 500.
+  const datos = req.body || {};
+
+  const error = validar(datos);
   if (error) {
     return res.status(400).json({ mensaje: error });
   }
 
-  const codigo = req.body.codigo.trim();
-  const nombre = req.body.nombre.trim();
-  const { director } = req.body;
+  const codigo = datos.codigo.trim();
+  const nombre = datos.nombre.trim();
+  const { director } = datos;
 
   if (escuelas.some((escuela) => escuela.codigo.toLowerCase() === codigo.toLowerCase())) {
     return res.status(409).json({ mensaje: 'Ya existe una escuela con ese código' });
