@@ -7,6 +7,7 @@ const session = require('express-session');
 const sesionesRoutes = require('./routes/sesiones.routes');
 const { requiereSesion } = require('./middlewares/autenticacion');
 const usuariosRoutes = require('./routes/usuarios.routes');
+const perfilRoutes = require('./routes/perfil.routes');
 const escuelasRoutes = require('./routes/escuelas.routes');
 const carrerasRoutes = require('./routes/carreras.routes');
 const casasCertificadorasRoutes = require('./routes/casasCertificadoras.routes');
@@ -57,6 +58,7 @@ app.use('/api/v1', requiereSesion);
 
 // 6. Conecta cada grupo de URL con sus rutas.
 app.use('/api/v1/usuarios', usuariosRoutes);
+app.use('/api/v1/perfil', perfilRoutes);
 app.use('/api/v1/escuelas', escuelasRoutes);
 app.use('/api/v1/carreras', carrerasRoutes);
 app.use('/api/v1/casasCertificadoras', casasCertificadorasRoutes);
