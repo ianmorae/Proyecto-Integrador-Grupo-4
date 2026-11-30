@@ -1,6 +1,19 @@
 // usuarios.controller.js: recibe las peticiones de /api/v1/usuarios y responde.
 const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
 const usuarios = require('../data/usuarios');
+
+// Roles del sistema (RF-14). Cada usuario tiene uno solo (HU-05).
+const ROLES = ['Administrador', 'Rectoría', 'Vicerrectoría', 'Director de Escuela', 'Desarrollo Curricular'];
+
+// Roles que solo puede tener un usuario (RF-15).
+const ROLES_UNICOS = ['Administrador', 'Rectoría', 'Vicerrectoría'];
+
+// Imágenes de perfil disponibles (RF-09).
+const AVATARES = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10'];
+
+// Política de contraseñas (RF-03): de 8 a 15 letras o números, con mayúscula, minúscula y número.
+const POLITICA_CONTRASENA = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])[A-Za-z0-9]{8,15}$/;
 
 // Mensaje para cada campo obligatorio.
 const OBLIGATORIOS = {
@@ -34,7 +47,27 @@ function validar(datos) {
     return 'El celular debe tener 8 dígitos';
   }
 
+  if (!ROLES.includes(datos.rol)) {
+    return 'Rol no válido';
+  }
+
+  if (!AVATARES.includes(datos.imagen)) {
+    return 'Imagen de perfil no válida';
+  }
+
   return null;
+}
+
+// Devuelve una copia del usuario sin la contraseña. El hash nunca sale de la API.
+function sinContrasena(usuario) {
+  const { contrasenaHash, ...datos } = usuario;
+  return datos;
+}
+
+// Revisa si otro usuario ya tiene un rol que solo puede tener uno.
+function rolOcupado(rol, id) {
+  return ROLES_UNICOS.includes(rol) &&
+    usuarios.some((otro) => otro.rol === rol && otro._id !== id);
 }
 
 // Busca un usuario por su id. Devuelve undefined si no existe.
@@ -48,7 +81,7 @@ function listar(req, res) {
   const resultado = rol
     ? usuarios.filter((usuario) => usuario.rol === rol)
     : usuarios;
-  res.json(resultado);
+  res.json(resultado.map(sinContrasena));
 }
 
 // GET /api/v1/usuarios/:id
@@ -57,7 +90,7 @@ function obtener(req, res) {
   if (!usuario) {
     return res.status(404).json({ mensaje: 'El usuario no existe' });
   }
-  res.json(usuario);
+  res.json(sinContrasena(usuario));
 }
 
 // POST /api/v1/usuarios
@@ -69,18 +102,29 @@ function crear(req, res) {
 
   const {
     identificacion, nombre, primerApellido, segundoApellido, fechaNacimiento,
-    sexo, correoInstitucional, correoPersonal, celular, rol, imagen
+    sexo, correoInstitucional, correoPersonal, celular, rol, imagen, contrasena
   } = req.body;
+
+  // La contraseña solo se pide al registrar (RF-03).
+  if (!contrasena || !POLITICA_CONTRASENA.test(contrasena)) {
+    return res.status(400).json({
+      mensaje: 'La contraseña debe tener entre 8 y 15 caracteres, con mayúscula, minúscula y número'
+    });
+  }
 
   if (usuarios.some((usuario) => usuario.identificacion === identificacion)) {
     return res.status(409).json({ mensaje: 'Ya existe un usuario con esa identificación' });
   }
 
-  if (usuarios.some((usuario) => usuario.correoInstitucional === correoInstitucional)) {
+  if (usuarios.some((usuario) => usuario.correoInstitucional.toLowerCase() === correoInstitucional.toLowerCase())) {
     return res.status(409).json({ mensaje: 'Ya existe un usuario con ese correo institucional' });
   }
 
-  // La contraseña no se guarda todavía: se agregará con bcrypt en el inicio de sesión.
+  if (rolOcupado(rol, null)) {
+    return res.status(409).json({ mensaje: `Ya existe un usuario con el rol ${rol}` });
+  }
+
+  // Se guarda solo el hash de la contraseña, nunca la contraseña.
   const usuario = {
     _id: crypto.randomUUID(),
     identificacion,
@@ -94,11 +138,12 @@ function crear(req, res) {
     celular,
     rol,
     imagen,
+    contrasenaHash: bcrypt.hashSync(contrasena, 10),
     estado: 'Activo'
   };
 
   usuarios.push(usuario);
-  res.status(201).json({ mensaje: 'Usuario registrado', usuario });
+  res.status(201).json({ mensaje: 'Usuario registrado', usuario: sinContrasena(usuario) });
 }
 
 // PUT /api/v1/usuarios/:id
@@ -118,18 +163,27 @@ function actualizar(req, res) {
     sexo, correoInstitucional, correoPersonal, celular, rol, imagen
   } = req.body;
 
-  // Se compara con los demás usuarios, no consigo mismo.
-  const otros = usuarios.filter((otro) => otro._id !== usuario._id);
-
-  if (otros.some((otro) => otro.identificacion === identificacion)) {
+  const identificacionRepetida = usuarios.some(
+    (otro) => otro.identificacion === identificacion && otro._id !== usuario._id
+  );
+  if (identificacionRepetida) {
     return res.status(409).json({ mensaje: 'Ya existe un usuario con esa identificación' });
   }
 
-  if (otros.some((otro) => otro.correoInstitucional === correoInstitucional)) {
+  const correoRepetido = usuarios.some(
+    (otro) => otro.correoInstitucional.toLowerCase() === correoInstitucional.toLowerCase() &&
+      otro._id !== usuario._id
+  );
+  if (correoRepetido) {
     return res.status(409).json({ mensaje: 'Ya existe un usuario con ese correo institucional' });
   }
 
-  // El _id y el estado no cambian al editar.
+  if (rolOcupado(rol, usuario._id)) {
+    return res.status(409).json({ mensaje: `Ya existe un usuario con el rol ${rol}` });
+  }
+
+  // El _id, el estado y la contraseña no cambian al editar:
+  // el administrador no conoce ni cambia la contraseña de otros usuarios.
   usuario.identificacion = identificacion;
   usuario.nombre = nombre;
   usuario.primerApellido = primerApellido;
@@ -142,7 +196,12 @@ function actualizar(req, res) {
   usuario.rol = rol;
   usuario.imagen = imagen;
 
-  res.json({ mensaje: 'Usuario actualizado', usuario });
+  // Si el usuario se edita a sí mismo, se actualiza también su sesión.
+  if (req.session.usuario && req.session.usuario.id === usuario._id) {
+    req.session.usuario = datosSesion(usuario);
+  }
+
+  res.json({ mensaje: 'Usuario actualizado', usuario: sinContrasena(usuario) });
 }
 
 // PATCH /api/v1/usuarios/:id/estado
@@ -158,11 +217,65 @@ function cambiarEstado(req, res) {
     return res.status(400).json({ mensaje: 'Estado no válido' });
   }
 
+  // El administrador no puede desactivarse a sí mismo.
+  if (req.session.usuario && req.session.usuario.id === usuario._id) {
+    return res.status(400).json({ mensaje: 'No puedes cambiar el estado de tu propio usuario' });
+  }
+
   usuario.estado = estado;
   res.json({
     mensaje: `El usuario ${usuario.nombre} ahora está ${estado.toLowerCase()}`,
-    usuario
+    usuario: sinContrasena(usuario)
   });
 }
 
-module.exports = { listar, obtener, crear, actualizar, cambiarEstado };
+// Datos del usuario que se guardan en la sesión (los mismos que usa sesiones.controller.js).
+function datosSesion(usuario) {
+  return {
+    id: usuario._id,
+    nombre: usuario.nombre,
+    apellidos: `${usuario.primerApellido || ''} ${usuario.segundoApellido || ''}`.trim(),
+    correo: usuario.correoInstitucional,
+    rol: usuario.rol,
+    imagen: usuario.imagen || 'A1'
+  };
+}
+
+// GET /api/v1/perfil
+// Cualquier usuario con sesión consulta sus propios datos (RF-09).
+function obtenerPerfil(req, res) {
+  const usuario = buscar(req.session.usuario.id);
+  if (!usuario) {
+    return res.status(404).json({ mensaje: 'El usuario no existe' });
+  }
+  res.json(sinContrasena(usuario));
+}
+
+// PATCH /api/v1/perfil/imagen
+// Cualquier usuario con sesión cambia su propia imagen de perfil (RF-10).
+function cambiarImagenPerfil(req, res) {
+  const usuario = buscar(req.session.usuario.id);
+  if (!usuario) {
+    return res.status(404).json({ mensaje: 'El usuario no existe' });
+  }
+
+  const { imagen } = req.body;
+  if (!AVATARES.includes(imagen)) {
+    return res.status(400).json({ mensaje: 'Imagen de perfil no válida' });
+  }
+
+  usuario.imagen = imagen;
+  req.session.usuario = datosSesion(usuario);
+
+  res.json({ mensaje: 'Imagen de perfil actualizada', usuario: sinContrasena(usuario) });
+}
+
+module.exports = {
+  listar,
+  obtener,
+  crear,
+  actualizar,
+  cambiarEstado,
+  obtenerPerfil,
+  cambiarImagenPerfil
+};

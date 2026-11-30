@@ -286,7 +286,6 @@ if (formularioUsuario !== null) {
       let celular = document.getElementById("celularUsuario").value.trim();
       let rol = document.getElementById("rolUsuario").value;
       let contrasena = document.getElementById("contrasenaUsuario").value;
-      let confirmarContrasena = document.getElementById("confirmarContrasena").value;
 
       function mostrarErrorUsuario(texto) {
         mensaje.textContent = texto;
@@ -294,8 +293,8 @@ if (formularioUsuario !== null) {
         mensaje.classList.add("error");
       }
 
-      // Validar los campos obligatorios.
-      if (!validarFormulario(camposUsuario)) {
+      // Validar los campos obligatorios. La contraseña solo se valida al registrar.
+      if (!validarFormulario(camposDelFormulario())) {
         return;
       }
 
@@ -354,9 +353,13 @@ if (formularioUsuario !== null) {
         correoInstitucional: correoInstitucional,
         correoPersonal: correoPersonal,
         celular: celular,
-        rol: rol,
-        contrasena: btoa(contrasena)
+        rol: rol
       };
+
+      // La contraseña solo se envía al registrar. La API guarda su hash con bcrypt.
+      if (idUsuarioEditando === "") {
+        nuevoUsuario.contrasena = contrasena;
+      }
 
       
       // Guardar el usuario en la API: PUT si se edita, POST si es nuevo.
@@ -437,9 +440,31 @@ async function cambiarEstadoUsuario(id) {
   }
 }
 
+// Muestra u oculta los campos de contraseña (solo se usan al registrar).
+function mostrarCamposContrasena(mostrar) {
+  let grupos = ["grupoContrasena", "grupoConfirmarContrasena"];
+
+  for (let i = 0; i < grupos.length; i++) {
+    if (mostrar) {
+      document.getElementById(grupos[i]).classList.remove("oculto");
+    } else {
+      document.getElementById(grupos[i]).classList.add("oculto");
+    }
+  }
+}
+
+// Campos que se validan: al editar no se incluye la contraseña.
+function camposDelFormulario() {
+  if (idUsuarioEditando !== "") {
+    return camposUsuario;
+  }
+  return camposUsuario.concat(camposContrasena);
+}
+
 function limpiarEdicionUsuario() {
   identificacionUsuarioEditando = "";
   idUsuarioEditando = "";
+  mostrarCamposContrasena(true);
   limpiarEstadosUsuario();
   formularioUsuario.reset();
   document.getElementById("imagenUsuario").value = "";
@@ -479,9 +504,8 @@ async function editarUsuario(id) {
   document.getElementById("correoPersonal").value = usuario.correoPersonal || "";
   document.getElementById("celularUsuario").value = usuario.celular || "";
   document.getElementById("rolUsuario").value = usuario.rol || "";
-  // La API no devuelve la contraseña: se escribe de nuevo al guardar.
-  document.getElementById("contrasenaUsuario").value = "";
-  document.getElementById("confirmarContrasena").value = "";
+  // Al editar no se pide la contraseña: el administrador no la conoce ni la cambia.
+  mostrarCamposContrasena(false);
   document.getElementById("imagenUsuario").value = usuario.imagen || "";
 
   let opcionesAvatar = document.querySelectorAll('input[name="avatarUsuario"]');
@@ -511,6 +535,7 @@ function actualizarSesionUsuario(anterior, editado) {
 
   if (sesion !== null && sesion.correo.toLowerCase() === anterior.correoInstitucional.toLowerCase()) {
     guardarSesion({
+      id: sesion.id,
       nombre: editado.nombre,
       apellidos: editado.apellidos,
       correo: editado.correoInstitucional,
@@ -545,19 +570,22 @@ let camposUsuario = [
   "correoPersonal",
   "fechaNacimiento",
   "rolUsuario",
-  "sexoUsuario",
-  "contrasenaUsuario",
-  "confirmarContrasena"
+  "sexoUsuario"
 ];
 
+// Campos de contraseña: solo se usan al registrar un usuario.
+let camposContrasena = ["contrasenaUsuario", "confirmarContrasena"];
+
 function limpiarEstadosUsuario() {
-  for (let i = 0; i < camposUsuario.length; i++) {
-    quitarEstadoCampo(document.getElementById(camposUsuario[i]));
+  let campos = camposUsuario.concat(camposContrasena);
+
+  for (let i = 0; i < campos.length; i++) {
+    quitarEstadoCampo(document.getElementById(campos[i]));
   }
 }
 
 if (formularioUsuario !== null) {
-  agregarEventosBlur(camposUsuario);
+  agregarEventosBlur(camposUsuario.concat(camposContrasena));
 }
 
 function textoBusquedaUsuario() {

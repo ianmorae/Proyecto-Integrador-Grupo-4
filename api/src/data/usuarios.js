@@ -1,5 +1,5 @@
 // usuarios.js: datos en memoria. Más adelante se reemplazan por MongoDB.
-// La contraseña no se incluye: se guardará como hash con bcrypt.
+// La contraseña se guarda solo como hash de bcrypt (campo contrasenaHash).
 
 const bcrypt = require('bcryptjs');
 
@@ -63,7 +63,7 @@ usuarios.push({
   identificacion: '4-4444-4444',
   nombre: 'Admin',
   primerApellido: 'Sistema',
-  segundoApellido: '',
+  segundoApellido: 'General',
   fechaNacimiento: '1990-01-01',
   sexo: 'Prefiere no decirlo',
   correoInstitucional: 'admin@ucenfotec.ac.cr',
@@ -72,6 +72,41 @@ usuarios.push({
   celular: '88888888',
   rol: 'Administrador',
   imagen: 'A1',
+  estado: 'Activo'
+});
+
+// Usuarios de prueba para los roles de Rectoría y Vicerrectoría.
+usuarios.push({
+  _id: '5',
+  identificacion: '5-0000-0001',
+  nombre: 'Rosa',
+  primerApellido: 'Quesada',
+  segundoApellido: 'Brenes',
+  fechaNacimiento: '1970-04-12',
+  sexo: 'Femenino',
+  correoInstitucional: 'rectoria@ucenfotec.ac.cr',
+  contrasenaHash: contrasenaPrueba,
+  correoPersonal: 'rosa.quesada@gmail.com',
+  celular: '83334444',
+  rol: 'Rectoría',
+  imagen: 'A8',
+  estado: 'Activo'
+});
+
+usuarios.push({
+  _id: '6',
+  identificacion: '6-0000-0001',
+  nombre: 'Jorge',
+  primerApellido: 'Solano',
+  segundoApellido: 'Mora',
+  fechaNacimiento: '1975-08-30',
+  sexo: 'Masculino',
+  correoInstitucional: 'vicerrectoria@ucenfotec.ac.cr',
+  contrasenaHash: contrasenaPrueba,
+  correoPersonal: 'jorge.solano@gmail.com',
+  celular: '84445555',
+  rol: 'Vicerrectoría',
+  imagen: 'A2',
   estado: 'Activo'
 });
 

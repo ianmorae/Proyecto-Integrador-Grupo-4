@@ -145,7 +145,8 @@
               <small class="mensaje-error"></small>
             </div>
 
-            <div class="col-md-6">
+            <!-- La contraseña solo se pide al registrar: al editar se ocultan estos dos campos. -->
+            <div class="col-md-6" id="grupoContrasena">
               <label for="contrasenaUsuario" class="form-label">Contraseña *</label>
               <input type="password" id="contrasenaUsuario" class="form-control"
                      minlength="8" maxlength="15" required>
@@ -155,7 +156,7 @@
               <small class="mensaje-error"></small>
             </div>
 
-            <div class="col-md-6">
+            <div class="col-md-6" id="grupoConfirmarContrasena">
               <label for="confirmarContrasena" class="form-label">Confirmar contraseña *</label>
               <input type="password" id="confirmarContrasena" class="form-control" autocomplete="new-password" required>
               <small class="mensaje-error"></small>
