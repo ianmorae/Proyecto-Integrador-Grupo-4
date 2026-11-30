@@ -1,5 +1,14 @@
 @api = http://localhost:4000/api/v1
 
+### 0. Iniciar sesión como Administrador: las demás rutas piden sesión (REST Client guarda la cookie)
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "admin@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
 ### 1. Ruta de prueba
 GET {{api}}
 
@@ -17,7 +26,7 @@ POST {{api}}/usuarios
 Content-Type: application/json
 
 {
-  "identificacion": "4-4444-4444",
+  "identificacion": "8-8888-8888",
   "nombre": "Pedro",
   "primerApellido": "Mora",
   "segundoApellido": "Arias",
@@ -27,7 +36,8 @@ Content-Type: application/json
   "correoPersonal": "pedro.mora@gmail.com",
   "celular": "85554444",
   "rol": "Desarrollo Curricular",
-  "imagen": "A2"
+  "imagen": "A2",
+  "contrasena": "Clave2026"
 }
 
 ### 5. Registrar sin nombre: debe responder 400
@@ -62,7 +72,8 @@ Content-Type: application/json
   "correoPersonal": "otra@gmail.com",
   "celular": "83332222",
   "rol": "Director de Escuela",
-  "imagen": "A6"
+  "imagen": "A6",
+  "contrasena": "Clave2026"
 }
 
 ### 7. Registrar con un correo que no es institucional: debe responder 400
@@ -80,7 +91,8 @@ Content-Type: application/json
   "correoPersonal": "luis.rojas@gmail.com",
   "celular": "82221111",
   "rol": "Director de Escuela",
-  "imagen": "A7"
+  "imagen": "A7",
+  "contrasena": "Clave2026"
 }
 
 ### 8. Listar todos los usuarios
@@ -659,7 +671,7 @@ POST {{api}}/casasCertificadoras
 Content-Type: application/json
 
 {
-  "codigo": 40,
+  "codigo": 50,
   "nombre": "CompTIA"
 }
 
@@ -833,3 +845,149 @@ DELETE {{api}}/nivelesComplejidad/5
 
 ### 112. Niveles de complejidad: eliminar otra vez el mismo, debe responder 404
 DELETE {{api}}/nivelesComplejidad/5
+
+### 113. Usuarios: registrar sin contraseña, debe responder 400
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+  "identificacion": "9-1111-1111",
+  "nombre": "Sofía",
+  "primerApellido": "Araya",
+  "segundoApellido": "Vega",
+  "fechaNacimiento": "1993-06-18",
+  "sexo": "Femenino",
+  "correoInstitucional": "saraya@ucenfotec.ac.cr",
+  "correoPersonal": "sofia.araya@gmail.com",
+  "celular": "81112222",
+  "rol": "Desarrollo Curricular",
+  "imagen": "A4"
+}
+
+### 114. Usuarios: contraseña que no cumple la política, debe responder 400
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+  "identificacion": "9-1111-1111",
+  "nombre": "Sofía",
+  "primerApellido": "Araya",
+  "segundoApellido": "Vega",
+  "fechaNacimiento": "1993-06-18",
+  "sexo": "Femenino",
+  "correoInstitucional": "saraya@ucenfotec.ac.cr",
+  "correoPersonal": "sofia.araya@gmail.com",
+  "celular": "81112222",
+  "rol": "Desarrollo Curricular",
+  "imagen": "A4",
+  "contrasena": "clave"
+}
+
+### 115. Usuarios: rol que no existe, debe responder 400
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+  "identificacion": "9-1111-1111",
+  "nombre": "Sofía",
+  "primerApellido": "Araya",
+  "segundoApellido": "Vega",
+  "fechaNacimiento": "1993-06-18",
+  "sexo": "Femenino",
+  "correoInstitucional": "saraya@ucenfotec.ac.cr",
+  "correoPersonal": "sofia.araya@gmail.com",
+  "celular": "81112222",
+  "rol": "Profesor",
+  "imagen": "A4",
+  "contrasena": "Clave2026"
+}
+
+### 116. Usuarios: segunda persona con el rol Rectoría, debe responder 409
+POST {{api}}/usuarios
+Content-Type: application/json
+
+{
+  "identificacion": "9-1111-1111",
+  "nombre": "Sofía",
+  "primerApellido": "Araya",
+  "segundoApellido": "Vega",
+  "fechaNacimiento": "1993-06-18",
+  "sexo": "Femenino",
+  "correoInstitucional": "saraya@ucenfotec.ac.cr",
+  "correoPersonal": "sofia.araya@gmail.com",
+  "celular": "81112222",
+  "rol": "Rectoría",
+  "imagen": "A4",
+  "contrasena": "Clave2026"
+}
+
+### 117. Usuarios: editar a un usuario con el rol Vicerrectoría que ya tiene otro, debe responder 409
+PUT {{api}}/usuarios/2
+Content-Type: application/json
+
+{
+  "identificacion": "2-2222-2222",
+  "nombre": "Carlos",
+  "primerApellido": "Vargas",
+  "segundoApellido": "Solís",
+  "fechaNacimiento": "1988-09-21",
+  "sexo": "Masculino",
+  "correoInstitucional": "cvargas@ucenfotec.ac.cr",
+  "correoPersonal": "carlos.vargas@gmail.com",
+  "celular": "87776666",
+  "rol": "Vicerrectoría",
+  "imagen": "A1"
+}
+
+### 118. Usuarios: el administrador no puede cambiar su propio estado, debe responder 400
+PATCH {{api}}/usuarios/4/estado
+Content-Type: application/json
+
+{ "estado": "Inactivo" }
+
+### 119. Perfil: ver los datos del usuario con sesión (sin la contraseña)
+GET {{api}}/perfil
+
+### 120. Perfil: cambiar la imagen
+PATCH {{api}}/perfil/imagen
+Content-Type: application/json
+
+{ "imagen": "A5" }
+
+### 121. Perfil: imagen que no existe, debe responder 400
+PATCH {{api}}/perfil/imagen
+Content-Type: application/json
+
+{ "imagen": "A99" }
+
+### 122. Cursos: moneda que no está en la lista fija, debe responder 400
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "CUR-150",
+  "nombreOficial": "Curso con moneda no válida",
+  "moneda": "Euros"
+}
+
+### 123. Iniciar sesión con el usuario registrado en la prueba 4
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "pmora@ucenfotec.ac.cr",
+  "contrasena": "Clave2026"
+}
+
+### 124. Perfil: ahora muestra los datos de Pedro
+GET {{api}}/perfil
+
+### 125. Usuarios: Desarrollo Curricular no administra usuarios, debe responder 403
+GET {{api}}/usuarios
+
+### 126. Cerrar la sesión
+DELETE {{api}}/sesiones/actual
+
+### 127. Sin sesión, la API no responde los datos, debe responder 401
+GET {{api}}/perfil

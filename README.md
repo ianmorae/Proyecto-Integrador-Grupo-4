@@ -101,7 +101,7 @@ o **Inactivo**.
 │   │   ├── controllers/          Lógica de cada recurso
 │   │   ├── data/                 Datos en memoria (luego, modelos de MongoDB)
 │   │   └── middlewares/          Ruta no encontrada (404) y manejo de errores
-│   ├── .env                      PORT y ORIGEN_FRONTEND (no se sube a GitHub)
+│   ├── .env                      Variables de configuración (no se sube a GitHub)
 │   ├── .gitignore                Excluye node_modules y .env
 │   ├── package.json              Dependencias (express, cors, dotenv) y scripts
 │   └── pruebas.http              Peticiones de prueba con REST Client
@@ -151,15 +151,32 @@ Requiere Node.js.
 4. Abrir `http://localhost:3000` en el navegador.
 5. En otra terminal, iniciar la API:
    - `cd api` y `npm install`
-   - Crear `api/.env` con `PORT=4000` y `ORIGEN_FRONTEND=http://localhost:3000`
-   - `npm run dev`. La ruta de prueba es `http://localhost:4000/api/v1`.
-6. Ingresar con el administrador inicial:
-   - Correo: `admin@ucenfotec.ac.cr`
-   - Contraseña: `Admin2026`
+   - Crear `api/.env` con estas variables. Los valores de `SESSION_SECRET` y
+     `GOOGLE_CLIENT_ID` se comparten por mensaje privado del equipo, nunca en GitHub.
 
-Los datos se guardan en el Local Storage del navegador. Para empezar de cero, se
-borra desde las herramientas de desarrollador (F12 → Application → Local Storage);
-al volver a abrir el inicio de sesión se crea de nuevo el administrador inicial.
+     | Variable | Para qué sirve |
+     |---|---|
+     | `PORT` | Puerto de la API: `4000` |
+     | `ORIGEN_FRONTEND` | Dirección del frontend que puede usar la API: `http://localhost:3000` |
+     | `SESSION_SECRET` | Clave con la que se firma la cookie de sesión. Sin ella la API no arranca |
+     | `GOOGLE_CLIENT_ID` | Identificador para iniciar sesión con Google. Si falta, se oculta ese botón |
+
+   - `npm run dev`. La ruta de prueba es `http://localhost:4000/api/v1`.
+   - `pruebas.http` tiene las peticiones de prueba para REST Client. La petición 0
+     inicia la sesión del administrador; las demás rutas la necesitan.
+6. Ingresar con uno de los usuarios de prueba. Todos tienen la contraseña `Cenfo2026A`:
+
+   | Correo | Rol |
+   |---|---|
+   | `admin@ucenfotec.ac.cr` | Administrador |
+   | `rectoria@ucenfotec.ac.cr` | Rectoría |
+   | `vicerrectoria@ucenfotec.ac.cr` | Vicerrectoría |
+   | `arojas@ucenfotec.ac.cr` | Director de Escuela |
+   | `cvargas@ucenfotec.ac.cr` | Desarrollo Curricular |
+   | `ljimenez@ucenfotec.ac.cr` | Director de Escuela (inactivo: no puede ingresar) |
+
+Por ahora la API guarda los datos en memoria (carpeta `api/src/data`): al reiniciarla,
+vuelven los datos de prueba. Más adelante se guardarán en MongoDB.
 
 ## Primera iteración
 
