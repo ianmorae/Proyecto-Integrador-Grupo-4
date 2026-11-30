@@ -9,6 +9,9 @@ const ESTADOS = ['Borrador', 'En desarrollo', 'Aprobado', 'En producción', 'Ina
 // HU-14: modalidades en las que se imparte un curso.
 const MODALIDADES = ['Virtual', 'En vivo', 'Presencial', 'Híbrida'];
 
+// HU-11: monedas en las que se puede expresar el precio de un curso.
+const MONEDAS = ['Colones', 'Dólares'];
+
 // Indica si un campo llegó vacío.
 function estaVacio(valor) {
   return valor === undefined || valor === null || valor === '';
@@ -67,6 +70,10 @@ function validar(datos) {
 
   if (datos.modalidad && !MODALIDADES.includes(datos.modalidad)) {
     return 'La modalidad debe ser Virtual, En vivo, Presencial o Híbrida';
+  }
+
+  if (datos.moneda && !MONEDAS.includes(datos.moneda)) {
+    return 'La moneda debe ser Colones o Dólares';
   }
 
   return null;
