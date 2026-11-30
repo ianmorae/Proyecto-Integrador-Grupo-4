@@ -564,6 +564,18 @@ async function editarCertificacion(id) {
   campoNombre.focus();
 }
 
+// Elimina la certificación en la API y actualiza la tabla.
+async function eliminarCertificacion(id) {
+  try {
+    let resultado = await pedirApi("DELETE", "/certificaciones/" + id);
+    limpiarFormularioCertificacion();
+    mostrarMensaje("mensajeCertificacion", resultado.mensaje, "valido");
+    cargarCertificaciones();
+  } catch (error) {
+    mostrarMensaje("mensajeCertificacion", error.message, "error");
+  }
+}
+
 function dibujarTablaCertificaciones() {
   let certificaciones = certificacionesApi;
   let cuerpo = document.getElementById("tablaCertificaciones");
@@ -591,6 +603,7 @@ function dibujarTablaCertificaciones() {
     let celdaNombre = document.createElement("td");
     let celdaAcciones = document.createElement("td");
     let botonEditar = document.createElement("button");
+    let botonEliminar = document.createElement("button");
 
     celdaCodigo.textContent = certificaciones[i].codigo;
     celdaNombre.textContent = certificaciones[i].nombre;
@@ -602,7 +615,18 @@ function dibujarTablaCertificaciones() {
       editarCertificacion(certificaciones[i]._id);
     });
 
+    // Crea el botón para eliminar, que pide confirmación.
+    botonEliminar.type = "button";
+    botonEliminar.className = "btn-enlace ms-3";
+    botonEliminar.textContent = "Eliminar";
+    botonEliminar.addEventListener("click", function () {
+      confirmarEliminar("¿Desea eliminar la certificación " + certificaciones[i].nombre + "?", function () {
+        eliminarCertificacion(certificaciones[i]._id);
+      });
+    });
+
     celdaAcciones.appendChild(botonEditar);
+    celdaAcciones.appendChild(botonEliminar);
 
     fila.appendChild(celdaCodigo);
     fila.appendChild(celdaNombre);

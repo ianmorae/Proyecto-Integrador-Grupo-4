@@ -772,3 +772,19 @@ Content-Type: application/json
   "nombreOficial": "Curso de prueba",
   "creditos": 2.5
 }
+
+### 97. Certificaciones: registrar una para la prueba de eliminar
+# @name certificacionNueva
+POST {{api}}/certificaciones
+Content-Type: application/json
+
+{
+  "codigo": "CER-09",
+  "nombre": "Security+"
+}
+
+### 98. Certificaciones: eliminar
+DELETE {{api}}/certificaciones/{{certificacionNueva.response.body.certificacion._id}}
+
+### 99. Certificaciones: eliminar otra vez la misma, debe responder 404
+DELETE {{api}}/certificaciones/{{certificacionNueva.response.body.certificacion._id}}

@@ -1,6 +1,7 @@
 // certificaciones.controller.js: recibe las peticiones de /api/v1/certificaciones y responde.
 const crypto = require('crypto');
 const certificaciones = require('../data/certificaciones');
+const cursos = require('../data/cursos');
 
 // Revisa los datos recibidos. Devuelve un mensaje de error o null.
 function validar(datos) {
@@ -120,4 +121,24 @@ function actualizar(req, res) {
   });
 }
 
-module.exports = { listar, obtener, crear, actualizar };
+// DELETE /api/v1/certificaciones/:id
+function eliminar(req, res) {
+  const indice = certificaciones.findIndex((certificacion) => certificacion._id === req.params.id);
+
+  if (indice === -1) {
+    return res.status(404).json({ mensaje: 'La certificación no existe' });
+  }
+
+  const certificacion = certificaciones[indice];
+
+  // No se elimina si algún curso la usa.
+  if (cursos.some((curso) => curso.certificacion === certificacion.codigo)) {
+    return res.status(409).json({ mensaje: 'No se puede eliminar: hay cursos que usan esta certificación' });
+  }
+
+  certificaciones.splice(indice, 1);
+
+  res.json({ mensaje: 'Certificación eliminada.', certificacion });
+}
+
+module.exports = { listar, obtener, crear, actualizar, eliminar };
