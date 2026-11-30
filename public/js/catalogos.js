@@ -335,6 +335,18 @@ function limpiarFormularioSfia() {
   mostrarCodigoSfia();
 }
 
+// Elimina el área en la API y actualiza la tabla.
+async function eliminarAreaSfia(id) {
+  try {
+    let resultado = await pedirApi("DELETE", "/areasSfia/" + id);
+    limpiarFormularioSfia();
+    mostrarMensaje("mensajeSfia", resultado.mensaje, "valido");
+    cargarAreasSfia();
+  } catch (error) {
+    mostrarMensaje("mensajeSfia", error.message, "error");
+  }
+}
+
 // Pide el área a la API y la carga en el formulario para editarla.
 async function editarAreaSfia(id) {
   let area;
@@ -400,6 +412,18 @@ function dibujarTablaSfia() {
       editarAreaSfia(areas[i]._id);
     });
     celdaAcciones.appendChild(botonEditar);
+
+    // Crea el botón para eliminar, que pide confirmación.
+    let botonEliminar = document.createElement("button");
+    botonEliminar.type = "button";
+    botonEliminar.className = "btn-enlace ms-3";
+    botonEliminar.textContent = "Eliminar";
+    botonEliminar.addEventListener("click", function () {
+      confirmarEliminar("¿Desea eliminar el área SFIA " + areas[i].nombre + "?", function () {
+        eliminarAreaSfia(areas[i]._id);
+      });
+    });
+    celdaAcciones.appendChild(botonEliminar);
 
     fila.appendChild(celdaCodigo);
     fila.appendChild(celdaNombre);
@@ -761,6 +785,18 @@ function coincideNivel(nivel, texto) {
   return codigo.includes(texto) || nombre.includes(texto);
 }
 
+// Elimina el nivel en la API y actualiza la tabla.
+async function eliminarNivel(id) {
+  try {
+    let resultado = await pedirApi("DELETE", "/nivelesComplejidad/" + id);
+    limpiarFormularioNivel();
+    mostrarMensaje("mensajeNivel", resultado.mensaje, "valido");
+    cargarNiveles();
+  } catch (error) {
+    mostrarMensaje("mensajeNivel", error.message, "error");
+  }
+}
+
 function dibujarNiveles() {
   let niveles = nivelesApi;
   let texto = document.getElementById("buscarNivel").value.trim().toLowerCase();
@@ -786,10 +822,24 @@ function dibujarNiveles() {
     celdaNivel.textContent = niveles[i].nivel;
     celdaDescripcion.textContent = niveles[i].descripcion;
 
+    // Crea el botón para eliminar, que pide confirmación.
+    let celdaAcciones = document.createElement("td");
+    let botonEliminar = document.createElement("button");
+    botonEliminar.type = "button";
+    botonEliminar.className = "btn-enlace";
+    botonEliminar.textContent = "Eliminar";
+    botonEliminar.addEventListener("click", function () {
+      confirmarEliminar("¿Desea eliminar el nivel de complejidad " + niveles[i].nombre + "?", function () {
+        eliminarNivel(niveles[i]._id);
+      });
+    });
+    celdaAcciones.appendChild(botonEliminar);
+
     fila.appendChild(celdaCodigo);
     fila.appendChild(celdaNombre);
     fila.appendChild(celdaNivel);
     fila.appendChild(celdaDescripcion);
+    fila.appendChild(celdaAcciones);
     cuerpo.appendChild(fila);
   }
 

@@ -806,3 +806,30 @@ DELETE {{api}}/metodologias/3
 
 ### 105. Metodologías: eliminar otra vez la misma, debe responder 404
 DELETE {{api}}/metodologias/3
+
+### 106. Áreas SFIA: registrar otra para la prueba de eliminar
+# @name areaOtra
+POST {{api}}/areasSfia
+Content-Type: application/json
+
+{
+  "nombre": "Seguridad de la información"
+}
+
+### 107. Áreas SFIA: eliminar la de la prueba 80 (código 1, la usan los cursos), debe responder 409
+DELETE {{api}}/areasSfia/{{areaNueva.response.body.areaSfia._id}}
+
+### 108. Áreas SFIA: eliminar una que ningún curso usa
+DELETE {{api}}/areasSfia/{{areaOtra.response.body.areaSfia._id}}
+
+### 109. Áreas SFIA: eliminar otra vez la misma, debe responder 404
+DELETE {{api}}/areasSfia/{{areaOtra.response.body.areaSfia._id}}
+
+### 110. Niveles de complejidad: eliminar uno que usan los cursos, debe responder 409
+DELETE {{api}}/nivelesComplejidad/1
+
+### 111. Niveles de complejidad: eliminar uno que ningún curso usa
+DELETE {{api}}/nivelesComplejidad/5
+
+### 112. Niveles de complejidad: eliminar otra vez el mismo, debe responder 404
+DELETE {{api}}/nivelesComplejidad/5

@@ -1,6 +1,7 @@
 // areasSfia.controller.js: recibe las peticiones de /api/v1/areasSfia y responde.
 const crypto = require('crypto');
 const areasSfia = require('../data/areasSfia');
+const cursos = require('../data/cursos');
 
 // Revisa los datos recibidos. Devuelve un mensaje de error o null.
 function validar(datos) {
@@ -112,4 +113,24 @@ function actualizar(req, res) {
   res.json({ mensaje: 'Área SFIA actualizada.', areaSfia: area });
 }
 
-module.exports = { listar, obtener, crear, actualizar };
+// DELETE /api/v1/areasSfia/:id
+function eliminar(req, res) {
+  const indice = areasSfia.findIndex((area) => area._id === req.params.id);
+
+  if (indice === -1) {
+    return res.status(404).json({ mensaje: 'El área SFIA no existe' });
+  }
+
+  const area = areasSfia[indice];
+
+  // No se elimina si algún curso lo usa.
+  if (cursos.some((curso) => String(curso.areaSfia) === String(area.codigo))) {
+    return res.status(409).json({ mensaje: 'No se puede eliminar: hay cursos que usan esta área SFIA' });
+  }
+
+  areasSfia.splice(indice, 1);
+
+  res.json({ mensaje: 'Área SFIA eliminada.', areaSfia: area });
+}
+
+module.exports = { listar, obtener, crear, actualizar, eliminar };

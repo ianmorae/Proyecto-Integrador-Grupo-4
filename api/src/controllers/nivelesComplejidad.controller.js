@@ -1,6 +1,7 @@
 // nivelesComplejidad.controller.js: recibe las peticiones de /api/v1/nivelesComplejidad y responde.
 const crypto = require('crypto');
 const niveles = require('../data/nivelesComplejidad');
+const cursos = require('../data/cursos');
 
 // Niveles que se pueden elegir en el formulario.
 const opcionesNivel = ['Básico', 'Intermedio', 'Avanzado', 'Certificación', 'Nivel variable'];
@@ -80,4 +81,24 @@ function crear(req, res) {
   res.status(201).json({ mensaje: 'Nivel de complejidad guardado con el código ' + nivel.codigo + '.', nivelComplejidad: nivel });
 }
 
-module.exports = { listar, obtener, crear };
+// DELETE /api/v1/nivelesComplejidad/:id
+function eliminar(req, res) {
+  const indice = niveles.findIndex((nivel) => nivel._id === req.params.id);
+
+  if (indice === -1) {
+    return res.status(404).json({ mensaje: 'El nivel de complejidad no existe' });
+  }
+
+  const nivel = niveles[indice];
+
+  // No se elimina si algún curso lo usa.
+  if (cursos.some((curso) => String(curso.nivel) === String(nivel.codigo))) {
+    return res.status(409).json({ mensaje: 'No se puede eliminar: hay cursos que usan este nivel de complejidad' });
+  }
+
+  niveles.splice(indice, 1);
+
+  res.json({ mensaje: 'Nivel de complejidad eliminado.', nivelComplejidad: nivel });
+}
+
+module.exports = { listar, obtener, crear, eliminar };
