@@ -788,3 +788,21 @@ DELETE {{api}}/certificaciones/{{certificacionNueva.response.body.certificacion.
 
 ### 99. Certificaciones: eliminar otra vez la misma, debe responder 404
 DELETE {{api}}/certificaciones/{{certificacionNueva.response.body.certificacion._id}}
+
+### 100. Temáticas: eliminar una que usan los cursos, debe responder 409
+DELETE {{api}}/tematicas/1
+
+### 101. Temáticas: eliminar una que ningún curso usa
+DELETE {{api}}/tematicas/3
+
+### 102. Temáticas: eliminar otra vez la misma, debe responder 404
+DELETE {{api}}/tematicas/3
+
+### 103. Metodologías: eliminar una que usan los cursos, debe responder 409
+DELETE {{api}}/metodologias/1
+
+### 104. Metodologías: eliminar una que ningún curso usa
+DELETE {{api}}/metodologias/3
+
+### 105. Metodologías: eliminar otra vez la misma, debe responder 404
+DELETE {{api}}/metodologias/3

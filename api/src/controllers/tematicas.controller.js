@@ -1,6 +1,7 @@
 // tematicas.controller.js: recibe las peticiones de /api/v1/tematicas y responde.
 const crypto = require('crypto');
 const tematicas = require('../data/tematicas');
+const cursos = require('../data/cursos');
 
 // Revisa los datos recibidos. Devuelve un mensaje de error o null.
 function validar(datos) {
@@ -98,4 +99,24 @@ function actualizar(req, res) {
   res.json({ mensaje: 'Temática actualizada.', tematica });
 }
 
-module.exports = { listar, obtener, crear, actualizar };
+// DELETE /api/v1/tematicas/:id
+function eliminar(req, res) {
+  const indice = tematicas.findIndex((tematica) => tematica._id === req.params.id);
+
+  if (indice === -1) {
+    return res.status(404).json({ mensaje: 'La temática no existe' });
+  }
+
+  const tematica = tematicas[indice];
+
+  // No se elimina si algún curso la usa.
+  if (cursos.some((curso) => String(curso.tematica) === String(tematica.codigo))) {
+    return res.status(409).json({ mensaje: 'No se puede eliminar: hay cursos que usan esta temática' });
+  }
+
+  tematicas.splice(indice, 1);
+
+  res.json({ mensaje: 'Temática eliminada.', tematica });
+}
+
+module.exports = { listar, obtener, crear, actualizar, eliminar };

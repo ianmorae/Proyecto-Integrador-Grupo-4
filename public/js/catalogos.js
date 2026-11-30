@@ -907,6 +907,18 @@ function configurarCatalogo({
     dibujar();
   }
 
+  // Elimina el registro en la API y actualiza la tabla.
+  async function eliminar(id) {
+    try {
+      let resultado = await pedirApi("DELETE", ruta + "/" + id);
+      limpiar();
+      mostrarMensaje(mensaje.id, resultado.mensaje, "valido");
+      cargar();
+    } catch (error) {
+      mostrarMensaje(mensaje.id, error.message, "error");
+    }
+  }
+
   // Limpia el formulario y restablece sus valores.
   function limpiar() {
     formulario.reset();
@@ -968,7 +980,20 @@ function configurarCatalogo({
         formulario.scrollIntoView({ behavior: "smooth", block: "start" });
       });
 
+      // Crea el botón para eliminar, que pide confirmación.
+      let botonEliminar = document.createElement("button");
+      botonEliminar.type = "button";
+      botonEliminar.className = "btn-enlace ms-3";
+      botonEliminar.textContent = "Eliminar";
+
+      botonEliminar.addEventListener("click", function () {
+        confirmarEliminar("¿Desea eliminar " + registros[i].nombre + "?", function () {
+          eliminar(registros[i]._id);
+        });
+      });
+
       acciones.appendChild(botonEditar);
+      acciones.appendChild(botonEliminar);
       fila.appendChild(acciones);
       tabla.appendChild(fila);
     }

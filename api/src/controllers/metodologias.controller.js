@@ -1,6 +1,7 @@
 // metodologias.controller.js: recibe las peticiones de /api/v1/metodologias y responde.
 const crypto = require('crypto');
 const metodologias = require('../data/metodologias');
+const cursos = require('../data/cursos');
 
 // Revisa los datos recibidos. Devuelve un mensaje de error o null.
 function validar(datos) {
@@ -98,4 +99,24 @@ function actualizar(req, res) {
   res.json({ mensaje: 'Metodología actualizada.', metodologia });
 }
 
-module.exports = { listar, obtener, crear, actualizar };
+// DELETE /api/v1/metodologias/:id
+function eliminar(req, res) {
+  const indice = metodologias.findIndex((metodologia) => metodologia._id === req.params.id);
+
+  if (indice === -1) {
+    return res.status(404).json({ mensaje: 'La metodología no existe' });
+  }
+
+  const metodologia = metodologias[indice];
+
+  // No se elimina si algún curso la usa.
+  if (cursos.some((curso) => String(curso.metodologia) === String(metodologia.codigo))) {
+    return res.status(409).json({ mensaje: 'No se puede eliminar: hay cursos que usan esta metodología' });
+  }
+
+  metodologias.splice(indice, 1);
+
+  res.json({ mensaje: 'Metodología eliminada.', metodologia });
+}
+
+module.exports = { listar, obtener, crear, actualizar, eliminar };
