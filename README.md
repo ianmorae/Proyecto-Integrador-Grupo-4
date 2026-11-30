@@ -158,7 +158,7 @@ Requiere Node.js.
      |---|---|
      | `PORT` | Puerto de la API: `4000` |
      | `ORIGEN_FRONTEND` | Dirección del frontend que puede usar la API: `http://localhost:3000` |
-     | `SESSION_SECRET` | Clave con la que se firma la cookie de sesión. Sin ella la API no arranca |
+     | `SESSION_SECRET` | Clave con la que se firma la cookie de sesión. Sin ella no se puede iniciar sesión (error 500) |
      | `GOOGLE_CLIENT_ID` | Identificador para iniciar sesión con Google. Si falta, se oculta ese botón |
 
    - `npm run dev`. La ruta de prueba es `http://localhost:4000/api/v1`.
