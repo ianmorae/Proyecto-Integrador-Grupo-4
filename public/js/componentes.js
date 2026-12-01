@@ -98,6 +98,11 @@ function crearMenu() {
     '<button type="button" id="btnCerrarSesion" ' +
     'class="list-group-item list-group-item-action cerrar-sesion">' +
     'Cerrar sesión</button>';
+
+  html +=
+    '<p id="mensajeCerrarSesion" class="text-danger small mt-2 mb-0" ' +
+    'role="alert"></p>';
+
   html += '</div></div>';
 
   menu.innerHTML = html;
@@ -118,6 +123,10 @@ document.getElementById("btnCerrarSesion").addEventListener(
   "click",
   async function () {
 
+    let mensaje = document.getElementById("mensajeCerrarSesion");
+
+    mensaje.textContent = "";
+
     try {
       await pedirApi("DELETE", "/sesiones/actual");
 
@@ -128,7 +137,8 @@ document.getElementById("btnCerrarSesion").addEventListener(
       window.location.href = "../index.html";
 
     } catch (error) {
-      alert("No se pudo cerrar la sesión. Intenta nuevamente.");
+      mensaje.textContent =
+        "No se pudo cerrar la sesión. Intenta nuevamente.";
     }
   }
 );
