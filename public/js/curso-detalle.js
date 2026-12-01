@@ -41,6 +41,10 @@ function mostrarEstadoCurso() {
 
   elementoEstado.className = "badge-estado";
 
+  if (cursoActual.estado === "Activo") {
+  elementoEstado.classList.add("activo");
+  } else if (cursoActual.estado === "Inactivo") {
+
   if (cursoActual.estado === "Inactivo") {
     elementoEstado.classList.add("inactivo");
   } else if (cursoActual.estado === "Aprobado") {

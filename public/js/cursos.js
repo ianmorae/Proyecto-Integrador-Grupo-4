@@ -6,7 +6,7 @@ let escuelasApi = [];
 let tematicasApi = [];
 
 // Lista de estados disponibles para filtrar los cursos.
-let estadosFiltro = ["Borrador", "En desarrollo", "Aprobado", "En producción", "Inactivo"];
+let estadosFiltro = ["Borrador", "En desarrollo", "Aprobado", "En producción", "Activo", "Inactivo"];
 
 // Lista de modalidades disponibles para filtrar los cursos.
 let modalidadesFiltro = ["Virtual", "En vivo", "Presencial", "Híbrida"];
@@ -111,6 +111,10 @@ function claseEstado(estado) {
 
     if (estado === "En producción") {
         return "badge-estado en-produccion";
+    }
+
+    if (estado === "Activo") {
+        return "badge-estado activo";
     }
 
     if (estado === "Inactivo") {
