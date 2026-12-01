@@ -72,10 +72,12 @@ o **Inactivo**.
 │   │   ├── inicio.html           Página de inicio después del login
 │   │   ├── usuarios.html         Registro, lista y búsqueda de usuarios
 │   │   ├── catalogos.html        Catálogos (escuelas, carreras, casas certificadoras,
-│   │   │                         monedas, área SFIA, temáticas, metodologías,
+│   │   │                         monedas, área SFIA, área CFIA, temáticas, metodologías,
 │   │   │                         certificaciones y niveles de complejidad)
 │   │   ├── curso-formulario.html Registro de cursos
 │   │   ├── cursos.html           Lista, búsqueda y filtros de cursos
+│   │   ├── curso-detalle.html    Toda la información del curso y descarga de sus documentos
+│   │   ├── reportes.html         Reportes de cursos
 │   │   ├── revision.html         Revisión de cursos (en construcción)
 │   │   └── perfil.html           Perfil del usuario y cambio de avatar
 │   ├── css/
@@ -92,6 +94,8 @@ o **Inactivo**.
 │   │   ├── catalogos.js          Gestión de catálogos
 │   │   ├── curso-formulario.js   Registro de cursos
 │   │   ├── cursos.js             Lista y búsqueda de cursos
+│   │   ├── curso-detalle.js      Detalle del curso y cambio de estado
+│   │   ├── reportes.js           Reportes de cursos
 │   │   └── perfil.js             Perfil del usuario
 │   └── img/                      Logo y avatares (A1 a A10)
 ├── api/                          API REST (otro proyecto de Node, puerto 4000)
@@ -106,7 +110,7 @@ o **Inactivo**.
 │   ├── package.json              Dependencias (express, cors, dotenv) y scripts
 │   └── pruebas.http              Peticiones de prueba con REST Client
 ├── database/                     Script de creación de las colecciones en MongoDB
-├── documentos/                   ERS, documento de diseño y wireframes
+├── documentos/                   ERS, documentos de diseño, casos de prueba y wireframes
 ├── server.js                     Servidor Express que entrega la carpeta public
 ├── package.json                  Dependencias y scripts (start y dev)
 ├── .gitignore                    Excluye node_modules
@@ -206,6 +210,18 @@ En construcción: revisión de cursos y reportes.
 autogenerado, nombre y descripción opcional), por eso se conserva ese nombre. En el
 formulario del curso el área SFIA es opcional.
 
+### Correcciones de la evaluación de la primera iteración
+
+| Criterio de la rúbrica | Corrección |
+|---|---|
+| 14, 15 y 16. Áreas CFIA | Catálogo **Área CFIA** separado de Área SFIA: registrar, listar, buscar, editar y eliminar. El curso tiene el campo opcional Área CFIA. |
+| 11 y 36. Registrar cursos y persistencia | Los documentos Word y PDF se guardan con su contenido (máximo 3 MB cada uno) y se descargan desde el detalle del curso. La fecha de modificación de la metadata se guarda aparte (`fechaMetadata`). |
+| 12 y 46. Listar cursos y operación integral | `curso-detalle.html` muestra todos los datos del curso y sus documentos. |
+| 13. Buscar cursos | Campo opcional **Carrera** en el curso y filtro por carrera en la lista. |
+| 32 y 34. Certificaciones y validaciones | Cada certificación pertenece a una casa certificadora. El formulario del curso solo muestra las certificaciones de la casa elegida y la API rechaza una combinación que no corresponde. |
+| 40 y 41. Navegación y código JavaScript | El encabezado y el menú se generan desde `componentes.js`, sin repetir el HTML en cada página. |
+| 42 y 44. Casos de prueba y README | Los casos de prueba están en `documentos/` y los enlaces de este README apuntan a archivos del repositorio. |
+
 Quedan para la segunda iteración: la integración con Google y con Gemini, las
 notificaciones, la lógica del flujo de aprobación, los reportes, la eliminación de
 registros, los filtros avanzados y la importación por CSV.
@@ -221,10 +237,12 @@ registros, los filtros avanzados y la importación por CSV.
 
 ## Documentación
 
-- [Especificación de Requerimientos de Software (ERS)](<documentos/Especificación de requerimientos de software (ERS) - Grupo 4.pdf>)
+- [Especificación de Requerimientos de Software (ERS)](documentos/ERS_Grupo_4.pdf)
 - [Documento de diseño — Primera iteración](documentos/Documento_Diseno_Iteracion_1_Grupo_4.docx)
+- [Documento de diseño — Segunda iteración](documentos/Documento_Diseno_Iteracion_2_Grupo_4.pdf) (también en [Word](documentos/Documento_Diseno_Iteracion_2_Grupo_4.docx))
 - [Wireframes](documentos/Wireframes)
 - [Casos de prueba — Primera iteración](documentos/Casos_de_Prueba_Iteracion_1_Grupo_4.pdf) (también en [Word](documentos/Casos_de_Prueba_Iteracion_1_Grupo_4.docx))
+- [Peticiones de prueba de la API](api/pruebas.http) (REST Client)
 
 ## Convenciones del repositorio
 
