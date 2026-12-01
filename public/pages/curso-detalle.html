@@ -63,7 +63,10 @@
         </div>
       </div>
 
-      <!-- Información básica y carga académica. -->
+      <!-- Mensajes de la página. -->
+      <p id="mensajeDetalle" class="mensaje-general oculto"></p>
+
+      <!-- Información básica y carga académica (RF-73). -->
       <div class="row g-3 mb-3">
 
         <div class="col-12 col-lg-6">
@@ -75,8 +78,14 @@
                 <dt class="col-sm-5">Escuela</dt>
                 <dd class="col-sm-7" id="detalleEscuela">—</dd>
 
+                <dt class="col-sm-5">Carrera</dt>
+                <dd class="col-sm-7" id="detalleCarrera">—</dd>
+
                 <dt class="col-sm-5">Nombre Power Campus</dt>
                 <dd class="col-sm-7" id="detallePowerCampus">—</dd>
+
+                <dt class="col-sm-5">Apertura en e-commerce</dt>
+                <dd class="col-sm-7" id="detalleEcommerce">—</dd>
 
                 <dt class="col-sm-5">Periodo</dt>
                 <dd class="col-sm-7" id="detallePeriodo">—</dd>
@@ -90,8 +99,8 @@
                 <dt class="col-sm-5">Temática</dt>
                 <dd class="col-sm-7" id="detalleTematica">—</dd>
 
-                <dt class="col-sm-5">Certificación</dt>
-                <dd class="col-sm-7" id="detalleCertificacion">—</dd>
+                <dt class="col-sm-5">Última modificación</dt>
+                <dd class="col-sm-7" id="detalleFechaModificacion">—</dd>
               </dl>
             </div>
           </section>
@@ -121,8 +130,8 @@
                 <dt class="col-sm-5">Nivel</dt>
                 <dd class="col-sm-7" id="detalleNivel">—</dd>
 
-                <dt class="col-sm-5">Moneda</dt>
-                <dd class="col-sm-7" id="detalleMoneda">—</dd>
+                <dt class="col-sm-5">Metodología</dt>
+                <dd class="col-sm-7" id="detalleMetodologia">—</dd>
               </dl>
             </div>
           </section>
@@ -130,16 +139,84 @@
 
       </div>
 
-      <!-- Descripción del curso. -->
+      <div class="row g-3 mb-3">
+
+        <div class="col-12 col-lg-6">
+          <section class="card h-100">
+            <div class="card-body">
+              <h2 class="h5 mb-3">Programa y certificación</h2>
+
+              <dl class="row mb-0">
+                <dt class="col-sm-5">Programa</dt>
+                <dd class="col-sm-7" id="detallePrograma">—</dd>
+
+                <dt class="col-sm-5">Moneda</dt>
+                <dd class="col-sm-7" id="detalleMoneda">—</dd>
+
+                <dt class="col-sm-5">Certificación</dt>
+                <dd class="col-sm-7" id="detalleCertificacion">—</dd>
+
+                <dt class="col-sm-5">Casa certificadora</dt>
+                <dd class="col-sm-7" id="detalleCasaCertificadora">—</dd>
+              </dl>
+            </div>
+          </section>
+        </div>
+
+        <div class="col-12 col-lg-6">
+          <section class="card h-100">
+            <div class="card-body">
+              <h2 class="h5 mb-3">Requisitos</h2>
+
+              <dl class="row mb-0">
+                <dt class="col-sm-5">Indispensables</dt>
+                <dd class="col-sm-7" id="detalleRequisitosIndispensables">—</dd>
+
+                <dt class="col-sm-5">Deseables</dt>
+                <dd class="col-sm-7" id="detalleRequisitosDeseables">—</dd>
+              </dl>
+            </div>
+          </section>
+        </div>
+
+      </div>
+
+      <!-- Información descriptiva del curso (RF-45). -->
       <section class="card mb-3">
         <div class="card-body">
           <h2 class="h5 mb-3">Descripción</h2>
-          <p id="detalleDescripcion">Información del curso.</p>
-          <p id="detalleCompetencia"></p>
-          <p id="detalleCapacidades"></p>
-          <p id="detallePerfilIngreso"></p>
-          <p id="detallePerfilSalida"></p>
-          <p id="detallePalabrasClave"></p>
+
+          <dl class="row mb-0">
+            <dt class="col-sm-4 col-lg-3">Descripción corta</dt>
+            <dd class="col-sm-8 col-lg-9" id="detalleDescripcionCorta">—</dd>
+
+            <dt class="col-sm-4 col-lg-3">Meta-descripción</dt>
+            <dd class="col-sm-8 col-lg-9" id="detalleMetaDescripcion">—</dd>
+
+            <dt class="col-sm-4 col-lg-3">Descripción larga</dt>
+            <dd class="col-sm-8 col-lg-9" id="detalleDescripcionLarga">—</dd>
+
+            <dt class="col-sm-4 col-lg-3">Competencia</dt>
+            <dd class="col-sm-8 col-lg-9" id="detalleCompetencia">—</dd>
+
+            <dt class="col-sm-4 col-lg-3">Capacidades específicas</dt>
+            <dd class="col-sm-8 col-lg-9" id="detalleCapacidades">—</dd>
+
+            <dt class="col-sm-4 col-lg-3">Perfil de ingreso</dt>
+            <dd class="col-sm-8 col-lg-9" id="detallePerfilIngreso">—</dd>
+
+            <dt class="col-sm-4 col-lg-3">Perfil de salida</dt>
+            <dd class="col-sm-8 col-lg-9" id="detallePerfilSalida">—</dd>
+
+            <dt class="col-sm-4 col-lg-3">Palabras clave</dt>
+            <dd class="col-sm-8 col-lg-9" id="detallePalabrasClave">—</dd>
+
+            <dt class="col-sm-4 col-lg-3">Metadata</dt>
+            <dd class="col-sm-8 col-lg-9" id="detalleMetadata">—</dd>
+
+            <dt class="col-sm-4 col-lg-3">Modificación de la metadata</dt>
+            <dd class="col-sm-8 col-lg-9" id="detalleFechaMetadata">—</dd>
+          </dl>
         </div>
       </section>
 
@@ -282,6 +359,7 @@
   <script src="../js/api.js"></script>
   <script src="../js/almacenamiento.js"></script>
   <script src="../js/componentes.js"></script>
+  <script src="../js/validaciones.js"></script>
   <script src="../js/menu.js"></script>
   <script src="../js/curso-detalle.js"></script>
 </body>

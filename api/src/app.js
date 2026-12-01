@@ -29,8 +29,8 @@ app.use(cors({
   credentials: true
 }));
 
-// 2. Lee los datos enviados en formato JSON.
-app.use(express.json());
+// 2. Lee los datos enviados en formato JSON. El límite alcanza para los documentos del curso.
+app.use(express.json({ limit: '10mb' }));
 
 // 3. Configura las sesiones de los usuarios.
 app.use(session({

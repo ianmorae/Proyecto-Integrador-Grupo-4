@@ -45,6 +45,17 @@
                             </div>
 
                             <div class="col-md-6 campo">
+                                <label class="form-label" for="carrera">
+                                    Carrera <span class="texto-ayuda">(opcional)</span>
+                                </label>
+                                <select class="form-select" id="carrera">
+                                    <option value="">Seleccione primero la escuela</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6 campo">
                                 <label class="form-label" for="codigo">Código del curso *</label>
                                 <input class="form-control" type="text" id="codigo" required>
 
@@ -352,6 +363,7 @@
                             <div class="col-md-6 campo">
                                 <label class="form-label" for="metadata">Metadata *</label>
                                 <input class="form-control" type="text" id="metadata" required>
+                                <small class="texto-ayuda d-block">Al guardar se registra la fecha de modificación de la metadata.</small>
                                 <small class="mensaje-error"></small>
                             </div>
                         </div>

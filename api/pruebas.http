@@ -1271,3 +1271,116 @@ Content-Type: application/json
 
 ### 163. Cerrar la sesión
 DELETE {{api}}/sesiones/actual
+
+### 164. Iniciar sesión otra vez como Administrador para las pruebas de cursos
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "admin@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### 165. Cursos: registrar con carrera, metadata y documentos (contenido en base64)
+# @name cursoCompleto
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "carrera": "CAR-01",
+  "codigo": "SOFT-90",
+  "nombreOficial": "Curso con documentos",
+  "metadata": "curso, software, documentos",
+  "documentoWord": {
+    "nombre": "programa.docx",
+    "contenido": "data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,UEsDBA=="
+  },
+  "documentoPdf": {
+    "nombre": "programa.pdf",
+    "contenido": "data:application/pdf;base64,JVBERi0xLjQK"
+  }
+}
+
+### 166. Cursos: obtener el curso con el contenido de sus documentos y la fecha de la metadata
+GET {{api}}/cursos/{{cursoCompleto.response.body.curso._id}}
+
+### 167. Cursos: la lista solo trae el nombre de los documentos
+GET {{api}}/cursos
+
+### 168. Cursos: registrar con una carrera de otra escuela, debe responder 400
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "carrera": "CAR-02",
+  "codigo": "SOFT-91",
+  "nombreOficial": "Carrera de otra escuela"
+}
+
+### 169. Cursos: registrar con una carrera que no existe, debe responder 400
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "carrera": "CAR-99",
+  "codigo": "SOFT-92",
+  "nombreOficial": "Carrera inexistente"
+}
+
+### 170. Cursos: documento Word con extensión .pdf, debe responder 400
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "SOFT-93",
+  "nombreOficial": "Word incorrecto",
+  "documentoWord": {
+    "nombre": "programa.pdf",
+    "contenido": "data:application/pdf;base64,JVBERi0xLjQK"
+  }
+}
+
+### 171. Cursos: documento enviado solo con el nombre, debe responder 400
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "SOFT-94",
+  "nombreOficial": "Documento sin contenido",
+  "documentoPdf": "programa.pdf"
+}
+
+### 172. Cursos: documento PDF sin contenido en base64, debe responder 400
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "SOFT-95",
+  "nombreOficial": "PDF sin base64",
+  "documentoPdf": {
+    "nombre": "programa.pdf",
+    "contenido": "hola"
+  }
+}
+
+### 173. Cursos: un curso que no existe, debe responder 404
+GET {{api}}/cursos/999
+
+### 174. Cursos: un campo de texto enviado como número, debe responder 400
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "SOFT-96",
+  "nombreOficial": 123
+}
+
+### 175. Cerrar la sesión
+DELETE {{api}}/sesiones/actual

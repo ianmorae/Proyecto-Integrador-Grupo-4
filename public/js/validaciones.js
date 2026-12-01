@@ -285,8 +285,23 @@ function quitarEstadoCampo(campo) {
   campo.parentElement.querySelector(".mensaje-error").textContent = "";
 }
 
+// Tamaño máximo de cada documento adjunto: 3 MB.
+let tamanoMaximoArchivo = 3 * 1024 * 1024;
+
+// Revisa que el archivo elegido no supere el tamaño máximo.
+function mensajeTamanoArchivo(campo) {
+  if (campo.type === "file" && campo.files.length > 0 && campo.files[0].size > tamanoMaximoArchivo) {
+    return "El archivo no puede superar 3 MB.";
+  }
+  return "";
+}
+
 function validarCampo(campo) {
   let mensaje = obtenerMensaje(campo.id, campo.value.trim());
+
+  if (mensaje === "") {
+    mensaje = mensajeTamanoArchivo(campo);
+  }
 
   if (mensaje !== "") {
     mostrarError(campo, mensaje);

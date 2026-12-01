@@ -1,33 +1,137 @@
-// Funcionalidad para cambiar el estado de un curso a Inactivo.
+// curso-detalle.js: muestra toda la información del curso y permite cambiar su estado.
 
 let cursoActual = null;
 
-// Consulta el curso seleccionado.
+// Catálogos para mostrar nombres en lugar de códigos.
+let catalogosDetalle = {};
+
+// Consulta el curso seleccionado (RF-73).
 async function cargarCursoDetalle() {
   try {
     const parametros = new URLSearchParams(window.location.search);
-    const codigo = parametros.get("codigo");
+    const id = parametros.get("id");
 
-    if (!codigo) {
-      throw new Error("No se indicó el código del curso.");
+    if (!id) {
+      throw new Error("No se indicó el curso.");
     }
 
-    const cursos = await pedirApi("GET", "/cursos");
+    cursoActual = await pedirApi("GET", "/cursos/" + encodeURIComponent(id));
 
-    cursoActual = cursos.find(
-      curso => curso.codigo === codigo
-    );
-
-    if (!cursoActual) {
-      throw new Error("No se encontró el curso solicitado.");
-    }
-
+    await cargarCatalogosDetalle();
+    mostrarDatosCurso();
+    mostrarDocumentos();
     mostrarEstadoCurso();
-
     configurarCambioEstado();
 
   } catch (error) {
-    alert(error.message);
+    mostrarMensaje("mensajeDetalle", error.message, "error");
+  }
+}
+
+// Pide a la API los catálogos que usa el curso.
+async function cargarCatalogosDetalle() {
+  const rutas = [
+    "escuelas", "carreras", "areasSfia", "areasCfia", "tematicas",
+    "nivelesComplejidad", "metodologias", "casasCertificadoras", "certificaciones"
+  ];
+
+  for (let i = 0; i < rutas.length; i++) {
+    catalogosDetalle[rutas[i]] = await pedirApi("GET", "/" + rutas[i]);
+  }
+}
+
+// Devuelve el nombre de un registro del catálogo a partir de su código.
+function nombreEnCatalogo(catalogo, codigo) {
+  const registros = catalogosDetalle[catalogo] || [];
+
+  for (let i = 0; i < registros.length; i++) {
+    if (String(registros[i].codigo) === String(codigo)) {
+      return registros[i].nombre;
+    }
+  }
+
+  return codigo;
+}
+
+// Escribe el valor en el elemento indicado, o un guion si está vacío.
+function escribirDato(id, valor) {
+  const vacio = valor === undefined || valor === null || valor === "";
+  document.getElementById(id).textContent = vacio ? "—" : valor;
+}
+
+// Muestra todos los datos del curso.
+function mostrarDatosCurso() {
+  const curso = cursoActual;
+
+  document.getElementById("nombreCursoDetalle").textContent = curso.nombreOficial;
+  document.getElementById("codigoCursoDetalle").textContent = curso.codigoDc
+    ? "El código lo genera Desarrollo Curricular"
+    : "Código: " + curso.codigo;
+
+  escribirDato("detalleEscuela", nombreEnCatalogo("escuelas", curso.escuela));
+  escribirDato("detalleCarrera", nombreEnCatalogo("carreras", curso.carrera));
+  escribirDato("detallePowerCampus", curso.nombrePowerCampus);
+  escribirDato("detalleEcommerce", curso.ecommerce);
+  escribirDato("detallePeriodo", curso.periodo);
+  escribirDato("detalleAreaSfia", nombreEnCatalogo("areasSfia", curso.areaSfia));
+  escribirDato("detalleAreaCfia", nombreEnCatalogo("areasCfia", curso.areaCfia));
+  escribirDato("detalleTematica", nombreEnCatalogo("tematicas", curso.tematica));
+  escribirDato("detalleFechaModificacion", curso.fechaModificacion);
+
+  escribirDato("detalleCreditos", curso.creditos);
+  escribirDato("detalleHorasClase", curso.horasClase);
+  escribirDato("detalleHorasExtra", curso.horasExtraclase);
+  escribirDato("detalleTotalHoras", curso.totalHoras);
+  escribirDato("detalleModalidad", curso.modalidad);
+  escribirDato("detalleNivel", nombreEnCatalogo("nivelesComplejidad", curso.nivel));
+  escribirDato("detalleMetodologia", nombreEnCatalogo("metodologias", curso.metodologia));
+
+  escribirDato("detallePrograma", curso.programa);
+  escribirDato("detalleMoneda", curso.moneda);
+  escribirDato("detalleCertificacion", nombreEnCatalogo("certificaciones", curso.certificacion));
+  escribirDato("detalleCasaCertificadora", nombreEnCatalogo("casasCertificadoras", curso.casaCertificadora));
+  escribirDato("detalleRequisitosIndispensables", curso.requisitosIndispensables);
+  escribirDato("detalleRequisitosDeseables", curso.requisitosDeseables);
+
+  escribirDato("detalleDescripcionCorta", curso.descripcionCorta);
+  escribirDato("detalleMetaDescripcion", curso.metaDescripcion);
+  escribirDato("detalleDescripcionLarga", curso.descripcionLarga);
+  escribirDato("detalleCompetencia", curso.competencia);
+  escribirDato("detalleCapacidades", curso.capacidades);
+  escribirDato("detallePerfilIngreso", curso.perfilIngreso);
+  escribirDato("detallePerfilSalida", curso.perfilSalida);
+  escribirDato("detallePalabrasClave", curso.palabrasClave);
+  escribirDato("detalleMetadata", curso.metadata);
+  escribirDato("detalleFechaMetadata", curso.fechaMetadata);
+}
+
+// RF-52: muestra los documentos del curso con un enlace para descargarlos.
+function mostrarDocumentos() {
+  const contenedor = document.getElementById("documentosCurso");
+  const documentos = [cursoActual.documentoWord, cursoActual.documentoPdf];
+  let cantidad = 0;
+
+  contenedor.innerHTML = "";
+
+  for (let i = 0; i < documentos.length; i++) {
+    if (!documentos[i] || !documentos[i].contenido) {
+      continue;
+    }
+
+    const enlace = document.createElement("a");
+    enlace.href = documentos[i].contenido;
+    enlace.download = documentos[i].nombre;
+    enlace.textContent = "Descargar " + documentos[i].nombre;
+    enlace.className = "d-block mb-2";
+    contenedor.appendChild(enlace);
+    cantidad++;
+  }
+
+  if (cantidad === 0) {
+    const aviso = document.createElement("p");
+    aviso.className = "texto-ayuda mb-0";
+    aviso.textContent = "No hay documentos disponibles.";
+    contenedor.appendChild(aviso);
   }
 }
 
@@ -107,6 +211,15 @@ function configurarCambioEstado() {
 
 // Envía la solicitud para cambiar el estado.
 async function cambiarEstadoCurso() {
+  // Cierra el modal; el resultado se muestra en la página.
+  const modal = bootstrap.Modal.getInstance(
+    document.getElementById("modalInactivar")
+  );
+
+  if (modal) {
+    modal.hide();
+  }
+
   try {
     // Determina el nuevo estado según el estado actual.
     const nuevoEstado = cursoActual.estado === "Activo"
@@ -124,20 +237,13 @@ async function cambiarEstadoCurso() {
 
     mostrarEstadoCurso();
 
-    // Cierra el modal.
-    const modal = bootstrap.Modal.getInstance(
-      document.getElementById("modalInactivar")
-    );
-
-    if (modal) {
-      modal.hide();
-    }
-
     // Actualiza el mensaje para el siguiente cambio.
     configurarMensajeCambioEstado();
 
+    mostrarMensaje("mensajeDetalle", "El estado del curso se cambió a " + nuevoEstado + ".", "valido");
+
   } catch (error) {
-    alert(error.message);
+    mostrarMensaje("mensajeDetalle", error.message, "error");
   }
 }
 

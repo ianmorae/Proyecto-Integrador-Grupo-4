@@ -3,7 +3,9 @@
 // Almacena los cursos, las escuelas y las temáticas recibidos desde la API.
 let cursosRegistrados = [];
 let escuelasApi = [];
+let carrerasApi = [];
 let tematicasApi = [];
+let nivelesApi = [];
 
 // Lista de estados disponibles para filtrar los cursos.
 let estadosFiltro = ["Borrador", "En desarrollo", "Aprobado", "En producción", "Activo", "Inactivo"];
@@ -146,6 +148,21 @@ function agregarOpcionFiltro(id, valor, texto) {
   document.getElementById(id).appendChild(opcion);
 }
 
+// Muestra en el filtro las carreras de la escuela elegida, o todas si no hay escuela.
+function cargarFiltroCarreras() {
+  let escuela = document.getElementById("filtroEscuela").value;
+  let lista = document.getElementById("filtroCarrera");
+
+  lista.innerHTML = "";
+  agregarOpcionFiltro("filtroCarrera", "", "Todas");
+
+  for (let i = 0; i < carrerasApi.length; i++) {
+    if (escuela === "" || carrerasApi[i].escuela === escuela) {
+      agregarOpcionFiltro("filtroCarrera", carrerasApi[i].codigo, carrerasApi[i].nombre);
+    }
+  }
+}
+
 // Carga las opciones disponibles en los filtros.
 function cargarFiltros() {
   let escuelas = escuelasApi;
@@ -154,6 +171,9 @@ function cargarFiltros() {
   for (let i = 0; i < escuelas.length; i++) {
     agregarOpcionFiltro("filtroEscuela", escuelas[i].codigo, escuelas[i].nombre);
   }
+
+  // Agrega las carreras registradas al filtro.
+  cargarFiltroCarreras();
 
   // Agrega los estados disponibles al filtro.
   for (let i = 0; i < estadosFiltro.length; i++) {
@@ -177,6 +197,7 @@ function cargarFiltros() {
 function cumpleFiltros(curso) {
   let texto = document.getElementById("buscarCurso").value.trim().toLowerCase();
   let escuela = document.getElementById("filtroEscuela").value;
+  let carrera = document.getElementById("filtroCarrera").value;
   let estado = document.getElementById("filtroEstado").value;
   let modalidad = document.getElementById("filtroModalidad").value;
   let tematica = document.getElementById("filtroTematica").value;
@@ -203,6 +224,11 @@ function cumpleFiltros(curso) {
     return false;
   }
 
+  // Verifica si el curso pertenece a la carrera seleccionada.
+  if (carrera !== "" && curso.carrera !== carrera) {
+    return false;
+  }
+
   // Verifica si el curso tiene el estado seleccionado.
   if (estado !== "" && curso.estado !== estado) {
     return false;
@@ -219,6 +245,7 @@ function cumpleFiltros(curso) {
 // Restablece los filtros y actualiza la tabla.
 function restablecerFiltros() {
   document.getElementById("formFiltros").reset();
+  cargarFiltroCarreras();
   dibujarTablaCursos();
 }
 
@@ -249,13 +276,13 @@ function dibujarTablaCursos() {
     // El nombre del curso es un enlace a su detalle.
     let celdaNombre = document.createElement("td");
     let enlace = document.createElement("a");
-    enlace.href = "curso-detalle.html?codigo=" + encodeURIComponent(cursos[i].codigo);
+    enlace.href = "curso-detalle.html?id=" + encodeURIComponent(cursos[i]._id);
     enlace.textContent = cursos[i].nombreOficial;
     celdaNombre.appendChild(enlace);
     fila.appendChild(celdaNombre);
     fila.appendChild(crearCelda(nombreEscuela(cursos[i].escuela)));
     fila.appendChild(crearCelda(nombreDeCatalogo(tematicasApi, cursos[i].tematica)));
-    fila.appendChild(crearCelda(nombreDeCatalogo(obtenerNiveles(), cursos[i].nivel)));
+    fila.appendChild(crearCelda(nombreDeCatalogo(nivelesApi, cursos[i].nivel)));
     fila.appendChild(crearCelda(String(cursos[i].creditos || "")));
     fila.appendChild(crearCelda(cursos[i].modalidad));
     fila.appendChild(crearCelda(cursos[i].moneda || ""));
@@ -289,7 +316,9 @@ async function cargarCursosDesdeApi() {
   try {
     // Solicita las escuelas y las temáticas para los filtros y los nombres.
     escuelasApi = await pedirApi("GET", "/escuelas");
+    carrerasApi = await pedirApi("GET", "/carreras");
     tematicasApi = await pedirApi("GET", "/tematicas");
+    nivelesApi = await pedirApi("GET", "/nivelesComplejidad");
     cargarFiltros();
 
     // Solicita todos los cursos al backend.
@@ -318,8 +347,14 @@ document.getElementById("formFiltros").addEventListener("submit", function (even
 // Actualiza la tabla cada vez que cambia el texto de búsqueda.
 document.getElementById("buscarCurso").addEventListener("input", dibujarTablaCursos);
 
-// Actualiza la tabla cuando cambia la escuela seleccionada.
-document.getElementById("filtroEscuela").addEventListener("change", dibujarTablaCursos);
+// Cuando cambia la escuela, se actualizan las carreras del filtro y la tabla.
+document.getElementById("filtroEscuela").addEventListener("change", function () {
+  cargarFiltroCarreras();
+  dibujarTablaCursos();
+});
+
+// Actualiza la tabla cuando cambia la carrera seleccionada.
+document.getElementById("filtroCarrera").addEventListener("change", dibujarTablaCursos);
 
 // Actualiza la tabla cuando cambia el estado seleccionado.
 document.getElementById("filtroEstado").addEventListener("change", dibujarTablaCursos);

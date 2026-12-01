@@ -2,6 +2,7 @@
 const crypto = require('crypto');
 const cursos = require('../data/cursos');
 const escuelas = require('../data/escuelas');
+const carreras = require('../data/carreras');
 
 // Estados que puede tener un curso.
 const ESTADOS = ['Borrador', 'En desarrollo', 'Aprobado', 'En producción', 'Activo', 'Inactivo'];
@@ -11,6 +12,15 @@ const MODALIDADES = ['Virtual', 'En vivo', 'Presencial', 'Híbrida'];
 
 // HU-11: monedas en las que se puede expresar el precio de un curso.
 const MONEDAS = ['Colones', 'Dólares'];
+
+// Campos del curso que, si se envían, deben ser texto.
+const CAMPOS_TEXTO = [
+  'escuela', 'carrera', 'codigo', 'nombreOficial', 'nombrePowerCampus', 'ecommerce', 'periodo',
+  'estado', 'areaSfia', 'areaCfia', 'tematica', 'modalidad', 'nivel', 'metodologia',
+  'requisitosIndispensables', 'requisitosDeseables', 'programa', 'moneda', 'certificacion',
+  'casaCertificadora', 'competencia', 'capacidades', 'descripcionCorta', 'metaDescripcion',
+  'descripcionLarga', 'perfilIngreso', 'perfilSalida', 'palabrasClave', 'metadata'
+];
 
 // Indica si un campo llegó vacío.
 function estaVacio(valor) {
@@ -22,9 +32,45 @@ function esEnteroDesde(valor, minimo) {
   return Number.isInteger(Number(valor)) && Number(valor) >= minimo;
 }
 
+// Revisa un documento adjunto: nombre con la extensión correcta y contenido en base64.
+function documentoValido(documento, extensiones) {
+  if (estaVacio(documento)) {
+    return true;
+  }
+
+  if (typeof documento !== 'object' || typeof documento.nombre !== 'string' ||
+    typeof documento.contenido !== 'string') {
+    return false;
+  }
+
+  const nombre = documento.nombre.toLowerCase();
+  return extensiones.some((extension) => nombre.endsWith(extension)) &&
+    documento.contenido.startsWith('data:');
+}
+
+// Deja solo el nombre del documento, sin su contenido.
+function soloNombre(documento) {
+  return documento ? { nombre: documento.nombre } : '';
+}
+
+// La lista no envía el contenido de los documentos para no ser pesada.
+function sinContenido(curso) {
+  return {
+    ...curso,
+    documentoWord: soloNombre(curso.documentoWord),
+    documentoPdf: soloNombre(curso.documentoPdf)
+  };
+}
+
 // Revisa los datos recibidos. Devuelve un mensaje de error o null.
 // Un borrador solo necesita la escuela, el código (o la casilla de DC) y el nombre oficial.
 function validar(datos) {
+  for (const campo of CAMPOS_TEXTO) {
+    if (!estaVacio(datos[campo]) && typeof datos[campo] !== 'string') {
+      return 'El campo ' + campo + ' debe ser texto';
+    }
+  }
+
   if (!datos.escuela) {
     return 'Falta la escuela';
   }
@@ -32,6 +78,13 @@ function validar(datos) {
   // HU-13: la escuela debe existir en el catálogo.
   if (!escuelas.some((escuela) => escuela.codigo === datos.escuela)) {
     return 'La escuela no existe';
+  }
+
+  // La carrera es opcional, pero si se envía debe pertenecer a la escuela.
+  if (datos.carrera && !carreras.some(
+    (carrera) => carrera.codigo === datos.carrera && carrera.escuela === datos.escuela
+  )) {
+    return 'La carrera no pertenece a la escuela';
   }
 
   if (!datos.codigoDc && (!datos.codigo || datos.codigo.trim() === '')) {
@@ -74,6 +127,15 @@ function validar(datos) {
 
   if (datos.moneda && !MONEDAS.includes(datos.moneda)) {
     return 'La moneda debe ser Colones o Dólares';
+  }
+
+  // RF-46: los documentos deben ser Word (.doc o .docx) y PDF (.pdf).
+  if (!documentoValido(datos.documentoWord, ['.doc', '.docx'])) {
+    return 'El documento Word debe ser un archivo .doc o .docx';
+  }
+
+  if (!documentoValido(datos.documentoPdf, ['.pdf'])) {
+    return 'El documento PDF debe ser un archivo .pdf';
   }
 
   return null;
@@ -119,11 +181,11 @@ function listar(req, res) {
       (curso) => perteneceASuEscuela(curso, usuario)
     );
 
-    return res.json(cursosPropios);
+    return res.json(cursosPropios.map(sinContenido));
   }
 
   // Los demás roles autorizados consultan la lista completa.
-  res.json(cursos);
+  res.json(cursos.map(sinContenido));
 }
 
 // GET /api/v1/cursos/:id
@@ -176,7 +238,7 @@ function crear(req, res) {
 
   // Solo se toman los campos del esquema de la colección cursos.
   const {
-    escuela, codigo, codigoDc, nombreOficial, nombrePowerCampus, ecommerce,
+    escuela, carrera, codigo, codigoDc, nombreOficial, nombrePowerCampus, ecommerce,
     periodo, estado, areaSfia, areaCfia, tematica, creditos, horasClase,
     horasExtraclase, modalidad, nivel, metodologia,
     requisitosIndispensables, requisitosDeseables, programa, moneda,
@@ -207,6 +269,7 @@ function crear(req, res) {
   const curso = {
     _id: crypto.randomUUID(),
     escuela,
+    carrera: carrera || '',
     codigo: codigoLimpio,
     codigoDc: codigoDc === true,
     nombreOficial: nombreOficial.trim(),
@@ -240,12 +303,14 @@ function crear(req, res) {
     perfilSalida,
     palabrasClave,
     metadata,
-    documentoWord,
-    documentoPdf
+    // RF-45: fecha en que se registró la metadata.
+    fechaMetadata: metadata && metadata.trim() !== '' ? fechaDeHoy() : '',
+    documentoWord: documentoWord || '',
+    documentoPdf: documentoPdf || ''
   };
 
   cursos.push(curso);
-  res.status(201).json({ mensaje: 'Curso registrado correctamente', curso });
+  res.status(201).json({ mensaje: 'Curso registrado correctamente', curso: sinContenido(curso) });
 }
 
 // PATCH /api/v1/cursos/:id/estado

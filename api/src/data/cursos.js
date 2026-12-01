@@ -3,6 +3,7 @@ const cursos = [
   {
     _id: '1',
     escuela: 'ESC-01',
+    carrera: 'CAR-01',
     codigo: 'SOFT-01',
     codigoDc: false,
     nombreOficial: 'Fundamentos de programación',
@@ -11,6 +12,7 @@ const cursos = [
     periodo: 'I cuatrimestre',
     estado: 'Borrador',
     areaSfia: '1',
+    areaCfia: '',
     tematica: '1',
     fechaModificacion: '2026-11-20',
     creditos: 3,
@@ -35,12 +37,14 @@ const cursos = [
     perfilSalida: '',
     palabrasClave: '',
     metadata: '',
+    fechaMetadata: '',
     documentoWord: '',
     documentoPdf: ''
   },
   {
     _id: '2',
     escuela: 'ESC-01',
+    carrera: 'CAR-01',
     codigo: 'SOFT-02',
     codigoDc: false,
     nombreOficial: 'Bases de datos',
@@ -49,6 +53,7 @@ const cursos = [
     periodo: 'I cuatrimestre',
     estado: 'En desarrollo',
     areaSfia: '1',
+    areaCfia: '',
     tematica: '1',
     fechaModificacion: '2026-11-20',
     creditos: 3,
@@ -73,12 +78,14 @@ const cursos = [
     perfilSalida: '',
     palabrasClave: '',
     metadata: '',
+    fechaMetadata: '',
     documentoWord: '',
     documentoPdf: ''
   },
   {
     _id: '3',
     escuela: 'ESC-02',
+    carrera: 'CAR-02',
     codigo: 'SOFT-03',
     codigoDc: false,
     nombreOficial: 'Redes de computadoras',
@@ -87,6 +94,7 @@ const cursos = [
     periodo: 'I cuatrimestre',
     estado: 'Borrador',
     areaSfia: '1',
+    areaCfia: '',
     tematica: '2',
     fechaModificacion: '2026-11-20',
     creditos: 3,
@@ -111,6 +119,7 @@ const cursos = [
     perfilSalida: '',
     palabrasClave: '',
     metadata: '',
+    fechaMetadata: '',
     documentoWord: '',
     documentoPdf: ''
   }

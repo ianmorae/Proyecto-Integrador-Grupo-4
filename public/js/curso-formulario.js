@@ -56,6 +56,29 @@ async function cargarListasCurso() {
 }
 
 
+// Muestra las carreras de la escuela elegida. La carrera es opcional.
+async function cargarCarrerasCurso() {
+  let escuela = valorCampo("escuela");
+  let lista = document.getElementById("carrera");
+  let opcion = document.createElement("option");
+
+  opcion.value = "";
+  opcion.textContent = escuela === "" ? "Seleccione primero la escuela" : "Seleccione...";
+  lista.innerHTML = "";
+  lista.appendChild(opcion);
+
+  if (escuela === "") {
+    return;
+  }
+
+  try {
+    let carreras = await pedirApi("GET", "/carreras?escuela=" + encodeURIComponent(escuela));
+    agregarOpciones("carrera", carreras, "codigo", "nombre");
+  } catch (error) {
+    mostrarMensaje("mensajeCurso", "No se pudieron cargar las carreras.", "error");
+  }
+}
+
 function fechaDeHoy() {
   let hoy = new Date();
   let dia = String(hoy.getDate()).padStart(2, "0");
@@ -118,13 +141,26 @@ function cambiarCertificacion() {
   }
 }
 
-function nombreArchivo(id) {
-  let archivos = document.getElementById(id).files;
+// RF-46: lee el archivo elegido y devuelve su nombre y su contenido en base64.
+function leerArchivo(id) {
+  return new Promise(function (resolver, rechazar) {
+    let archivos = document.getElementById(id).files;
 
-  if (archivos.length === 0) {
-    return "";
-  }
-  return archivos[0].name;
+    if (archivos.length === 0) {
+      resolver("");
+      return;
+    }
+
+    let lector = new FileReader();
+
+    lector.onload = function () {
+      resolver({ nombre: archivos[0].name, contenido: lector.result });
+    };
+    lector.onerror = function () {
+      rechazar(new Error("No se pudo leer el archivo " + archivos[0].name + "."));
+    };
+    lector.readAsDataURL(archivos[0]);
+  });
 }
 
 function valorCampo(id) {
@@ -140,18 +176,7 @@ function numeroCampo(id) {
   return Number(valor);
 }
 
-function codigoRepetido(codigo) {
-  let cursos = obtenerCursos();
-
-  for (let i = 0; i < cursos.length; i++) {
-    if (codigo !== "" && cursos[i].codigo.toLowerCase() === codigo.toLowerCase()) {
-      return true;
-    }
-  }
-  return false;
-}
-
-function crearCurso(estadoPorDefecto) {
+async function crearCurso(estadoPorDefecto) {
   let estado = valorCampo("estado");
 
   if (estado === "") {
@@ -160,6 +185,7 @@ function crearCurso(estadoPorDefecto) {
 
   return {
     escuela: valorCampo("escuela"),
+    carrera: valorCampo("carrera"),
     codigo: valorCampo("codigo"),
     codigoDc: document.getElementById("codigoDc").checked,
     nombreOficial: valorCampo("nombreOficial"),
@@ -193,8 +219,8 @@ function crearCurso(estadoPorDefecto) {
     perfilSalida: valorCampo("perfilSalida"),
     palabrasClave: valorCampo("palabrasClave"),
     metadata: valorCampo("metadata"),
-    documentoWord: nombreArchivo("documentoWord"),
-    documentoPdf: nombreArchivo("documentoPdf")
+    documentoWord: await leerArchivo("documentoWord"),
+    documentoPdf: await leerArchivo("documentoPdf")
   };
 }
 
@@ -207,6 +233,7 @@ function limpiarFormularioCurso() {
 
   document.getElementById("estado").value = "Borrador";
   document.getElementById("fechaModificacion").value = fechaDeHoy();
+  cargarCarrerasCurso();
   cambiarCodigoDc();
   cambiarCertificacion();
   calcularTotalHoras();
@@ -221,9 +248,9 @@ async function registrarCurso(campos, estadoPorDefecto, texto) {
     return;
   }
 
-  let curso = crearCurso(estadoPorDefecto);
-
   try {
+    let curso = await crearCurso(estadoPorDefecto);
+
     // Envía el curso al backend.
     let resultado = await pedirApi("POST", "/cursos", curso);
 
@@ -256,6 +283,7 @@ agregarEventosBlur(camposCurso);
 
 document.getElementById("formCurso").addEventListener("submit", enviarCurso);
 document.getElementById("btnBorrador").addEventListener("click", guardarBorrador);
+document.getElementById("escuela").addEventListener("change", cargarCarrerasCurso);
 document.getElementById("codigoDc").addEventListener("change", cambiarCodigoDc);
 document.getElementById("certificacion").addEventListener("change", cambiarCertificacion);
 document.getElementById("horasClase").addEventListener("input", calcularTotalHoras);
