@@ -401,6 +401,12 @@ img {
     color: #FFFFFF;
 }
 
+/* Estado: Activo. */
+.badge-estado.activo {
+    background-color: #2E7D32;
+    color: #FFFFFF;
+}
+
 /* Estado: Inactivo. */
 .badge-estado.inactivo {
     background-color: #E0E0E0;
