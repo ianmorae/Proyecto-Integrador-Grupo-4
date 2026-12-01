@@ -4,6 +4,9 @@ let periodosReporte = ["I cuatrimestre", "II cuatrimestre", "III cuatrimestre"];
 // Escuelas que respondió la API.
 let escuelasApi = [];
 
+// Cursos que respondió la API. Al Director de Escuela la API solo le envía los de su escuela.
+let cursosApi = [];
+
 function nombreEscuelaReporte(codigo) {
   let escuelas = escuelasApi;
 
@@ -15,24 +18,9 @@ function nombreEscuelaReporte(codigo) {
   return codigo;
 }
 
+// Devuelve los cursos que se muestran en el reporte.
 function cursosDelReporte() {
-  let sesion = obtenerSesion();
-  let cursos = obtenerCursos();
-  let escuelas = escuelasApi;
-  let visibles = [];
-
-  if (sesion.rol !== "Director de Escuela") {
-    return cursos;
-  }
-
-  for (let i = 0; i < cursos.length; i++) {
-    for (let j = 0; j < escuelas.length; j++) {
-      if (escuelas[j].codigo === cursos[i].escuela && escuelas[j].director === sesion.correo) {
-        visibles.push(cursos[i]);
-      }
-    }
-  }
-  return visibles;
+  return cursosApi;
 }
 
 function agregarOpcionReporte(id, valor, texto) {
@@ -218,12 +206,18 @@ function restablecerReporte() {
   dibujarReporte();
 }
 
-// Pide las escuelas a la API y después carga los filtros y el reporte.
+// Pide las escuelas y los cursos a la API y después carga los filtros y el reporte.
 async function iniciarReporte() {
   try {
     escuelasApi = await pedirApi("GET", "/escuelas");
   } catch (error) {
     escuelasApi = [];
+  }
+
+  try {
+    cursosApi = await pedirApi("GET", "/cursos");
+  } catch (error) {
+    cursosApi = [];
   }
   cargarFiltrosReporte();
   dibujarReporte();
