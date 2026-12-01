@@ -55,6 +55,27 @@ function ocultarGoogle() {
   document.getElementById("separadorGoogle").classList.add("oculto");
 }
 
+// Espera a que termine de cargar el script de Google.
+// Se carga con async, así que puede llegar después que login.js.
+// Revisa cada 100 ms; si en 5 segundos no cargó, se rechaza para mostrar el mensaje.
+function esperarScriptGoogle() {
+  return new Promise(function (resolver, rechazar) {
+    let intentos = 0;
+
+    let revision = setInterval(function () {
+      intentos++;
+
+      if (window.google && window.google.accounts) {
+        clearInterval(revision);
+        resolver();
+      } else if (intentos >= 50) {
+        clearInterval(revision);
+        rechazar(new Error("No se pudo cargar Google."));
+      }
+    }, 100);
+  });
+}
+
 // Configura el botón oficial de Google.
 async function configurarGoogle() {
   let contenedor = document.getElementById("googleButtonContainer");
@@ -70,9 +91,8 @@ async function configurarGoogle() {
       return;
     }
 
-    if (!window.google || !window.google.accounts) {
-      throw new Error("No se pudo cargar Google.");
-    }
+    // Espera el script antes de usar window.google.
+    await esperarScriptGoogle();
 
     window.google.accounts.id.initialize({
       client_id: configuracion.clientId,
