@@ -4,7 +4,7 @@ const cursos = require('../data/cursos');
 const escuelas = require('../data/escuelas');
 
 // Estados que puede tener un curso.
-const ESTADOS = ['Borrador', 'En desarrollo', 'Aprobado', 'En producción', 'Inactivo'];
+const ESTADOS = ['Borrador', 'En desarrollo', 'Aprobado', 'En producción', 'Activo', 'Inactivo'];
 
 // HU-14: modalidades en las que se imparte un curso.
 const MODALIDADES = ['Virtual', 'En vivo', 'Presencial', 'Híbrida'];
@@ -248,7 +248,7 @@ function crear(req, res) {
 }
 
 // PATCH /api/v1/cursos/:id/estado
-// Cambia el curso a Inactivo sin eliminarlo.
+// Permite cambiar un curso entre Activo e Inactivo.
 function cambiarEstado(req, res) {
   const curso = buscar(req.params.id);
 
@@ -260,17 +260,23 @@ function cambiarEstado(req, res) {
 
   const { estado } = req.body;
 
-  // HU-20 únicamente permite pasar el curso a Inactivo.
-  if (estado !== 'Inactivo') {
+  // Solamente permite los estados Activo e Inactivo.
+  if (!['Activo', 'Inactivo'].includes(estado)) {
     return res.status(400).json({
       mensaje: 'El estado solicitado no es válido.'
     });
   }
 
+  // El curso solamente puede alternar entre ambos estados.
+  if (!['Activo', 'Inactivo'].includes(curso.estado)) {
+    return res.status(400).json({
+      mensaje: 'El curso debe estar Activo o Inactivo para cambiar su estado.'
+    });
+  }
+
   const usuario = req.session.usuario;
 
-  // El Director de Escuela solamente puede inactivar
-  // cursos pertenecientes a sus propias escuelas.
+  // El Director solamente puede modificar cursos de su escuela.
   if (usuario.rol === 'Director de Escuela') {
     const escuela = escuelas.find(
       (e) => e.codigo === curso.escuela
@@ -283,11 +289,10 @@ function cambiarEstado(req, res) {
     }
   }
 
-  // Se modifica el estado sin eliminar el registro.
-  curso.estado = 'Inactivo';
+  curso.estado = estado;
 
   res.json({
-    mensaje: 'El curso ahora está Inactivo.',
+    mensaje: 'El estado del curso se cambió a ' + estado + ' correctamente.',
     curso
   });
 }
