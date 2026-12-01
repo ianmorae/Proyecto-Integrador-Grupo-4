@@ -1104,3 +1104,54 @@ DELETE {{api}}/sesiones/actual
 
 ### 138. Sin sesión, la API no responde los datos, debe responder 401
 GET {{api}}/perfil
+
+### 139. Iniciar sesión otra vez como Administrador para las pruebas de niveles
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "admin@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### 140. Niveles de complejidad: actualizar
+PUT {{api}}/nivelesComplejidad/2
+Content-Type: application/json
+
+{
+  "nombre": "Intermedio",
+  "nivel": "Intermedio",
+  "descripcion": "Requiere conocimientos básicos y algo de práctica."
+}
+
+### 141. Niveles de complejidad: actualizar uno que no existe, debe responder 404
+PUT {{api}}/nivelesComplejidad/999
+Content-Type: application/json
+
+{
+  "nombre": "No existe",
+  "nivel": "Básico",
+  "descripcion": "No existe."
+}
+
+### 142. Niveles de complejidad: actualizar sin descripción, debe responder 400
+PUT {{api}}/nivelesComplejidad/2
+Content-Type: application/json
+
+{
+  "nombre": "Intermedio",
+  "nivel": "Intermedio"
+}
+
+### 143. Niveles de complejidad: actualizar con el nombre de otro, debe responder 409
+PUT {{api}}/nivelesComplejidad/2
+Content-Type: application/json
+
+{
+  "nombre": "avanzado",
+  "nivel": "Intermedio",
+  "descripcion": "Repetido."
+}
+
+### 144. Niveles de complejidad: actualizar sin cuerpo, debe responder 400
+PUT {{api}}/nivelesComplejidad/2

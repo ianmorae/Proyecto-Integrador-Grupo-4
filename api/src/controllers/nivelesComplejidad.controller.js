@@ -81,6 +81,36 @@ function crear(req, res) {
   res.status(201).json({ mensaje: 'Nivel de complejidad guardado con el código ' + nivel.codigo + '.', nivelComplejidad: nivel });
 }
 
+// PUT /api/v1/nivelesComplejidad/:id
+function actualizar(req, res) {
+  const nivel = buscar(req.params.id);
+  if (!nivel) {
+    return res.status(404).json({ mensaje: 'El nivel de complejidad no existe' });
+  }
+
+  // Si la petición llega sin cuerpo, se usa un objeto vacío para responder 400 y no 500.
+  const datos = req.body || {};
+
+  const error = validar(datos);
+  if (error) {
+    return res.status(400).json({ mensaje: error });
+  }
+
+  const nombre = datos.nombre.trim();
+
+  // Comprueba que el nombre no pertenezca a otro nivel.
+  if (niveles.some((otro) => otro._id !== nivel._id && otro.nombre.toLowerCase() === nombre.toLowerCase())) {
+    return res.status(409).json({ mensaje: 'Ya existe un nivel de complejidad con ese nombre' });
+  }
+
+  // Actualiza los datos del nivel.
+  nivel.nombre = nombre;
+  nivel.nivel = datos.nivel;
+  nivel.descripcion = datos.descripcion.trim();
+
+  res.json({ mensaje: 'Nivel de complejidad actualizado.', nivelComplejidad: nivel });
+}
+
 // DELETE /api/v1/nivelesComplejidad/:id
 function eliminar(req, res) {
   const indice = niveles.findIndex((nivel) => nivel._id === req.params.id);
@@ -101,4 +131,4 @@ function eliminar(req, res) {
   res.json({ mensaje: 'Nivel de complejidad eliminado.', nivelComplejidad: nivel });
 }
 
-module.exports = { listar, obtener, crear, eliminar };
+module.exports = { listar, obtener, crear, actualizar, eliminar };

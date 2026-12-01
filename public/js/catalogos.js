@@ -719,6 +719,9 @@ let camposNivel = ["nombreNivel", "tipoNivel", "descripcionNivel"];
 // Niveles de complejidad que respondió la API.
 let nivelesApi = [];
 
+// Id del nivel que se está editando; vacío si es nuevo.
+let idNivelEditando = "";
+
 // Pide los niveles a la API y actualiza la tabla.
 async function cargarNiveles() {
   try {
@@ -774,7 +777,38 @@ function limpiarFormularioNivel() {
   for (let i = 0; i < camposNivel.length; i++) {
     quitarEstadoCampo(document.getElementById(camposNivel[i]));
   }
+
+  // Sale del modo edición.
+  idNivelEditando = "";
+  document.getElementById("tituloFormNivel").textContent = "Nuevo nivel de complejidad";
+  document.getElementById("btnCancelarNivel").classList.add("oculto");
   mostrarCodigoNivel();
+}
+
+// Pide el nivel a la API y lo carga en el formulario para editarlo.
+async function editarNivel(id) {
+  let nivel;
+
+  try {
+    nivel = await pedirApi("GET", "/nivelesComplejidad/" + id);
+  } catch (error) {
+    mostrarMensaje("mensajeNivel", error.message, "error");
+    return;
+  }
+
+  ocultarMensaje("mensajeNivel");
+  for (let i = 0; i < camposNivel.length; i++) {
+    quitarEstadoCampo(document.getElementById(camposNivel[i]));
+  }
+
+  idNivelEditando = nivel._id;
+  document.getElementById("codigoNivel").value = nivel.codigo;
+  document.getElementById("nombreNivel").value = nivel.nombre;
+  document.getElementById("tipoNivel").value = nivel.nivel;
+  document.getElementById("descripcionNivel").value = nivel.descripcion;
+  document.getElementById("tituloFormNivel").textContent = "Editar nivel de complejidad";
+  document.getElementById("btnCancelarNivel").classList.remove("oculto");
+  document.getElementById("nombreNivel").focus();
 }
 
 // Revisa si el código o el nombre contienen el texto buscado.
@@ -822,11 +856,21 @@ function dibujarNiveles() {
     celdaNivel.textContent = niveles[i].nivel;
     celdaDescripcion.textContent = niveles[i].descripcion;
 
-    // Crea el botón para eliminar, que pide confirmación.
+    // Crea el botón para editar.
     let celdaAcciones = document.createElement("td");
+    let botonEditar = document.createElement("button");
+    botonEditar.type = "button";
+    botonEditar.className = "btn-enlace";
+    botonEditar.textContent = "Editar";
+    botonEditar.addEventListener("click", function () {
+      editarNivel(niveles[i]._id);
+    });
+    celdaAcciones.appendChild(botonEditar);
+
+    // Crea el botón para eliminar, que pide confirmación.
     let botonEliminar = document.createElement("button");
     botonEliminar.type = "button";
-    botonEliminar.className = "btn-enlace";
+    botonEliminar.className = "btn-enlace ms-3";
     botonEliminar.textContent = "Eliminar";
     botonEliminar.addEventListener("click", function () {
       confirmarEliminar("¿Desea eliminar el nivel de complejidad " + niveles[i].nombre + "?", function () {
@@ -868,7 +912,10 @@ async function guardarNivel(evento) {
   let campoNombre = document.getElementById("nombreNivel");
   let niveles = nivelesApi;
 
-  if (buscarNivel(campoNombre.value.trim(), niveles) !== null) {
+  let repetido = buscarNivel(campoNombre.value.trim(), niveles);
+
+  // El nombre no puede ser de otro nivel; al editar se permite el suyo.
+  if (repetido !== null && repetido._id !== idNivelEditando) {
     mostrarError(campoNombre, "Ya existe un nivel de complejidad con ese nombre.");
     campoNombre.focus();
     return;
@@ -881,7 +928,14 @@ async function guardarNivel(evento) {
   };
 
   try {
-    let resultado = await pedirApi("POST", "/nivelesComplejidad", nivel);
+    let resultado;
+
+    // Modifica el nivel (PUT) o agrega uno nuevo (POST).
+    if (idNivelEditando !== "") {
+      resultado = await pedirApi("PUT", "/nivelesComplejidad/" + idNivelEditando, nivel);
+    } else {
+      resultado = await pedirApi("POST", "/nivelesComplejidad", nivel);
+    }
     limpiarFormularioNivel();
     mostrarMensaje("mensajeNivel", resultado.mensaje, "valido");
     cargarNiveles();
@@ -893,6 +947,9 @@ async function guardarNivel(evento) {
 cargarOpcionesNivel();
 agregarEventosBlur(camposNivel);
 document.getElementById("formNivel").addEventListener("submit", guardarNivel);
+
+// Permite cancelar la edición.
+document.getElementById("btnCancelarNivel").addEventListener("click", limpiarFormularioNivel);
 document.getElementById("buscarNivel").addEventListener("input", dibujarNiveles);
 cargarNiveles();
 

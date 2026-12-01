@@ -417,7 +417,7 @@
 
       <section id="panelNiveles" class="panel-catalogo oculto">
         <form id="formNivel" class="card card-body mb-4" novalidate autocomplete="off">
-          <h2>Nuevo nivel de complejidad</h2>
+          <h2 id="tituloFormNivel">Nuevo nivel de complejidad</h2>
 
           <div class="row">
             <div class="col-md-6 mb-3">
@@ -449,6 +449,7 @@
 
           <div class="d-flex flex-wrap gap-2">
             <button type="submit" class="btn btn-primary">Guardar</button>
+            <button type="button" id="btnCancelarNivel" class="btn btn-outline-primary oculto">Cancelar</button>
           </div>
 
           <p id="mensajeNivel" class="mensaje-general oculto"></p>
