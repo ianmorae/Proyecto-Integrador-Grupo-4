@@ -528,16 +528,6 @@ function buscarCertificacion(codigo, certificaciones) {
   return null;
 }
 
-function obtenerOpcionesCertificacion() {
-  let certificaciones = obtenerCertificaciones();
-  let opciones = ["No tiene"];
-
-  for (let i = 0; i < certificaciones.length; i++) {
-    opciones.push(certificaciones[i].nombre);
-  }
-  return opciones;
-}
-
 function limpiarFormularioCertificacion() {
   document.getElementById("formCertificacion").reset();
   codigoCertificacionEditando = "";
