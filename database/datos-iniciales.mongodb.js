@@ -1,0 +1,274 @@
+// Datos iniciales del proyecto en MongoDB Atlas. Es un Playground: ábralo con la
+// extensión de MongoDB y ejecútelo UNA sola vez, con las colecciones vacías.
+// Son los mismos datos que tenía la API en memoria (carpeta api/src/data).
+// Todos los usuarios tienen la contraseña de prueba Cenfo2026A (se guarda solo su hash).
+
+use('gestion_curricular');
+
+// Hash de bcrypt de la contraseña de prueba Cenfo2026A.
+const contrasenaPrueba = '$2b$10$yvI6R7Ee3oNwFgQkr2MCO.EpNo9HW2YCx1MQcvDQjiK9Cp5SEMZvu';
+
+// Usuarios
+db.usuarios.insertMany([
+  {
+    identificacion: '1-1111-1111',
+    nombre: 'Ana',
+    primerApellido: 'Rojas',
+    segundoApellido: 'Mora',
+    fechaNacimiento: '1995-05-10',
+    sexo: 'Femenino',
+    correoInstitucional: 'arojas@ucenfotec.ac.cr',
+    contrasenaHash: contrasenaPrueba,
+    correoPersonal: 'ana.rojas@gmail.com',
+    celular: '88887777',
+    rol: 'Director de Escuela',
+    imagen: 'A3',
+    estado: 'Activo'
+  },
+  {
+    identificacion: '2-2222-2222',
+    nombre: 'Carlos',
+    primerApellido: 'Vargas',
+    segundoApellido: 'Solís',
+    fechaNacimiento: '1988-09-21',
+    sexo: 'Masculino',
+    correoInstitucional: 'cvargas@ucenfotec.ac.cr',
+    contrasenaHash: contrasenaPrueba,
+    correoPersonal: 'carlos.vargas@gmail.com',
+    celular: '87776666',
+    rol: 'Desarrollo Curricular',
+    imagen: 'A1',
+    estado: 'Activo'
+  },
+  {
+    identificacion: '3-3333-3333',
+    nombre: 'Laura',
+    primerApellido: 'Jiménez',
+    segundoApellido: 'Castro',
+    fechaNacimiento: '1979-02-14',
+    sexo: 'Femenino',
+    correoInstitucional: 'ljimenez@ucenfotec.ac.cr',
+    contrasenaHash: contrasenaPrueba,
+    correoPersonal: 'laura.jimenez@gmail.com',
+    celular: '86665555',
+    rol: 'Director de Escuela',
+    imagen: 'A5',
+    estado: 'Inactivo'
+  },
+  {
+    identificacion: '4-4444-4444',
+    nombre: 'Admin',
+    primerApellido: 'Sistema',
+    segundoApellido: 'General',
+    fechaNacimiento: '1990-01-01',
+    sexo: 'Prefiere no decirlo',
+    correoInstitucional: 'admin@ucenfotec.ac.cr',
+    contrasenaHash: contrasenaPrueba,
+    correoPersonal: 'admin@correo.com',
+    celular: '88888888',
+    rol: 'Administrador',
+    imagen: 'A1',
+    estado: 'Activo'
+  },
+  {
+    identificacion: '5-0000-0001',
+    nombre: 'Rosa',
+    primerApellido: 'Quesada',
+    segundoApellido: 'Brenes',
+    fechaNacimiento: '1970-04-12',
+    sexo: 'Femenino',
+    correoInstitucional: 'rectoria@ucenfotec.ac.cr',
+    contrasenaHash: contrasenaPrueba,
+    correoPersonal: 'rosa.quesada@gmail.com',
+    celular: '83334444',
+    rol: 'Rectoría',
+    imagen: 'A8',
+    estado: 'Activo'
+  },
+  {
+    identificacion: '6-0000-0001',
+    nombre: 'Jorge',
+    primerApellido: 'Solano',
+    segundoApellido: 'Mora',
+    fechaNacimiento: '1975-08-30',
+    sexo: 'Masculino',
+    correoInstitucional: 'vicerrectoria@ucenfotec.ac.cr',
+    contrasenaHash: contrasenaPrueba,
+    correoPersonal: 'jorge.solano@gmail.com',
+    celular: '84445555',
+    rol: 'Vicerrectoría',
+    imagen: 'A2',
+    estado: 'Activo'
+  }
+]);
+
+// Escuelas y carreras
+db.escuelas.insertMany([
+  { codigo: 'ESC-01', nombre: 'Escuela de Ingeniería del Software', director: 'arojas@ucenfotec.ac.cr' },
+  { codigo: 'ESC-02', nombre: 'Escuela de Tecnologías de Información', director: 'ljimenez@ucenfotec.ac.cr' },
+  { codigo: 'ESC-03', nombre: 'Escuela de Ciberseguridad', director: 'arojas@ucenfotec.ac.cr' }
+]);
+db.carreras.insertMany([
+  { codigo: 'CAR-01', nombre: 'Bachillerato en Ingeniería del Software', escuela: 'ESC-01' },
+  { codigo: 'CAR-02', nombre: 'Bachillerato en Tecnologías de Información', escuela: 'ESC-02' },
+  { codigo: 'CAR-03', nombre: 'Bachillerato en Ciberseguridad', escuela: 'ESC-03' }
+]);
+
+// Casas certificadoras y certificaciones (casa: código de la casa)
+db.casasCertificadoras.insertMany([
+  { codigo: 10, nombre: 'Cisco' },
+  { codigo: 20, nombre: 'Microsoft' },
+  { codigo: 30, nombre: 'Oracle' }
+]);
+db.certificaciones.insertMany([
+  { codigo: 'CER-01', nombre: 'CCNA', casa: 10 },
+  { codigo: 'CER-02', nombre: 'Azure Fundamentals', casa: 20 },
+  { codigo: 'CER-03', nombre: 'Oracle Certified Associate', casa: 30 }
+]);
+
+// Temáticas, metodologías y niveles de complejidad
+db.tematicas.insertMany([
+  { codigo: 1, nombre: 'Programación', descripcion: 'Desarrollo de software y lógica de programación' },
+  { codigo: 2, nombre: 'Redes', descripcion: 'Infraestructura y comunicaciones' },
+  { codigo: 3, nombre: 'Ciberseguridad', descripcion: '' }
+]);
+db.metodologias.insertMany([
+  { codigo: 1, nombre: 'Aprendizaje basado en proyectos', descripcion: 'El estudiante resuelve un proyecto real' },
+  { codigo: 2, nombre: 'Aula invertida', descripcion: 'El estudiante estudia la teoría antes de la clase' },
+  { codigo: 3, nombre: 'Aprendizaje basado en problemas', descripcion: 'El estudiante analiza y resuelve casos' }
+]);
+db.nivelesComplejidad.insertMany([
+  { codigo: 1, nombre: 'Básico', nivel: 'Básico', descripcion: 'Curso introductorio, no requiere conocimientos previos.' },
+  { codigo: 2, nombre: 'Intermedio', nivel: 'Intermedio', descripcion: 'Requiere conocimientos básicos del tema.' },
+  { codigo: 3, nombre: 'Avanzado', nivel: 'Avanzado', descripcion: 'Profundiza en temas especializados.' },
+  { codigo: 4, nombre: 'Certificación', nivel: 'Certificación', descripcion: 'Prepara para la certificación de una casa certificadora.' },
+  { codigo: 5, nombre: 'Nivel variable', nivel: 'Nivel variable', descripcion: 'El nivel se ajusta al perfil de los participantes.' }
+]);
+
+// Cursos
+db.cursos.insertMany([
+  {
+    escuela: 'ESC-01',
+    carrera: 'CAR-01',
+    codigo: 'SOFT-01',
+    codigoDc: false,
+    nombreOficial: 'Fundamentos de programación',
+    nombrePowerCampus: 'Fundamentos de Programación',
+    ecommerce: 'No',
+    periodo: 'I cuatrimestre',
+    estado: 'Borrador',
+    areaSfia: '1',
+    areaCfia: '',
+    tematica: '1',
+    fechaModificacion: '2026-11-20',
+    creditos: 3,
+    horasClase: 20,
+    horasExtraclase: 10,
+    totalHoras: 30,
+    modalidad: 'Virtual',
+    nivel: '1',
+    metodologia: '1',
+    requisitosIndispensables: '',
+    requisitosDeseables: '',
+    programa: '',
+    moneda: 'Colones',
+    certificacion: 'No tiene',
+    casaCertificadora: '',
+    competencia: '',
+    capacidades: '',
+    descripcionCorta: '',
+    metaDescripcion: '',
+    descripcionLarga: '',
+    perfilIngreso: '',
+    perfilSalida: '',
+    palabrasClave: '',
+    metadata: '',
+    fechaMetadata: '',
+    documentoWord: '',
+    documentoPdf: ''
+  },
+  {
+    escuela: 'ESC-01',
+    carrera: 'CAR-01',
+    codigo: 'SOFT-02',
+    codigoDc: false,
+    nombreOficial: 'Bases de datos',
+    nombrePowerCampus: 'Bases de Datos',
+    ecommerce: 'No',
+    periodo: 'I cuatrimestre',
+    estado: 'En desarrollo',
+    areaSfia: '1',
+    areaCfia: '',
+    tematica: '1',
+    fechaModificacion: '2026-11-20',
+    creditos: 3,
+    horasClase: 20,
+    horasExtraclase: 10,
+    totalHoras: 30,
+    modalidad: 'En vivo',
+    nivel: '1',
+    metodologia: '1',
+    requisitosIndispensables: '',
+    requisitosDeseables: '',
+    programa: '',
+    moneda: 'Colones',
+    certificacion: 'No tiene',
+    casaCertificadora: '',
+    competencia: '',
+    capacidades: '',
+    descripcionCorta: '',
+    metaDescripcion: '',
+    descripcionLarga: '',
+    perfilIngreso: '',
+    perfilSalida: '',
+    palabrasClave: '',
+    metadata: '',
+    fechaMetadata: '',
+    documentoWord: '',
+    documentoPdf: ''
+  },
+  {
+    escuela: 'ESC-02',
+    carrera: 'CAR-02',
+    codigo: 'SOFT-03',
+    codigoDc: false,
+    nombreOficial: 'Redes de computadoras',
+    nombrePowerCampus: 'Redes de Computadoras',
+    ecommerce: 'No',
+    periodo: 'I cuatrimestre',
+    estado: 'Borrador',
+    areaSfia: '1',
+    areaCfia: '',
+    tematica: '2',
+    fechaModificacion: '2026-11-20',
+    creditos: 3,
+    horasClase: 20,
+    horasExtraclase: 10,
+    totalHoras: 30,
+    modalidad: 'Presencial',
+    nivel: '1',
+    metodologia: '1',
+    requisitosIndispensables: '',
+    requisitosDeseables: '',
+    programa: '',
+    moneda: 'Colones',
+    certificacion: 'No tiene',
+    casaCertificadora: '',
+    competencia: '',
+    capacidades: '',
+    descripcionCorta: '',
+    metaDescripcion: '',
+    descripcionLarga: '',
+    perfilIngreso: '',
+    perfilSalida: '',
+    palabrasClave: '',
+    metadata: '',
+    fechaMetadata: '',
+    documentoWord: '',
+    documentoPdf: ''
+  }
+]);
+
+// Muestra cuántos documentos quedaron en cada colección.
+['usuarios', 'escuelas', 'carreras', 'casasCertificadoras', 'certificaciones', 'tematicas', 'metodologias', 'nivelesComplejidad', 'cursos']
+  .map((nombre) => nombre + ': ' + db.getCollection(nombre).countDocuments());

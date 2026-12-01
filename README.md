@@ -155,8 +155,8 @@ Requiere Node.js.
 4. Abrir `http://localhost:3000` en el navegador.
 5. En otra terminal, iniciar la API:
    - `cd api` y `npm install`
-   - Crear `api/.env` con estas variables. Los valores de `SESSION_SECRET` y
-     `GOOGLE_CLIENT_ID` se comparten por mensaje privado del equipo, nunca en GitHub.
+   - Crear `api/.env` con estas variables. Los valores de `SESSION_SECRET`,
+     `GOOGLE_CLIENT_ID` y `MONGODB_URI` se comparten por mensaje privado del equipo, nunca en GitHub.
 
      | Variable | Para qué sirve |
      |---|---|
@@ -164,8 +164,10 @@ Requiere Node.js.
      | `ORIGEN_FRONTEND` | Dirección del frontend que puede usar la API: `http://localhost:3000` |
      | `SESSION_SECRET` | Clave con la que se firma la cookie de sesión. Sin ella no se puede iniciar sesión (error 500) |
      | `GOOGLE_CLIENT_ID` | Identificador para iniciar sesión con Google. Si falta, se oculta ese botón |
+     | `MONGODB_URI` | Cadena de conexión de MongoDB Atlas, con la base `gestion_curricular` antes del `?`. Sin ella la API no inicia |
 
-   - `npm run dev`. La ruta de prueba es `http://localhost:4000/api/v1`.
+   - `npm run dev`. La terminal muestra «Conectado a MongoDB, base: gestion_curricular» y la
+     dirección de la API. La ruta de prueba es `http://localhost:4000/api/v1`.
    - `pruebas.http` tiene las peticiones de prueba para REST Client. La petición 0
      inicia la sesión del administrador; las demás rutas la necesitan.
 6. Ingresar con uno de los usuarios de prueba. Todos tienen la contraseña `Cenfo2026A`:
@@ -179,8 +181,15 @@ Requiere Node.js.
    | `cvargas@ucenfotec.ac.cr` | Desarrollo Curricular |
    | `ljimenez@ucenfotec.ac.cr` | Director de Escuela (inactivo: no puede ingresar) |
 
-Por ahora la API guarda los datos en memoria (carpeta `api/src/data`): al reiniciarla,
-vuelven los datos de prueba. Más adelante se guardarán en MongoDB.
+**Base de datos.** La API se conecta con MongoDB Atlas al iniciar. La base se prepara una sola vez
+con dos Playgrounds de la extensión de MongoDB para VS Code, en este orden:
+
+1. `database/crear-colecciones.mongodb.js`: crea las colecciones y los índices únicos.
+2. `database/datos-iniciales.mongodb.js`: carga los datos de prueba (usuarios, escuelas, catálogos y cursos).
+
+Los recursos pasan a MongoDB por etapas, como en los laboratorios 11 a 15. Mientras tanto, los que
+todavía no se han pasado guardan sus datos en memoria (carpeta `api/src/data`) y vuelven a los datos
+de prueba al reiniciar la API.
 
 ## Primera iteración
 

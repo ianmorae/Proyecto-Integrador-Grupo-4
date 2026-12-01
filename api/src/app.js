@@ -4,6 +4,7 @@ require('dotenv').config({ quiet: true });
 const express = require('express');
 const cors = require('cors');
 const session = require('express-session');
+const conectarDB = require('./db');
 const sesionesRoutes = require('./routes/sesiones.routes');
 const { requiereSesion } = require('./middlewares/autenticacion');
 const usuariosRoutes = require('./routes/usuarios.routes');
@@ -75,9 +76,19 @@ app.use('/api/v1/nivelesComplejidad', nivelesComplejidadRoutes);
 app.use(rutaNoEncontrada);
 app.use(manejarErrores);
 
-// 6. Inicia el servidor.
-const puerto = process.env.PORT || 4000;
+// 6. Conecta con MongoDB y, si lo logra, inicia el servidor.
+async function iniciar() {
+  try {
+    await conectarDB();
+  } catch (error) {
+    console.error('No se pudo conectar con MongoDB:', error.message);
+    process.exit(1);
+  }
 
-app.listen(puerto, () => {
-  console.log(`API en http://localhost:${puerto}`);
-});
+  const puerto = process.env.PORT || 4000;
+  app.listen(puerto, () => {
+    console.log(`API en http://localhost:${puerto}`);
+  });
+}
+
+iniciar();
