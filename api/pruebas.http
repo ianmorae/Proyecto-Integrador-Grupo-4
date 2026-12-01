@@ -232,7 +232,8 @@ Content-Type: application/json
 
 {
   "codigo": "CER-04",
-  "nombre": "AWS Cloud Practitioner"
+  "nombre": "AWS Cloud Practitioner",
+  "casa": 10
 }
 
 ### 28. Certificaciones: registrar sin código, debe responder 400
@@ -258,7 +259,8 @@ Content-Type: application/json
 
 {
   "codigo": "cer-01",
-  "nombre": "Otra certificación"
+  "nombre": "Otra certificación",
+  "casa": 10
 }
 
 ### 31. Temáticas: listar
@@ -792,7 +794,8 @@ Content-Type: application/json
 
 {
   "codigo": "CER-09",
-  "nombre": "Security+"
+  "nombre": "Security+",
+  "casa": 10
 }
 
 ### 98. Certificaciones: eliminar
@@ -1383,4 +1386,126 @@ Content-Type: application/json
 }
 
 ### 175. Cerrar la sesión
+DELETE {{api}}/sesiones/actual
+
+### 176. Iniciar sesión como Administrador para las pruebas de certificaciones y casas
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "admin@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### 177. Certificaciones: registrar sin casa certificadora, debe responder 400
+POST {{api}}/certificaciones
+Content-Type: application/json
+
+{
+  "codigo": "CER-20",
+  "nombre": "Sin casa"
+}
+
+### 178. Certificaciones: registrar con una casa que no existe, debe responder 400
+POST {{api}}/certificaciones
+Content-Type: application/json
+
+{
+  "codigo": "CER-21",
+  "nombre": "Casa inexistente",
+  "casa": 999
+}
+
+### 179. Certificaciones: registrar ligada a Microsoft
+# @name certificacionMicrosoft
+POST {{api}}/certificaciones
+Content-Type: application/json
+
+{
+  "codigo": "CER-22",
+  "nombre": "Power BI Data Analyst",
+  "casa": 20
+}
+
+### 180. Certificaciones: cambiar su casa certificadora
+PUT {{api}}/certificaciones/{{certificacionMicrosoft.response.body.certificacion._id}}
+Content-Type: application/json
+
+{
+  "codigo": "CER-22",
+  "nombre": "Power BI Data Analyst",
+  "casa": 30
+}
+
+### 181. Certificaciones: actualizar sin cuerpo, debe responder 400
+PUT {{api}}/certificaciones/{{certificacionMicrosoft.response.body.certificacion._id}}
+
+### 182. Cursos: certificación CCNA con su casa (Cisco, 10)
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "CERT-01",
+  "nombreOficial": "Curso con certificación",
+  "certificacion": "CER-01",
+  "casaCertificadora": "10"
+}
+
+### 183. Cursos: certificación CCNA sin casa, el API asigna Cisco
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "CERT-02",
+  "nombreOficial": "Curso sin casa elegida",
+  "certificacion": "CER-01"
+}
+
+### 184. Cursos: certificación CCNA con la casa Microsoft, debe responder 400
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "CERT-03",
+  "nombreOficial": "Casa equivocada",
+  "certificacion": "CER-01",
+  "casaCertificadora": "20"
+}
+
+### 185. Cursos: certificación que no existe, debe responder 400
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "CERT-04",
+  "nombreOficial": "Certificación inexistente",
+  "certificacion": "CER-99"
+}
+
+### 186. Casas certificadoras: eliminar una que usan certificaciones, debe responder 409
+DELETE {{api}}/casasCertificadoras/2
+
+### 187. Casas certificadoras: cambiar el código de una que está en uso, debe responder 409
+PUT {{api}}/casasCertificadoras/1
+Content-Type: application/json
+
+{
+  "codigo": 11,
+  "nombre": "Cisco"
+}
+
+### 188. Casas certificadoras: cambiar solo el nombre de una que está en uso
+PUT {{api}}/casasCertificadoras/1
+Content-Type: application/json
+
+{
+  "codigo": 10,
+  "nombre": "Cisco Systems"
+}
+
+### 189. Cerrar la sesión
 DELETE {{api}}/sesiones/actual

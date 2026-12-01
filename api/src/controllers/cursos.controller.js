@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const cursos = require('../data/cursos');
 const escuelas = require('../data/escuelas');
 const carreras = require('../data/carreras');
+const certificaciones = require('../data/certificaciones');
 
 // Estados que puede tener un curso.
 const ESTADOS = ['Borrador', 'En desarrollo', 'Aprobado', 'En producción', 'Activo', 'Inactivo'];
@@ -32,6 +33,14 @@ function esEnteroDesde(valor, minimo) {
   return Number.isInteger(Number(valor)) && Number(valor) >= minimo;
 }
 
+// Busca una certificación por su código. «No tiene» o vacío devuelven undefined.
+function buscarCertificacion(codigo) {
+  return certificaciones.find((certificacion) => certificacion.codigo === codigo);
+}
+
+// RF-46: tamaño máximo de cada documento adjunto (3 MB).
+const TAMANO_MAXIMO_DOCUMENTO = 3 * 1024 * 1024;
+
 // Revisa un documento adjunto: nombre con la extensión correcta y contenido en base64.
 function documentoValido(documento, extensiones) {
   if (estaVacio(documento)) {
@@ -43,9 +52,13 @@ function documentoValido(documento, extensiones) {
     return false;
   }
 
+  // El base64 ocupa 4 caracteres por cada 3 bytes del archivo.
+  const base64 = documento.contenido.split(',')[1] || '';
+  const tamano = base64.length * 3 / 4;
+
   const nombre = documento.nombre.toLowerCase();
   return extensiones.some((extension) => nombre.endsWith(extension)) &&
-    documento.contenido.startsWith('data:');
+    documento.contenido.startsWith('data:') && tamano <= TAMANO_MAXIMO_DOCUMENTO;
 }
 
 // Deja solo el nombre del documento, sin su contenido.
@@ -129,13 +142,26 @@ function validar(datos) {
     return 'La moneda debe ser Colones o Dólares';
   }
 
+  // HU-14: la certificación debe existir y pertenecer a la casa certificadora elegida.
+  if (datos.certificacion && datos.certificacion !== 'No tiene') {
+    const certificacion = buscarCertificacion(datos.certificacion);
+
+    if (!certificacion) {
+      return 'La certificación no existe';
+    }
+
+    if (datos.casaCertificadora && datos.casaCertificadora !== String(certificacion.casa)) {
+      return 'La certificación no pertenece a la casa certificadora elegida';
+    }
+  }
+
   // RF-46: los documentos deben ser Word (.doc o .docx) y PDF (.pdf).
   if (!documentoValido(datos.documentoWord, ['.doc', '.docx'])) {
-    return 'El documento Word debe ser un archivo .doc o .docx';
+    return 'El documento Word debe ser un archivo .doc o .docx de 3 MB como máximo';
   }
 
   if (!documentoValido(datos.documentoPdf, ['.pdf'])) {
-    return 'El documento PDF debe ser un archivo .pdf';
+    return 'El documento PDF debe ser un archivo .pdf de 3 MB como máximo';
   }
 
   return null;
@@ -263,8 +289,9 @@ function crear(req, res) {
     totalHoras = Number(horasClase) + Number(horasExtraclase);
   }
 
-  // HU-14: sin certificación no hay casa certificadora.
-  const casa = certificacion === 'No tiene' ? '' : casaCertificadora;
+  // HU-14: la casa certificadora es la de la certificación; sin certificación no hay casa.
+  const certificacionElegida = buscarCertificacion(certificacion);
+  const casa = certificacionElegida ? String(certificacionElegida.casa) : '';
 
   const curso = {
     _id: crypto.randomUUID(),

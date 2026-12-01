@@ -58,6 +58,10 @@ async function cargarCasas() {
     mostrarMensaje("mensajeCasa", "No se pudieron cargar las casas certificadoras.", "error");
   }
   dibujarTablaCasas();
+
+  // Las certificaciones muestran el nombre de su casa.
+  llenarCasasCertificacion();
+  dibujarTablaCertificaciones();
 }
 
 async function editarCasa(id) {
@@ -762,7 +766,7 @@ document.getElementById("buscarCfia").addEventListener("input", dibujarTablaCfia
 cargarAreasCfia();
 
 
-let camposCertificacion = ["codigoCertificacion", "nombreCertificacion"];
+let camposCertificacion = ["codigoCertificacion", "nombreCertificacion", "casaCertificacion"];
 let codigoCertificacionEditando = "";
 let idCertificacionEditando = "";
 let certificacionesApi = [];
@@ -774,6 +778,38 @@ function buscarCertificacion(codigo, certificaciones) {
     }
   }
   return null;
+}
+
+// Llena la lista de casas del formulario de certificaciones y conserva la elegida.
+function llenarCasasCertificacion() {
+  let lista = document.getElementById("casaCertificacion");
+  let elegida = lista.value;
+
+  lista.innerHTML = "";
+
+  let opcion = document.createElement("option");
+  opcion.value = "";
+  opcion.textContent = "Seleccione...";
+  lista.appendChild(opcion);
+
+  for (let i = 0; i < casasApi.length; i++) {
+    let opcionCasa = document.createElement("option");
+    opcionCasa.value = casasApi[i].codigo;
+    opcionCasa.textContent = casasApi[i].nombre;
+    lista.appendChild(opcionCasa);
+  }
+
+  lista.value = elegida;
+}
+
+// Devuelve el nombre de la casa a partir de su código.
+function nombreCasa(codigo) {
+  for (let i = 0; i < casasApi.length; i++) {
+    if (String(casasApi[i].codigo) === String(codigo)) {
+      return casasApi[i].nombre;
+    }
+  }
+  return "—";
 }
 
 function limpiarFormularioCertificacion() {
@@ -821,6 +857,7 @@ async function editarCertificacion(id) {
   campoCodigo.value = certificacion.codigo;
   campoCodigo.readOnly = true;
   campoNombre.value = certificacion.nombre;
+  document.getElementById("casaCertificacion").value = String(certificacion.casa);
   document.getElementById("tituloFormCertificacion").textContent = "Editar certificación";
   document.getElementById("btnCancelarCertificacion").classList.remove("oculto");
   campoNombre.focus();
@@ -847,15 +884,18 @@ function dibujarTablaCertificaciones() {
   let filaFija = document.createElement("tr");
   let codigoFijo = document.createElement("td");
   let nombreFijo = document.createElement("td");
+  let casaFija = document.createElement("td");
   let accionesFijo = document.createElement("td");
 
   codigoFijo.textContent = "—";
   nombreFijo.textContent = "No tiene";
+  casaFija.textContent = "—";
   accionesFijo.textContent = "Opción fija";
   accionesFijo.className = "texto-ayuda";
 
   filaFija.appendChild(codigoFijo);
   filaFija.appendChild(nombreFijo);
+  filaFija.appendChild(casaFija);
   filaFija.appendChild(accionesFijo);
   cuerpo.appendChild(filaFija);
 
@@ -863,12 +903,14 @@ function dibujarTablaCertificaciones() {
     let fila = document.createElement("tr");
     let celdaCodigo = document.createElement("td");
     let celdaNombre = document.createElement("td");
+    let celdaCasa = document.createElement("td");
     let celdaAcciones = document.createElement("td");
     let botonEditar = document.createElement("button");
     let botonEliminar = document.createElement("button");
 
     celdaCodigo.textContent = certificaciones[i].codigo;
     celdaNombre.textContent = certificaciones[i].nombre;
+    celdaCasa.textContent = nombreCasa(certificaciones[i].casa);
 
     botonEditar.type = "button";
     botonEditar.className = "btn-enlace";
@@ -892,6 +934,7 @@ function dibujarTablaCertificaciones() {
 
     fila.appendChild(celdaCodigo);
     fila.appendChild(celdaNombre);
+    fila.appendChild(celdaCasa);
     fila.appendChild(celdaAcciones);
     cuerpo.appendChild(fila);
   }
@@ -909,6 +952,7 @@ async function guardarCertificacion(evento) {
   let campoNombre = document.getElementById("nombreCertificacion");
   let codigo = campoCodigo.value.trim();
   let nombre = campoNombre.value.trim();
+  let casa = Number(document.getElementById("casaCertificacion").value);
   let certificaciones = certificacionesApi;
 
   if (nombre.toLowerCase() === "no tiene") {
@@ -919,7 +963,7 @@ async function guardarCertificacion(evento) {
 
   if (idCertificacionEditando !== "") {
     try {
-      let resultado = await pedirApi("PUT", "/certificaciones/" + idCertificacionEditando, { codigo: codigo, nombre: nombre });
+      let resultado = await pedirApi("PUT", "/certificaciones/" + idCertificacionEditando, { codigo: codigo, nombre: nombre, casa: casa });
       limpiarFormularioCertificacion();
       mostrarMensaje("mensajeCertificacion", resultado.mensaje, "valido");
       cargarCertificaciones();
@@ -936,7 +980,7 @@ async function guardarCertificacion(evento) {
   }
 
   try {
-    let resultado = await pedirApi("POST", "/certificaciones", { codigo: codigo, nombre: nombre });
+    let resultado = await pedirApi("POST", "/certificaciones", { codigo: codigo, nombre: nombre, casa: casa });
     limpiarFormularioCertificacion();
     mostrarMensaje("mensajeCertificacion", resultado.mensaje, "valido");
     cargarCertificaciones();

@@ -2,6 +2,9 @@ let estadosCurso = ["Borrador", "En desarrollo", "Aprobado", "En producción", "
 let modalidadesCurso = ["Virtual", "En vivo", "Presencial", "Híbrida"];
 let periodosCurso = ["I cuatrimestre", "II cuatrimestre", "III cuatrimestre"];
 
+// Certificaciones que respondió la API.
+let certificacionesCurso = [];
+
 let camposBorrador = ["escuela", "codigo", "nombreOficial"];
 let camposCurso = [
   "escuela", "codigo", "nombreOficial", "nombrePowerCampus", "periodo", "estado", "tematica",
@@ -35,7 +38,6 @@ function agregarOpcionesFijas(id, valores) {
 
 // Llena las listas del formulario. Los catálogos que ya tienen API se piden con GET.
 async function cargarListasCurso() {
-  agregarOpcionesFijas("certificacion", ["No tiene"]);
   agregarOpcionesFijas("estado", estadosCurso);
   agregarOpcionesFijas("modalidad", modalidadesCurso);
   agregarOpcionesFijas("periodo", periodosCurso);
@@ -49,7 +51,8 @@ async function cargarListasCurso() {
     agregarOpciones("tematica", await pedirApi("GET", "/tematicas"), "codigo", "nombre");
     agregarOpciones("metodologia", await pedirApi("GET", "/metodologias"), "codigo", "nombre");
     agregarOpciones("casaCertificadora", await pedirApi("GET", "/casasCertificadoras"), "codigo", "nombre");
-    agregarOpciones("certificacion", await pedirApi("GET", "/certificaciones"), "codigo", "nombre");
+    certificacionesCurso = await pedirApi("GET", "/certificaciones");
+    dibujarCertificacionesCurso();
   } catch (error) {
     mostrarMensaje("mensajeCurso", "No se pudieron cargar las listas del formulario.", "error");
   }
@@ -130,14 +133,54 @@ function cambiarCodigoDc() {
   }
 }
 
+// Muestra «No tiene» y las certificaciones de la casa elegida (todas si no hay casa).
+function dibujarCertificacionesCurso() {
+  let lista = document.getElementById("certificacion");
+  let casa = valorCampo("casaCertificadora");
+  let elegida = lista.value;
+  let deLaCasa = [];
+
+  for (let i = 0; i < certificacionesCurso.length; i++) {
+    if (casa === "" || String(certificacionesCurso[i].casa) === casa) {
+      deLaCasa.push(certificacionesCurso[i]);
+    }
+  }
+
+  lista.innerHTML = '<option value="">Seleccione...</option>';
+  agregarOpcionesFijas("certificacion", ["No tiene"]);
+  agregarOpciones("certificacion", deLaCasa, "codigo", "nombre");
+
+  // Si la certificación elegida no es de la casa, se quita la selección.
+  lista.value = elegida;
+}
+
+// Busca una certificación por su código.
+function buscarCertificacionCurso(codigo) {
+  for (let i = 0; i < certificacionesCurso.length; i++) {
+    if (certificacionesCurso[i].codigo === codigo) {
+      return certificacionesCurso[i];
+    }
+  }
+  return null;
+}
+
+// Al elegir una certificación se completa su casa; con «No tiene» no hay casa.
 function cambiarCertificacion() {
   let casa = document.getElementById("casaCertificadora");
+  let certificacion = valorCampo("certificacion");
 
-  if (document.getElementById("certificacion").value === "No tiene") {
+  if (certificacion === "No tiene") {
     casa.value = "";
     casa.disabled = true;
-  } else {
-    casa.disabled = false;
+    dibujarCertificacionesCurso();
+    return;
+  }
+
+  casa.disabled = false;
+
+  let elegida = buscarCertificacionCurso(certificacion);
+  if (elegida !== null) {
+    casa.value = String(elegida.casa);
   }
 }
 
@@ -235,6 +278,7 @@ function limpiarFormularioCurso() {
   document.getElementById("fechaModificacion").value = fechaDeHoy();
   cargarCarrerasCurso();
   cambiarCodigoDc();
+  dibujarCertificacionesCurso();
   cambiarCertificacion();
   calcularTotalHoras();
   actualizarContadores();
@@ -244,7 +288,19 @@ function limpiarFormularioCurso() {
 async function registrarCurso(campos, estadoPorDefecto, texto) {
   ocultarMensaje("mensajeCurso");
 
-  if (!validarFormulario(campos)) {
+  // Los documentos elegidos se revisan siempre, también al guardar un borrador.
+  let camposValidar = campos.slice();
+  let documentos = ["documentoWord", "documentoPdf"];
+
+  for (let i = 0; i < documentos.length; i++) {
+    let elegido = document.getElementById(documentos[i]).files.length > 0;
+
+    if (elegido && !camposValidar.includes(documentos[i])) {
+      camposValidar.push(documentos[i]);
+    }
+  }
+
+  if (!validarFormulario(camposValidar)) {
     return;
   }
 
@@ -286,6 +342,7 @@ document.getElementById("btnBorrador").addEventListener("click", guardarBorrador
 document.getElementById("escuela").addEventListener("change", cargarCarrerasCurso);
 document.getElementById("codigoDc").addEventListener("change", cambiarCodigoDc);
 document.getElementById("certificacion").addEventListener("change", cambiarCertificacion);
+document.getElementById("casaCertificadora").addEventListener("change", dibujarCertificacionesCurso);
 document.getElementById("horasClase").addEventListener("input", calcularTotalHoras);
 document.getElementById("horasExtraclase").addEventListener("input", calcularTotalHoras);
 document.getElementById("nombrePowerCampus").addEventListener("input", actualizarContadores);

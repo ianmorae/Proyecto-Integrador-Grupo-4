@@ -1,6 +1,7 @@
 // certificaciones.controller.js: recibe las peticiones de /api/v1/certificaciones y responde.
 const crypto = require('crypto');
 const certificaciones = require('../data/certificaciones');
+const casas = require('../data/casasCertificadoras');
 const cursos = require('../data/cursos');
 
 // Revisa los datos recibidos. Devuelve un mensaje de error o null.
@@ -17,7 +18,25 @@ function validar(datos) {
     return 'La opción «No tiene» ya está incluida';
   }
 
+  // La certificación pertenece a una casa certificadora registrada.
+  if (datos.casa === undefined || datos.casa === null || datos.casa === '') {
+    return 'Falta la casa certificadora';
+  }
+
+  if (typeof datos.casa !== 'number' && typeof datos.casa !== 'string') {
+    return 'La casa certificadora no es válida';
+  }
+
+  if (!buscarCasa(datos.casa)) {
+    return 'La casa certificadora no existe';
+  }
+
   return null;
+}
+
+// Busca una casa certificadora por su código. Devuelve undefined si no existe.
+function buscarCasa(codigo) {
+  return casas.find((casa) => String(casa.codigo) === String(codigo));
 }
 
 // Busca una certificación por su id. Devuelve undefined si no existe.
@@ -41,7 +60,7 @@ function obtener(req, res) {
 
 // POST /api/v1/certificaciones
 function crear(req, res) {
-  const error = validar(req.body);
+  const error = validar(req.body || {});
   if (error) {
     return res.status(400).json({ mensaje: error });
   }
@@ -60,7 +79,8 @@ function crear(req, res) {
   const certificacion = {
     _id: crypto.randomUUID(),
     codigo,
-    nombre
+    nombre,
+    casa: buscarCasa(req.body.casa).codigo
   };
 
   certificaciones.push(certificacion);
@@ -77,7 +97,7 @@ function actualizar(req, res) {
     });
   }
 
-  const error = validar(req.body);
+  const error = validar(req.body || {});
 
   if (error) {
     return res.status(400).json({
@@ -114,6 +134,7 @@ function actualizar(req, res) {
   // Actualiza los datos de la certificación.
   certificacion.codigo = codigo;
   certificacion.nombre = nombre;
+  certificacion.casa = buscarCasa(req.body.casa).codigo;
 
   res.json({
     mensaje: 'Certificación actualizada.',

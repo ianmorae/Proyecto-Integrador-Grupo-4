@@ -220,6 +220,9 @@ function obtenerMensaje(id, valor) {
   if (id === "nombreCertificacion" && valor === "") {
     return "El nombre es obligatorio.";
   }
+  if (id === "casaCertificacion" && valor === "") {
+    return "Selecciona una casa certificadora.";
+  }
   if (id === "nombreUsuario" && valor === "") {
     return "El nombre es obligatorio.";
   }

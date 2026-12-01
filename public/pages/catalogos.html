@@ -449,6 +449,15 @@
             </div>
           </div>
 
+          <div class="mb-3">
+            <label for="casaCertificacion" class="form-label">Casa certificadora *</label>
+            <select id="casaCertificacion" class="form-select" required>
+              <option value="">Seleccione...</option>
+            </select>
+            <small class="texto-ayuda">Casa a la que pertenece la certificación.</small>
+            <small class="mensaje-error"></small>
+          </div>
+
           <div class="d-flex flex-wrap gap-2">
             <button type="submit" class="btn btn-primary">Guardar</button>
             <button type="button" id="btnCancelarCertificacion" class="btn btn-outline-primary oculto">Cancelar</button>
@@ -465,6 +474,7 @@
               <tr>
                 <th scope="col">Código</th>
                 <th scope="col">Nombre</th>
+                <th scope="col">Casa certificadora</th>
                 <th scope="col">Acciones</th>
               </tr>
             </thead>

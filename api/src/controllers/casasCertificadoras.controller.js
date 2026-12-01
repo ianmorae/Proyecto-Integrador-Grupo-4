@@ -2,6 +2,7 @@
 const crypto = require('crypto');
 const casas = require('../data/casasCertificadoras');
 const cursos = require('../data/cursos');
+const certificaciones = require('../data/certificaciones');
 
 // Revisa los datos recibidos. Devuelve un mensaje de error o null.
 function validar(datos) {
@@ -19,6 +20,12 @@ function validar(datos) {
   }
 
   return null;
+}
+
+// Indica si algún curso o certificación usa el código de la casa.
+function casaEnUso(codigo) {
+  return cursos.some((curso) => String(curso.casaCertificadora) === String(codigo)) ||
+    certificaciones.some((certificacion) => String(certificacion.casa) === String(codigo));
 }
 
 // Busca una casa certificadora por su id. Devuelve undefined si no existe.
@@ -42,7 +49,7 @@ function obtener(req, res) {
 
 // POST /api/v1/casasCertificadoras
 function crear(req, res) {
-  const error = validar(req.body);
+  const error = validar(req.body || {});
   if (error) {
     return res.status(400).json({ mensaje: error });
   }
@@ -78,7 +85,7 @@ function actualizar(req, res) {
     });
   }
 
-  const error = validar(req.body);
+  const error = validar(req.body || {});
 
   if (error) {
     return res.status(400).json({
@@ -87,6 +94,13 @@ function actualizar(req, res) {
   }
 
   const codigo = Number(req.body.codigo);
+
+  // El código no cambia si los cursos o las certificaciones lo usan.
+  if (codigo !== casa.codigo && casaEnUso(casa.codigo)) {
+    return res.status(409).json({
+      mensaje: 'No se puede cambiar el código: hay cursos o certificaciones que usan esta casa certificadora'
+    });
+  }
   const nombre = req.body.nombre.trim();
 
   // Comprueba que el código no pertenezca a otra casa.
@@ -129,9 +143,9 @@ function eliminar(req, res) {
 
   const casa = casas[indice];
 
-  // No se elimina si algún curso la usa.
-  if (cursos.some((curso) => String(curso.casaCertificadora) === String(casa.codigo))) {
-    return res.status(409).json({ mensaje: 'No se puede eliminar: hay cursos que usan esta casa certificadora' });
+  // No se elimina si algún curso o certificación la usa.
+  if (casaEnUso(casa.codigo)) {
+    return res.status(409).json({ mensaje: 'No se puede eliminar: hay cursos o certificaciones que usan esta casa certificadora' });
   }
 
   casas.splice(indice, 1);
