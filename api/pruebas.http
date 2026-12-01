@@ -1155,3 +1155,119 @@ Content-Type: application/json
 
 ### 144. Niveles de complejidad: actualizar sin cuerpo, debe responder 400
 PUT {{api}}/nivelesComplejidad/2
+
+### 145. Áreas CFIA: registrar una
+# @name cfiaNueva
+POST {{api}}/areasCfia
+Content-Type: application/json
+
+{
+  "nombre": "Ingeniería en computación",
+  "descripcion": "Área del CFIA para cursos de software y sistemas"
+}
+
+### 146. Áreas CFIA: registrar otra para las pruebas de editar y eliminar
+# @name cfiaOtra
+POST {{api}}/areasCfia
+Content-Type: application/json
+
+{
+  "nombre": "Ingeniería eléctrica"
+}
+
+### 147. Áreas CFIA: registrar sin nombre, debe responder 400
+POST {{api}}/areasCfia
+Content-Type: application/json
+
+{
+  "nombre": "",
+  "descripcion": "Sin nombre"
+}
+
+### 148. Áreas CFIA: registrar con un nombre repetido, debe responder 409
+POST {{api}}/areasCfia
+Content-Type: application/json
+
+{
+  "nombre": "INGENIERÍA EN COMPUTACIÓN"
+}
+
+### 149. Áreas CFIA: listar
+GET {{api}}/areasCfia
+
+### 150. Áreas CFIA: obtener una por su id
+GET {{api}}/areasCfia/{{cfiaNueva.response.body.areaCfia._id}}
+
+### 151. Áreas CFIA: una que no existe, debe responder 404
+GET {{api}}/areasCfia/999
+
+### 152. Áreas CFIA: actualizar
+PUT {{api}}/areasCfia/{{cfiaNueva.response.body.areaCfia._id}}
+Content-Type: application/json
+
+{
+  "nombre": "Ingeniería en computación",
+  "descripcion": "Descripción actualizada"
+}
+
+### 153. Áreas CFIA: actualizar una que no existe, debe responder 404
+PUT {{api}}/areasCfia/999
+Content-Type: application/json
+
+{
+  "nombre": "No existe"
+}
+
+### 154. Áreas CFIA: actualizar con el nombre de otra, debe responder 409
+PUT {{api}}/areasCfia/{{cfiaOtra.response.body.areaCfia._id}}
+Content-Type: application/json
+
+{
+  "nombre": "ingeniería en computación"
+}
+
+### 155. Áreas CFIA: actualizar sin cuerpo, debe responder 400
+PUT {{api}}/areasCfia/{{cfiaOtra.response.body.areaCfia._id}}
+
+### 156. Cursos: registrar uno con Área CFIA
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "CUR-CFIA",
+  "nombreOficial": "Curso con área CFIA",
+  "areaCfia": "{{cfiaNueva.response.body.areaCfia.codigo}}"
+}
+
+### 157. Áreas CFIA: eliminar una que usa un curso, debe responder 409
+DELETE {{api}}/areasCfia/{{cfiaNueva.response.body.areaCfia._id}}
+
+### 158. Áreas CFIA: eliminar una que ningún curso usa
+DELETE {{api}}/areasCfia/{{cfiaOtra.response.body.areaCfia._id}}
+
+### 159. Áreas CFIA: eliminar otra vez la misma, debe responder 404
+DELETE {{api}}/areasCfia/{{cfiaOtra.response.body.areaCfia._id}}
+
+### 160. Iniciar sesión como Director de Escuela
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "arojas@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### 161. Áreas CFIA: el Director puede consultarlas para el formulario del curso
+GET {{api}}/areasCfia
+
+### 162. Áreas CFIA: el Director no puede registrar, debe responder 403
+POST {{api}}/areasCfia
+Content-Type: application/json
+
+{
+  "nombre": "No permitido"
+}
+
+### 163. Cerrar la sesión
+DELETE {{api}}/sesiones/actual

@@ -514,6 +514,254 @@ document.getElementById("buscarSfia").addEventListener("input", dibujarTablaSfia
 cargarAreasSfia();
 
 
+// ===== Área CFIA (catálogo separado de Área SFIA) =====
+let camposCfia = ["nombreCfia"];
+
+// Áreas CFIA que respondió la API.
+let areasCfiaApi = [];
+
+// Id del área que se está editando; vacío si es nueva.
+let idCfiaEditando = "";
+
+// Pide las áreas CFIA a la API y actualiza la tabla.
+async function cargarAreasCfia() {
+  try {
+    areasCfiaApi = await pedirApi("GET", "/areasCfia");
+  } catch (error) {
+    areasCfiaApi = [];
+    mostrarMensaje("mensajeCfia", "No se pudieron cargar las áreas CFIA.", "error");
+  }
+
+  mostrarCodigoCfia();
+  dibujarTablaCfia();
+}
+
+// Busca un área por nombre para no repetirla.
+function buscarAreaCfia(nombre, areas) {
+  for (let i = 0; i < areas.length; i++) {
+    if (areas[i].nombre.toLowerCase() === nombre.toLowerCase()) {
+      return areas[i];
+    }
+  }
+
+  return null;
+}
+
+// El código es el número más alto registrado más uno.
+function siguienteCodigoCfia(areas) {
+  let mayor = 0;
+
+  for (let i = 0; i < areas.length; i++) {
+    let numero = Number(areas[i].codigo);
+
+    if (numero > mayor) {
+      mayor = numero;
+    }
+  }
+
+  return mayor + 1;
+}
+
+// Muestra el siguiente código disponible.
+function mostrarCodigoCfia() {
+  document.getElementById("codigoCfia").value =
+    siguienteCodigoCfia(areasCfiaApi);
+}
+
+// Limpia el formulario y restablece el código.
+function limpiarFormularioCfia() {
+  document.getElementById("formCfia").reset();
+
+  for (let i = 0; i < camposCfia.length; i++) {
+    quitarEstadoCampo(document.getElementById(camposCfia[i]));
+  }
+
+  // Sale del modo edición.
+  idCfiaEditando = "";
+  document.getElementById("tituloFormCfia").textContent = "Nueva área CFIA";
+  document.getElementById("btnCancelarCfia").classList.add("oculto");
+  mostrarCodigoCfia();
+}
+
+// Elimina el área en la API y actualiza la tabla.
+async function eliminarAreaCfia(id) {
+  try {
+    let resultado = await pedirApi("DELETE", "/areasCfia/" + id);
+    limpiarFormularioCfia();
+    mostrarMensaje("mensajeCfia", resultado.mensaje, "valido");
+    cargarAreasCfia();
+  } catch (error) {
+    mostrarMensaje("mensajeCfia", error.message, "error");
+  }
+}
+
+// Pide el área a la API y la carga en el formulario para editarla.
+async function editarAreaCfia(id) {
+  let area;
+
+  try {
+    area = await pedirApi("GET", "/areasCfia/" + id);
+  } catch (error) {
+    mostrarMensaje("mensajeCfia", error.message, "error");
+    return;
+  }
+
+  ocultarMensaje("mensajeCfia");
+  quitarEstadoCampo(document.getElementById("nombreCfia"));
+  idCfiaEditando = area._id;
+  document.getElementById("codigoCfia").value = area.codigo;
+  document.getElementById("nombreCfia").value = area.nombre;
+  document.getElementById("descripcionCfia").value = area.descripcion || "";
+  document.getElementById("tituloFormCfia").textContent = "Editar área CFIA";
+  document.getElementById("btnCancelarCfia").classList.remove("oculto");
+  document.getElementById("nombreCfia").focus();
+}
+
+// Revisa si el código o el nombre contienen el texto buscado.
+function coincideCfia(area, texto) {
+  let codigo = String(area.codigo).toLowerCase();
+  let nombre = area.nombre.toLowerCase();
+
+  return codigo.includes(texto) || nombre.includes(texto);
+}
+
+// Muestra las áreas CFIA que coinciden con la búsqueda.
+function dibujarTablaCfia() {
+  let areas = areasCfiaApi;
+  let texto = document.getElementById("buscarCfia").value.trim().toLowerCase();
+  let tabla = document.getElementById("tablaCfia");
+  let encontradas = 0;
+
+  tabla.innerHTML = "";
+
+  for (let i = 0; i < areas.length; i++) {
+    if (!coincideCfia(areas[i], texto)) {
+      continue;
+    }
+
+    encontradas++;
+
+    let fila = document.createElement("tr");
+    let celdaCodigo = document.createElement("td");
+    let celdaNombre = document.createElement("td");
+    let celdaDescripcion = document.createElement("td");
+    let celdaAcciones = document.createElement("td");
+    let botonEditar = document.createElement("button");
+
+    celdaCodigo.textContent = areas[i].codigo;
+    celdaNombre.textContent = areas[i].nombre;
+    celdaDescripcion.textContent = areas[i].descripcion || "";
+
+    // Crea el botón para editar.
+    botonEditar.type = "button";
+    botonEditar.className = "btn-enlace";
+    botonEditar.textContent = "Editar";
+    botonEditar.addEventListener("click", function () {
+      editarAreaCfia(areas[i]._id);
+    });
+    celdaAcciones.appendChild(botonEditar);
+
+    // Crea el botón para eliminar, que pide confirmación.
+    let botonEliminar = document.createElement("button");
+    botonEliminar.type = "button";
+    botonEliminar.className = "btn-enlace ms-3";
+    botonEliminar.textContent = "Eliminar";
+    botonEliminar.addEventListener("click", function () {
+      confirmarEliminar("¿Desea eliminar el área CFIA " + areas[i].nombre + "?", function () {
+        eliminarAreaCfia(areas[i]._id);
+      });
+    });
+    celdaAcciones.appendChild(botonEliminar);
+
+    fila.appendChild(celdaCodigo);
+    fila.appendChild(celdaNombre);
+    fila.appendChild(celdaDescripcion);
+    fila.appendChild(celdaAcciones);
+
+    tabla.appendChild(fila);
+  }
+
+  // Muestra u oculta el mensaje según existan áreas registradas.
+  if (areas.length > 0) {
+    document.getElementById("sinCfia").classList.add("oculto");
+  } else {
+    document.getElementById("sinCfia").classList.remove("oculto");
+  }
+
+  // Si hay áreas pero ninguna coincide con la búsqueda, se avisa.
+  if (areas.length > 0 && encontradas === 0) {
+    document.getElementById("sinResultadosCfia").classList.remove("oculto");
+  } else {
+    document.getElementById("sinResultadosCfia").classList.add("oculto");
+  }
+}
+
+// Guarda una nueva área CFIA en la API.
+async function guardarAreaCfia(evento) {
+  evento.preventDefault();
+
+  ocultarMensaje("mensajeCfia");
+
+  if (!validarFormulario(camposCfia)) {
+    return;
+  }
+
+  let campoNombre = document.getElementById("nombreCfia");
+  let areas = areasCfiaApi;
+
+  // Comprueba que el nombre no esté repetido.
+  let repetida = buscarAreaCfia(campoNombre.value.trim(), areas);
+
+  if (repetida !== null && repetida._id !== idCfiaEditando) {
+    mostrarError(campoNombre, "Ya existe un área CFIA con ese nombre.");
+    campoNombre.focus();
+    return;
+  }
+
+  // Crea el objeto con los datos ingresados.
+  let area = {
+    nombre: campoNombre.value.trim(),
+    descripcion: document.getElementById("descripcionCfia").value.trim()
+  };
+
+  // Envía el área a la API.
+  try {
+    let resultado;
+
+    // Modifica el área (PUT) o agrega una nueva (POST).
+    if (idCfiaEditando !== "") {
+      resultado = await pedirApi("PUT", "/areasCfia/" + idCfiaEditando, area);
+    } else {
+      resultado = await pedirApi("POST", "/areasCfia", area);
+    }
+
+    limpiarFormularioCfia();
+    mostrarMensaje("mensajeCfia", resultado.mensaje, "valido");
+
+    // Actualiza la tabla con los registros de la API.
+    await cargarAreasCfia();
+
+  } catch (error) {
+    mostrarMensaje("mensajeCfia", error.message, "error");
+  }
+}
+
+// Agrega la validación cuando se sale del campo.
+agregarEventosBlur(camposCfia);
+
+// Ejecuta el registro al enviar el formulario.
+document.getElementById("formCfia").addEventListener("submit", guardarAreaCfia);
+
+// Permite cancelar la edición.
+document.getElementById("btnCancelarCfia").addEventListener("click", limpiarFormularioCfia);
+
+// Actualiza la tabla al escribir en el buscador.
+document.getElementById("buscarCfia").addEventListener("input", dibujarTablaCfia);
+
+// Carga las áreas CFIA desde la API al iniciar.
+cargarAreasCfia();
+
+
 let camposCertificacion = ["codigoCertificacion", "nombreCertificacion"];
 let codigoCertificacionEditando = "";
 let idCertificacionEditando = "";

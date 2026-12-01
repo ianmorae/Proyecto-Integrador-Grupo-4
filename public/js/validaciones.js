@@ -202,6 +202,9 @@ function obtenerMensaje(id, valor) {
   if (id === "nombreSfia" && valor === "") {
     return "El nombre es obligatorio.";
   }
+  if (id === "nombreCfia" && valor === "") {
+    return "El nombre es obligatorio.";
+  }
   if (id === "nombreNivel" && valor === "") {
     return "El nombre es obligatorio.";
   }

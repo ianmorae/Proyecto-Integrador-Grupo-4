@@ -177,7 +177,7 @@ function crear(req, res) {
   // Solo se toman los campos del esquema de la colección cursos.
   const {
     escuela, codigo, codigoDc, nombreOficial, nombrePowerCampus, ecommerce,
-    periodo, estado, areaSfia, tematica, creditos, horasClase,
+    periodo, estado, areaSfia, areaCfia, tematica, creditos, horasClase,
     horasExtraclase, modalidad, nivel, metodologia,
     requisitosIndispensables, requisitosDeseables, programa, moneda,
     certificacion, casaCertificadora, competencia, capacidades, descripcionCorta,
@@ -215,6 +215,7 @@ function crear(req, res) {
     periodo,
     estado: estado || 'Borrador',
     areaSfia,
+    areaCfia,
     tematica,
     fechaModificacion: fechaDeHoy(),
     creditos: estaVacio(creditos) ? '' : Number(creditos),

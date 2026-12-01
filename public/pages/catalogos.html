@@ -34,6 +34,9 @@
           <button type="button" class="nav-link" data-panel="panelSfia">Área SFIA</button>
         </li>
         <li class="nav-item">
+          <button type="button" class="nav-link" data-panel="panelCfia">Área CFIA</button>
+        </li>
+        <li class="nav-item">
           <button type="button" class="nav-link" data-panel="panelTematicas">Temáticas</button>
         </li>
         <li class="nav-item">
@@ -302,6 +305,61 @@
         </div>
         <p id="sinSfia" class="texto-ayuda">Todavía no hay áreas SFIA registradas.</p>
         <p id="sinResultadosSfia" class="texto-ayuda oculto">No se encontraron resultados.</p>
+      </section>
+
+      <!-- Catálogo de Áreas CFIA, separado de Área SFIA -->
+      <section id="panelCfia" class="panel-catalogo oculto">
+        <form id="formCfia" class="card card-body mb-4" novalidate autocomplete="off">
+          <h2 id="tituloFormCfia">Nueva área CFIA</h2>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="codigoCfia" class="form-label">Código</label>
+              <input type="text" id="codigoCfia" class="form-control" readonly>
+              <small class="texto-ayuda">Se asigna automáticamente.</small>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="nombreCfia" class="form-label">Nombre *</label>
+              <input type="text" id="nombreCfia" class="form-control" required>
+              <small class="mensaje-error"></small>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="descripcionCfia" class="form-label">Descripción <span class="texto-ayuda">(opcional)</span></label>
+            <textarea id="descripcionCfia" class="form-control" rows="3"></textarea>
+            <small class="mensaje-error"></small>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <button type="button" id="btnCancelarCfia" class="btn btn-outline-primary oculto">Cancelar</button>
+          </div>
+
+          <p id="mensajeCfia" class="mensaje-general oculto"></p>
+        </form>
+
+        <h2>Áreas CFIA registradas</h2>
+        <div class="mb-3">
+          <label for="buscarCfia" class="form-label">Buscar por código o nombre</label>
+          <input type="search" id="buscarCfia" class="form-control">
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Código</th>
+                <th scope="col">Nombre</th>
+                <th scope="col">Descripción</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tablaCfia"></tbody>
+          </table>
+        </div>
+        <p id="sinCfia" class="texto-ayuda">Todavía no hay áreas CFIA registradas.</p>
+        <p id="sinResultadosCfia" class="texto-ayuda oculto">No se encontraron resultados.</p>
       </section>
 
       <!-- RF-28: Catálogo de temáticas -->

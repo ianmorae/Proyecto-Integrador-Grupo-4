@@ -43,6 +43,7 @@ async function cargarListasCurso() {
 
   try {
     agregarOpciones("areaSfia", await pedirApi("GET", "/areasSfia"), "codigo", "nombre");
+    agregarOpciones("areaCfia", await pedirApi("GET", "/areasCfia"), "codigo", "nombre");
     agregarOpciones("nivel", await pedirApi("GET", "/nivelesComplejidad"), "codigo", "nombre");
     agregarOpciones("escuela", await pedirApi("GET", "/escuelas"), "codigo", "nombre");
     agregarOpciones("tematica", await pedirApi("GET", "/tematicas"), "codigo", "nombre");
@@ -167,6 +168,7 @@ function crearCurso(estadoPorDefecto) {
     periodo: valorCampo("periodo"),
     estado: estado,
     areaSfia: valorCampo("areaSfia"),
+    areaCfia: valorCampo("areaCfia"),
     tematica: valorCampo("tematica"),
     fechaModificacion: fechaDeHoy(),
     creditos: numeroCampo("creditos"),
