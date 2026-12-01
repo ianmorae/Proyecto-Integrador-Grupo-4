@@ -1,3 +1,6 @@
+# Antes de enviarlas, ejecute el Playground database/datos-iniciales.mongodb.js, que deja la base
+# con los datos de prueba, y reinicie la API, que todavía guarda algunos recursos en memoria.
+# Las peticiones se envían en orden, porque varias usan datos de las anteriores.
 @api = http://localhost:4000/api/v1
 
 ### 0. Iniciar sesión como Administrador: las demás rutas piden sesión (REST Client guarda la cookie)
@@ -264,13 +267,14 @@ Content-Type: application/json
 }
 
 ### 31. Temáticas: listar
+# @name listaTematicas
 GET {{api}}/tematicas
 
 ### 32. Temáticas: obtener una por su id
-GET {{api}}/tematicas/1
+GET {{api}}/tematicas/{{listaTematicas.response.body.$[0]._id}}
 
 ### 33. Temáticas: una que no existe, debe responder 404
-GET {{api}}/tematicas/999
+GET {{api}}/tematicas/000000000000000000000000
 
 ### 34. Temáticas: registrar, el código se asigna solo
 POST {{api}}/tematicas
@@ -378,13 +382,14 @@ Content-Type: application/json
 }
 
 ### 44. Metodologías: listar
+# @name listaMetodologias
 GET {{api}}/metodologias
 
 ### 45. Metodologías: obtener una por su id
-GET {{api}}/metodologias/1
+GET {{api}}/metodologias/{{listaMetodologias.response.body.$[0]._id}}
 
 ### 46. Metodologías: una que no existe, debe responder 404
-GET {{api}}/metodologias/999
+GET {{api}}/metodologias/000000000000000000000000
 
 ### 47. Metodologías: registrar, el código se asigna solo
 POST {{api}}/metodologias
@@ -511,13 +516,14 @@ Content-Type: application/json
 }
 
 ### 65. Niveles de complejidad: listar
+# @name listaNiveles
 GET {{api}}/nivelesComplejidad
 
 ### 66. Niveles de complejidad: obtener uno por su id
-GET {{api}}/nivelesComplejidad/1
+GET {{api}}/nivelesComplejidad/{{listaNiveles.response.body.$[0]._id}}
 
 ### 67. Niveles de complejidad: uno que no existe, debe responder 404
-GET {{api}}/nivelesComplejidad/999
+GET {{api}}/nivelesComplejidad/000000000000000000000000
 
 ### 68. Niveles de complejidad: registrar
 POST {{api}}/nivelesComplejidad
@@ -559,7 +565,7 @@ Content-Type: application/json
 }
 
 ### 72. Temáticas: actualizar
-PUT {{api}}/tematicas/3
+PUT {{api}}/tematicas/{{listaTematicas.response.body.$[2]._id}}
 Content-Type: application/json
 
 {
@@ -568,7 +574,7 @@ Content-Type: application/json
 }
 
 ### 73. Temáticas: actualizar una que no existe, debe responder 404
-PUT {{api}}/tematicas/999
+PUT {{api}}/tematicas/000000000000000000000000
 Content-Type: application/json
 
 {
@@ -576,7 +582,7 @@ Content-Type: application/json
 }
 
 ### 74. Temáticas: actualizar sin nombre, debe responder 400
-PUT {{api}}/tematicas/3
+PUT {{api}}/tematicas/{{listaTematicas.response.body.$[2]._id}}
 Content-Type: application/json
 
 {
@@ -584,7 +590,7 @@ Content-Type: application/json
 }
 
 ### 75. Temáticas: actualizar con el nombre de otra, debe responder 409
-PUT {{api}}/tematicas/2
+PUT {{api}}/tematicas/{{listaTematicas.response.body.$[1]._id}}
 Content-Type: application/json
 
 {
@@ -592,7 +598,7 @@ Content-Type: application/json
 }
 
 ### 76. Metodologías: actualizar
-PUT {{api}}/metodologias/2
+PUT {{api}}/metodologias/{{listaMetodologias.response.body.$[1]._id}}
 Content-Type: application/json
 
 {
@@ -601,7 +607,7 @@ Content-Type: application/json
 }
 
 ### 77. Metodologías: actualizar una que no existe, debe responder 404
-PUT {{api}}/metodologias/999
+PUT {{api}}/metodologias/000000000000000000000000
 Content-Type: application/json
 
 {
@@ -610,7 +616,7 @@ Content-Type: application/json
 }
 
 ### 78. Metodologías: actualizar sin descripción, debe responder 400
-PUT {{api}}/metodologias/2
+PUT {{api}}/metodologias/{{listaMetodologias.response.body.$[1]._id}}
 Content-Type: application/json
 
 {
@@ -618,7 +624,7 @@ Content-Type: application/json
 }
 
 ### 79. Metodologías: actualizar con el nombre de otra, debe responder 409
-PUT {{api}}/metodologias/2
+PUT {{api}}/metodologias/{{listaMetodologias.response.body.$[1]._id}}
 Content-Type: application/json
 
 {
@@ -805,22 +811,22 @@ DELETE {{api}}/certificaciones/{{certificacionNueva.response.body.certificacion.
 DELETE {{api}}/certificaciones/{{certificacionNueva.response.body.certificacion._id}}
 
 ### 100. Temáticas: eliminar una que usan los cursos, debe responder 409
-DELETE {{api}}/tematicas/1
+DELETE {{api}}/tematicas/{{listaTematicas.response.body.$[0]._id}}
 
 ### 101. Temáticas: eliminar una que ningún curso usa
-DELETE {{api}}/tematicas/3
+DELETE {{api}}/tematicas/{{listaTematicas.response.body.$[2]._id}}
 
 ### 102. Temáticas: eliminar otra vez la misma, debe responder 404
-DELETE {{api}}/tematicas/3
+DELETE {{api}}/tematicas/{{listaTematicas.response.body.$[2]._id}}
 
 ### 103. Metodologías: eliminar una que usan los cursos, debe responder 409
-DELETE {{api}}/metodologias/1
+DELETE {{api}}/metodologias/{{listaMetodologias.response.body.$[0]._id}}
 
 ### 104. Metodologías: eliminar una que ningún curso usa
-DELETE {{api}}/metodologias/3
+DELETE {{api}}/metodologias/{{listaMetodologias.response.body.$[2]._id}}
 
 ### 105. Metodologías: eliminar otra vez la misma, debe responder 404
-DELETE {{api}}/metodologias/3
+DELETE {{api}}/metodologias/{{listaMetodologias.response.body.$[2]._id}}
 
 ### 106. Áreas SFIA: registrar otra para la prueba de eliminar
 # @name areaOtra
@@ -841,13 +847,13 @@ DELETE {{api}}/areasSfia/{{areaOtra.response.body.areaSfia._id}}
 DELETE {{api}}/areasSfia/{{areaOtra.response.body.areaSfia._id}}
 
 ### 110. Niveles de complejidad: eliminar uno que usan los cursos, debe responder 409
-DELETE {{api}}/nivelesComplejidad/1
+DELETE {{api}}/nivelesComplejidad/{{listaNiveles.response.body.$[0]._id}}
 
 ### 111. Niveles de complejidad: eliminar uno que ningún curso usa
-DELETE {{api}}/nivelesComplejidad/5
+DELETE {{api}}/nivelesComplejidad/{{listaNiveles.response.body.$[4]._id}}
 
 ### 112. Niveles de complejidad: eliminar otra vez el mismo, debe responder 404
-DELETE {{api}}/nivelesComplejidad/5
+DELETE {{api}}/nivelesComplejidad/{{listaNiveles.response.body.$[4]._id}}
 
 ### 113. Usuarios: registrar sin contraseña, debe responder 400
 POST {{api}}/usuarios
@@ -1118,7 +1124,7 @@ Content-Type: application/json
 }
 
 ### 140. Niveles de complejidad: actualizar
-PUT {{api}}/nivelesComplejidad/2
+PUT {{api}}/nivelesComplejidad/{{listaNiveles.response.body.$[1]._id}}
 Content-Type: application/json
 
 {
@@ -1128,7 +1134,7 @@ Content-Type: application/json
 }
 
 ### 141. Niveles de complejidad: actualizar uno que no existe, debe responder 404
-PUT {{api}}/nivelesComplejidad/999
+PUT {{api}}/nivelesComplejidad/000000000000000000000000
 Content-Type: application/json
 
 {
@@ -1138,7 +1144,7 @@ Content-Type: application/json
 }
 
 ### 142. Niveles de complejidad: actualizar sin descripción, debe responder 400
-PUT {{api}}/nivelesComplejidad/2
+PUT {{api}}/nivelesComplejidad/{{listaNiveles.response.body.$[1]._id}}
 Content-Type: application/json
 
 {
@@ -1147,7 +1153,7 @@ Content-Type: application/json
 }
 
 ### 143. Niveles de complejidad: actualizar con el nombre de otro, debe responder 409
-PUT {{api}}/nivelesComplejidad/2
+PUT {{api}}/nivelesComplejidad/{{listaNiveles.response.body.$[1]._id}}
 Content-Type: application/json
 
 {
@@ -1157,7 +1163,7 @@ Content-Type: application/json
 }
 
 ### 144. Niveles de complejidad: actualizar sin cuerpo, debe responder 400
-PUT {{api}}/nivelesComplejidad/2
+PUT {{api}}/nivelesComplejidad/{{listaNiveles.response.body.$[1]._id}}
 
 ### 145. Áreas CFIA: registrar una
 # @name cfiaNueva
@@ -1508,4 +1514,34 @@ Content-Type: application/json
 }
 
 ### 189. Cerrar la sesión
+DELETE {{api}}/sesiones/actual
+
+### 190. Iniciar sesión como Administrador para las pruebas de ids
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "admin@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### 191. Temáticas: un id con formato no válido, debe responder 400
+GET {{api}}/tematicas/abc
+
+### 192. Metodologías: un id con formato no válido, debe responder 400
+PUT {{api}}/metodologias/abc
+Content-Type: application/json
+
+{
+  "nombre": "Prueba",
+  "descripcion": "Prueba"
+}
+
+### 193. Niveles de complejidad: un id con formato no válido, debe responder 400
+DELETE {{api}}/nivelesComplejidad/abc
+
+### 194. Temáticas: registrar sin cuerpo, debe responder 400
+POST {{api}}/tematicas
+
+### 195. Cerrar la sesión
 DELETE {{api}}/sesiones/actual

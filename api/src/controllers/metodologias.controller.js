@@ -1,46 +1,31 @@
 // metodologias.controller.js: recibe las peticiones de /api/v1/metodologias y responde.
-const crypto = require('crypto');
-const metodologias = require('../data/metodologias');
+const Metodologia = require('../models/Metodologia');
 const cursos = require('../data/cursos');
 
-// Revisa los datos recibidos. Devuelve un mensaje de error o null.
-function validar(datos) {
-  if (typeof datos.nombre !== 'string' || datos.nombre.trim() === '') {
-    return 'Falta el nombre';
-  }
-
-  if (typeof datos.descripcion !== 'string' || datos.descripcion.trim() === '') {
-    return 'Falta la descripción';
-  }
-
-  return null;
-}
-
-// Busca una metodología por su id. Devuelve undefined si no existe.
-function buscar(id) {
-  return metodologias.find((metodologia) => metodologia._id === id);
-}
+// Compara nombres sin importar mayúsculas y minúsculas.
+const SIN_MAYUSCULAS = { locale: 'es', strength: 2 };
 
 // El código es el más alto del catálogo más uno.
-function siguienteCodigo() {
-  let mayor = 0;
+async function siguienteCodigo() {
+  const ultima = await Metodologia.findOne().sort({ codigo: -1 });
+  return ultima ? ultima.codigo + 1 : 1;
+}
 
-  for (let i = 0; i < metodologias.length; i++) {
-    if (metodologias[i].codigo > mayor) {
-      mayor = metodologias[i].codigo;
-    }
-  }
-  return mayor + 1;
+// Indica si otra metodología ya usa ese nombre.
+async function nombreRepetido(nombre, id) {
+  const otra = await Metodologia.findOne({ nombre: String(nombre).trim() }).collation(SIN_MAYUSCULAS);
+  return otra !== null && String(otra._id) !== String(id);
 }
 
 // GET /api/v1/metodologias
-function listar(req, res) {
+async function listar(req, res) {
+  const metodologias = await Metodologia.find().sort({ codigo: 1 });
   res.json(metodologias);
 }
 
 // GET /api/v1/metodologias/:id
-function obtener(req, res) {
-  const metodologia = buscar(req.params.id);
+async function obtener(req, res) {
+  const metodologia = await Metodologia.findById(req.params.id);
   if (!metodologia) {
     return res.status(404).json({ mensaje: 'La metodología no existe' });
   }
@@ -48,74 +33,51 @@ function obtener(req, res) {
 }
 
 // POST /api/v1/metodologias
-function crear(req, res) {
-  const error = validar(req.body);
-  if (error) {
-    return res.status(400).json({ mensaje: error });
-  }
+async function crear(req, res) {
+  const { nombre, descripcion } = req.body || {};
 
-  const nombre = req.body.nombre.trim();
-  const descripcion = req.body.descripcion.trim();
-
-  if (metodologias.some((otra) => otra.nombre.toLowerCase() === nombre.toLowerCase())) {
+  if (nombre && await nombreRepetido(nombre)) {
     return res.status(409).json({ mensaje: 'Ya existe una metodología con ese nombre' });
   }
 
-  const metodologia = {
-    _id: crypto.randomUUID(),
-    codigo: siguienteCodigo(),
-    nombre,
-    descripcion
-  };
-
-  metodologias.push(metodologia);
+  const metodologia = await Metodologia.create({
+    codigo: await siguienteCodigo(), nombre, descripcion
+  });
   res.status(201).json({ mensaje: 'Metodología guardada con el código ' + metodologia.codigo + '.', metodologia });
 }
 
 // PUT /api/v1/metodologias/:id
-function actualizar(req, res) {
-  const metodologia = buscar(req.params.id);
-  if (!metodologia) {
-    return res.status(404).json({ mensaje: 'La metodología no existe' });
-  }
+async function actualizar(req, res) {
+  const { nombre = '', descripcion = '' } = req.body || {};
 
-  const error = validar(req.body || {});
-  if (error) {
-    return res.status(400).json({ mensaje: error });
-  }
-
-  const nombre = req.body.nombre.trim();
-  const descripcion = req.body.descripcion.trim();
-
-  // Comprueba que el nombre no pertenezca a otro registro.
-  if (metodologias.some((otra) => otra._id !== metodologia._id && otra.nombre.toLowerCase() === nombre.toLowerCase())) {
+  if (nombre && await nombreRepetido(nombre, req.params.id)) {
     return res.status(409).json({ mensaje: 'Ya existe una metodología con ese nombre' });
   }
 
-  // Actualiza los datos del registro.
-  metodologia.nombre = nombre;
-  metodologia.descripcion = descripcion;
-
+  const metodologia = await Metodologia.findByIdAndUpdate(
+    req.params.id,
+    { nombre, descripcion },
+    { returnDocument: 'after', runValidators: true }
+  );
+  if (!metodologia) {
+    return res.status(404).json({ mensaje: 'La metodología no existe' });
+  }
   res.json({ mensaje: 'Metodología actualizada.', metodologia });
 }
 
 // DELETE /api/v1/metodologias/:id
-function eliminar(req, res) {
-  const indice = metodologias.findIndex((metodologia) => metodologia._id === req.params.id);
-
-  if (indice === -1) {
+async function eliminar(req, res) {
+  const metodologia = await Metodologia.findById(req.params.id);
+  if (!metodologia) {
     return res.status(404).json({ mensaje: 'La metodología no existe' });
   }
-
-  const metodologia = metodologias[indice];
 
   // No se elimina si algún curso la usa.
   if (cursos.some((curso) => String(curso.metodologia) === String(metodologia.codigo))) {
     return res.status(409).json({ mensaje: 'No se puede eliminar: hay cursos que usan esta metodología' });
   }
 
-  metodologias.splice(indice, 1);
-
+  await Metodologia.findByIdAndDelete(req.params.id);
   res.json({ mensaje: 'Metodología eliminada.', metodologia });
 }
 

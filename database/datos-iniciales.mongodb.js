@@ -1,5 +1,7 @@
 // Datos iniciales del proyecto en MongoDB Atlas. Es un Playground: ábralo con la
-// extensión de MongoDB y ejecútelo UNA sola vez, con las colecciones vacías.
+// extensión de MongoDB y ejecútelo con el botón de reproducir.
+// Primero BORRA los datos de cada colección y después carga los datos de prueba,
+// así que también sirve para volver al inicio antes de enviar las pruebas de api/pruebas.http.
 // Son los mismos datos que tenía la API en memoria (carpeta api/src/data).
 // Todos los usuarios tienen la contraseña de prueba Cenfo2026A (se guarda solo su hash).
 
@@ -9,6 +11,7 @@ use('gestion_curricular');
 const contrasenaPrueba = '$2b$10$yvI6R7Ee3oNwFgQkr2MCO.EpNo9HW2YCx1MQcvDQjiK9Cp5SEMZvu';
 
 // Usuarios
+db.usuarios.deleteMany({});
 db.usuarios.insertMany([
   {
     identificacion: '1-1111-1111',
@@ -103,11 +106,13 @@ db.usuarios.insertMany([
 ]);
 
 // Escuelas y carreras
+db.escuelas.deleteMany({});
 db.escuelas.insertMany([
   { codigo: 'ESC-01', nombre: 'Escuela de Ingeniería del Software', director: 'arojas@ucenfotec.ac.cr' },
   { codigo: 'ESC-02', nombre: 'Escuela de Tecnologías de Información', director: 'ljimenez@ucenfotec.ac.cr' },
   { codigo: 'ESC-03', nombre: 'Escuela de Ciberseguridad', director: 'arojas@ucenfotec.ac.cr' }
 ]);
+db.carreras.deleteMany({});
 db.carreras.insertMany([
   { codigo: 'CAR-01', nombre: 'Bachillerato en Ingeniería del Software', escuela: 'ESC-01' },
   { codigo: 'CAR-02', nombre: 'Bachillerato en Tecnologías de Información', escuela: 'ESC-02' },
@@ -115,11 +120,13 @@ db.carreras.insertMany([
 ]);
 
 // Casas certificadoras y certificaciones (casa: código de la casa)
+db.casasCertificadoras.deleteMany({});
 db.casasCertificadoras.insertMany([
   { codigo: 10, nombre: 'Cisco' },
   { codigo: 20, nombre: 'Microsoft' },
   { codigo: 30, nombre: 'Oracle' }
 ]);
+db.certificaciones.deleteMany({});
 db.certificaciones.insertMany([
   { codigo: 'CER-01', nombre: 'CCNA', casa: 10 },
   { codigo: 'CER-02', nombre: 'Azure Fundamentals', casa: 20 },
@@ -127,16 +134,19 @@ db.certificaciones.insertMany([
 ]);
 
 // Temáticas, metodologías y niveles de complejidad
+db.tematicas.deleteMany({});
 db.tematicas.insertMany([
   { codigo: 1, nombre: 'Programación', descripcion: 'Desarrollo de software y lógica de programación' },
   { codigo: 2, nombre: 'Redes', descripcion: 'Infraestructura y comunicaciones' },
   { codigo: 3, nombre: 'Ciberseguridad', descripcion: '' }
 ]);
+db.metodologias.deleteMany({});
 db.metodologias.insertMany([
   { codigo: 1, nombre: 'Aprendizaje basado en proyectos', descripcion: 'El estudiante resuelve un proyecto real' },
   { codigo: 2, nombre: 'Aula invertida', descripcion: 'El estudiante estudia la teoría antes de la clase' },
   { codigo: 3, nombre: 'Aprendizaje basado en problemas', descripcion: 'El estudiante analiza y resuelve casos' }
 ]);
+db.nivelesComplejidad.deleteMany({});
 db.nivelesComplejidad.insertMany([
   { codigo: 1, nombre: 'Básico', nivel: 'Básico', descripcion: 'Curso introductorio, no requiere conocimientos previos.' },
   { codigo: 2, nombre: 'Intermedio', nivel: 'Intermedio', descripcion: 'Requiere conocimientos básicos del tema.' },
@@ -145,7 +155,12 @@ db.nivelesComplejidad.insertMany([
   { codigo: 5, nombre: 'Nivel variable', nivel: 'Nivel variable', descripcion: 'El nivel se ajusta al perfil de los participantes.' }
 ]);
 
+// Áreas SFIA y CFIA: empiezan vacías.
+db.areasSfia.deleteMany({});
+db.areasCfia.deleteMany({});
+
 // Cursos
+db.cursos.deleteMany({});
 db.cursos.insertMany([
   {
     escuela: 'ESC-01',
