@@ -429,13 +429,14 @@ Content-Type: application/json
 }
 
 ### 51. Escuelas: listar
+# @name listaEscuelas
 GET {{api}}/escuelas
 
 ### 52. Escuelas: obtener una por su id
-GET {{api}}/escuelas/1
+GET {{api}}/escuelas/{{listaEscuelas.response.body.$[0]._id}}
 
 ### 53. Escuelas: una que no existe, debe responder 404
-GET {{api}}/escuelas/999
+GET {{api}}/escuelas/000000000000000000000000
 
 ### 54. Escuelas: registrar
 POST {{api}}/escuelas
@@ -477,16 +478,17 @@ Content-Type: application/json
 }
 
 ### 58. Carreras: listar
+# @name listaCarreras
 GET {{api}}/carreras
 
 ### 59. Carreras: filtrar por escuela
 GET {{api}}/carreras?escuela=ESC-01
 
 ### 60. Carreras: obtener una por su id
-GET {{api}}/carreras/1
+GET {{api}}/carreras/{{listaCarreras.response.body.$[0]._id}}
 
 ### 61. Carreras: una que no existe, debe responder 404
-GET {{api}}/carreras/999
+GET {{api}}/carreras/000000000000000000000000
 
 ### 62. Carreras: registrar
 POST {{api}}/carreras
@@ -1601,5 +1603,143 @@ Content-Type: application/json
   "contrasena": "Cenfo2026A"
 }
 
-### 205. Cerrar la sesión
+### 205. Escuelas: registrar una para las pruebas de editar y eliminar
+# @name escuelaNueva
+POST {{api}}/escuelas
+Content-Type: application/json
+
+{
+  "codigo": "ESC-20",
+  "nombre": "Escuela de Prueba",
+  "director": "arojas@ucenfotec.ac.cr"
+}
+
+### 206. Escuelas: actualizar el nombre
+PUT {{api}}/escuelas/{{escuelaNueva.response.body.escuela._id}}
+Content-Type: application/json
+
+{
+  "codigo": "ESC-20",
+  "nombre": "Escuela de Prueba Actualizada",
+  "director": "arojas@ucenfotec.ac.cr"
+}
+
+### 207. Escuelas: actualizar una que no existe, debe responder 404
+PUT {{api}}/escuelas/000000000000000000000000
+Content-Type: application/json
+
+{
+  "codigo": "ESC-99",
+  "nombre": "No existe",
+  "director": "arojas@ucenfotec.ac.cr"
+}
+
+### 208. Escuelas: actualizar sin cuerpo, debe responder 400
+PUT {{api}}/escuelas/{{escuelaNueva.response.body.escuela._id}}
+
+### 209. Escuelas: actualizar con el código de otra, debe responder 409
+PUT {{api}}/escuelas/{{escuelaNueva.response.body.escuela._id}}
+Content-Type: application/json
+
+{
+  "codigo": "esc-01",
+  "nombre": "Escuela de Prueba",
+  "director": "arojas@ucenfotec.ac.cr"
+}
+
+### 210. Escuelas: actualizar con un director que no tiene ese rol, debe responder 400
+PUT {{api}}/escuelas/{{escuelaNueva.response.body.escuela._id}}
+Content-Type: application/json
+
+{
+  "codigo": "ESC-20",
+  "nombre": "Escuela de Prueba",
+  "director": "admin@ucenfotec.ac.cr"
+}
+
+### 211. Carreras: registrar una en la escuela nueva
+# @name carreraNueva
+POST {{api}}/carreras
+Content-Type: application/json
+
+{
+  "codigo": "CAR-20",
+  "nombre": "Carrera de Prueba",
+  "escuela": "ESC-20"
+}
+
+### 212. Escuelas: eliminar una que tiene carreras, debe responder 409
+DELETE {{api}}/escuelas/{{escuelaNueva.response.body.escuela._id}}
+
+### 213. Escuelas: cambiar el código de una que tiene carreras, debe responder 409
+PUT {{api}}/escuelas/{{escuelaNueva.response.body.escuela._id}}
+Content-Type: application/json
+
+{
+  "codigo": "ESC-21",
+  "nombre": "Escuela de Prueba",
+  "director": "arojas@ucenfotec.ac.cr"
+}
+
+### 214. Carreras: actualizar el nombre
+PUT {{api}}/carreras/{{carreraNueva.response.body.carrera._id}}
+Content-Type: application/json
+
+{
+  "codigo": "CAR-20",
+  "nombre": "Carrera de Prueba Actualizada",
+  "escuela": "ESC-20"
+}
+
+### 215. Carreras: actualizar con una escuela que no existe, debe responder 400
+PUT {{api}}/carreras/{{carreraNueva.response.body.carrera._id}}
+Content-Type: application/json
+
+{
+  "codigo": "CAR-20",
+  "nombre": "Carrera de Prueba",
+  "escuela": "ESC-99"
+}
+
+### 216. Carreras: actualizar con el código de otra, debe responder 409
+PUT {{api}}/carreras/{{carreraNueva.response.body.carrera._id}}
+Content-Type: application/json
+
+{
+  "codigo": "CAR-01",
+  "nombre": "Carrera de Prueba",
+  "escuela": "ESC-20"
+}
+
+### 217. Carreras: eliminar una que usan los cursos, debe responder 409
+DELETE {{api}}/carreras/{{listaCarreras.response.body.$[0]._id}}
+
+### 218. Carreras: eliminar la carrera nueva
+DELETE {{api}}/carreras/{{carreraNueva.response.body.carrera._id}}
+
+### 219. Carreras: eliminar otra vez la misma, debe responder 404
+DELETE {{api}}/carreras/{{carreraNueva.response.body.carrera._id}}
+
+### 220. Escuelas: eliminar la escuela nueva, que ya no tiene carreras
+DELETE {{api}}/escuelas/{{escuelaNueva.response.body.escuela._id}}
+
+### 221. Escuelas: eliminar una que usan los cursos, debe responder 409
+DELETE {{api}}/escuelas/{{listaEscuelas.response.body.$[0]._id}}
+
+### 222. Escuelas: un id con formato no válido, debe responder 400
+GET {{api}}/escuelas/abc
+
+### 223. Iniciar sesión como Director de Escuela
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "arojas@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### 224. Escuelas: el Director no puede eliminar, debe responder 403
+DELETE {{api}}/escuelas/{{listaEscuelas.response.body.$[0]._id}}
+
+### 225. Cerrar la sesión
 DELETE {{api}}/sesiones/actual

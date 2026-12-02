@@ -1,50 +1,42 @@
 // carreras.controller.js: recibe las peticiones de /api/v1/carreras y responde.
-const crypto = require('crypto');
-const carreras = require('../data/carreras');
-const escuelas = require('../data/escuelas');
+const Carrera = require('../models/Carrera');
+const Escuela = require('../models/Escuela');
+const cursos = require('../data/cursos');
 
-// Mensaje para cada campo obligatorio.
-const OBLIGATORIOS = {
-  codigo: 'Falta el código',
-  nombre: 'Falta el nombre',
-  escuela: 'Falta la escuela'
-};
+// Compara textos sin importar mayúsculas y minúsculas.
+const SIN_MAYUSCULAS = { locale: 'es', strength: 2 };
 
-// Revisa los datos recibidos. Devuelve un mensaje de error o null.
-function validar(datos) {
-  // Un campo falta si no llega, si no es texto o si solo tiene espacios.
-  const faltante = Object.keys(OBLIGATORIOS).find(
-    (campo) => typeof datos[campo] !== 'string' || datos[campo].trim() === ''
-  );
-  if (faltante) {
-    return OBLIGATORIOS[faltante];
+// Revisa las reglas que el esquema no cubre. Devuelve { estado, mensaje } o null.
+async function revisar(carrera) {
+  // La carrera debe pertenecer a una escuela registrada.
+  if (await Escuela.exists({ codigo: carrera.escuela }) === null) {
+    return { estado: 400, mensaje: 'La escuela no existe' };
   }
 
-  // La carrera debe pertenecer a una escuela registrada.
-  if (!escuelas.some((escuela) => escuela.codigo === datos.escuela)) {
-    return 'La escuela no existe';
+  const otra = await Carrera.findOne({ codigo: carrera.codigo }).collation(SIN_MAYUSCULAS);
+  if (otra && String(otra._id) !== String(carrera._id)) {
+    return { estado: 409, mensaje: 'Ya existe una carrera con ese código' };
   }
 
   return null;
 }
 
-// Busca una carrera por su id. Devuelve undefined si no existe.
-function buscar(id) {
-  return carreras.find((carrera) => carrera._id === id);
+// Indica si algún curso usa el código de la carrera.
+function carreraEnUso(codigo) {
+  return cursos.some((curso) => curso.carrera === codigo);
 }
 
 // GET /api/v1/carreras o GET /api/v1/carreras?escuela=ESC-01
-function listar(req, res) {
+async function listar(req, res) {
   const { escuela } = req.query;
-  const resultado = escuela
-    ? carreras.filter((carrera) => carrera.escuela === escuela)
-    : carreras;
-  res.json(resultado);
+  const filtro = escuela ? { escuela: String(escuela) } : {};
+  const carreras = await Carrera.find(filtro).sort({ codigo: 1 });
+  res.json(carreras);
 }
 
 // GET /api/v1/carreras/:id
-function obtener(req, res) {
-  const carrera = buscar(req.params.id);
+async function obtener(req, res) {
+  const carrera = await Carrera.findById(req.params.id);
   if (!carrera) {
     return res.status(404).json({ mensaje: 'La carrera no existe' });
   }
@@ -52,32 +44,65 @@ function obtener(req, res) {
 }
 
 // POST /api/v1/carreras
-function crear(req, res) {
-  // Si la petición llega sin cuerpo, se usa un objeto vacío para responder 400 y no 500.
-  const datos = req.body || {};
+async function crear(req, res) {
+  const { codigo, nombre, escuela } = req.body || {};
 
-  const error = validar(datos);
+  // Primero se validan los datos con el esquema y después las demás reglas.
+  const carrera = new Carrera({ codigo, nombre, escuela });
+  await carrera.validate();
+
+  const error = await revisar(carrera);
   if (error) {
-    return res.status(400).json({ mensaje: error });
+    return res.status(error.estado).json({ mensaje: error.mensaje });
   }
 
-  const codigo = datos.codigo.trim();
-  const nombre = datos.nombre.trim();
-  const { escuela } = datos;
-
-  if (carreras.some((carrera) => carrera.codigo.toLowerCase() === codigo.toLowerCase())) {
-    return res.status(409).json({ mensaje: 'Ya existe una carrera con ese código' });
-  }
-
-  const carrera = {
-    _id: crypto.randomUUID(),
-    codigo,
-    nombre,
-    escuela
-  };
-
-  carreras.push(carrera);
+  await carrera.save();
   res.status(201).json({ mensaje: 'Carrera registrada', carrera });
 }
 
-module.exports = { listar, obtener, crear };
+// PUT /api/v1/carreras/:id
+async function actualizar(req, res) {
+  const { codigo = '', nombre = '', escuela = '' } = req.body || {};
+
+  const carrera = await Carrera.findById(req.params.id);
+  if (!carrera) {
+    return res.status(404).json({ mensaje: 'La carrera no existe' });
+  }
+
+  const codigoAnterior = carrera.codigo;
+  carrera.codigo = codigo;
+  carrera.nombre = nombre;
+  carrera.escuela = escuela;
+  await carrera.validate();
+
+  // El código no cambia si algún curso lo usa.
+  if (carrera.codigo !== codigoAnterior && carreraEnUso(codigoAnterior)) {
+    return res.status(409).json({ mensaje: 'No se puede cambiar el código: hay cursos que usan esta carrera' });
+  }
+
+  const error = await revisar(carrera);
+  if (error) {
+    return res.status(error.estado).json({ mensaje: error.mensaje });
+  }
+
+  await carrera.save();
+  res.json({ mensaje: 'Carrera actualizada', carrera });
+}
+
+// DELETE /api/v1/carreras/:id
+async function eliminar(req, res) {
+  const carrera = await Carrera.findById(req.params.id);
+  if (!carrera) {
+    return res.status(404).json({ mensaje: 'La carrera no existe' });
+  }
+
+  // No se elimina si algún curso la usa.
+  if (carreraEnUso(carrera.codigo)) {
+    return res.status(409).json({ mensaje: 'No se puede eliminar: hay cursos que usan esta carrera' });
+  }
+
+  await Carrera.findByIdAndDelete(req.params.id);
+  res.json({ mensaje: 'Carrera eliminada', carrera });
+}
+
+module.exports = { listar, obtener, crear, actualizar, eliminar };

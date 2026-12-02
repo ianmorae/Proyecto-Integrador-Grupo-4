@@ -1489,6 +1489,9 @@ configurarCatalogo({
 // Lista de campos que se validan en el formulario de escuelas.
 let camposEscuela = ["codigoEscuela", "nombreEscuela", "directorEscuela"];
 
+// Id de la escuela que se está editando; vacío cuando se registra una nueva.
+let idEscuelaEditando = "";
+
 // Directores de escuela y escuelas que respondió la API.
 let directoresApi = [];
 let escuelasApi = [];
@@ -1598,16 +1601,40 @@ function dibujarTablaEscuelas() {
     let celdaCodigo = document.createElement("td");
     let celdaNombre = document.createElement("td");
     let celdaDirector = document.createElement("td");
+    let celdaAcciones = document.createElement("td");
+    let botonEditar = document.createElement("button");
+    let botonEliminar = document.createElement("button");
 
     // Asigna la información de la escuela a cada celda.
     celdaCodigo.textContent = escuelas[i].codigo;
     celdaNombre.textContent = escuelas[i].nombre;
     celdaDirector.textContent = nombreDirector(escuelas[i].director);
 
+    // Crea el botón para editar.
+    botonEditar.type = "button";
+    botonEditar.className = "btn-enlace";
+    botonEditar.textContent = "Editar";
+    botonEditar.addEventListener("click", function () {
+      editarEscuela(escuelas[i]);
+    });
+
+    // Crea el botón para eliminar, que pide confirmación.
+    botonEliminar.type = "button";
+    botonEliminar.className = "btn-enlace ms-3";
+    botonEliminar.textContent = "Eliminar";
+    botonEliminar.addEventListener("click", function () {
+      confirmarEliminar("¿Desea eliminar la escuela " + escuelas[i].nombre + "?", function () {
+        eliminarEscuela(escuelas[i]._id);
+      });
+    });
+
     // Agrega las celdas a la fila.
+    celdaAcciones.appendChild(botonEditar);
+    celdaAcciones.appendChild(botonEliminar);
     fila.appendChild(celdaCodigo);
     fila.appendChild(celdaNombre);
     fila.appendChild(celdaDirector);
+    fila.appendChild(celdaAcciones);
 
     // Agrega la fila a la tabla.
     cuerpo.appendChild(fila);
@@ -1631,6 +1658,10 @@ function dibujarTablaEscuelas() {
 // Limpia el formulario y los estados de validación.
 function limpiarFormularioEscuela() {
   document.getElementById("formEscuela").reset();
+  idEscuelaEditando = "";
+  document.getElementById("codigoEscuela").readOnly = false;
+  document.getElementById("tituloFormEscuela").textContent = "Nueva escuela";
+  document.getElementById("btnCancelarEscuela").classList.add("oculto");
 
   // Quita los estados de los campos.
   for (let i = 0; i < camposEscuela.length; i++) {
@@ -1638,7 +1669,34 @@ function limpiarFormularioEscuela() {
   }
 }
 
-// Guarda una nueva escuela en la API.
+// Carga los datos de la escuela en el formulario para editarla.
+function editarEscuela(escuela) {
+  limpiarFormularioEscuela();
+  ocultarMensaje("mensajeEscuela");
+
+  idEscuelaEditando = escuela._id;
+  document.getElementById("codigoEscuela").value = escuela.codigo;
+  document.getElementById("codigoEscuela").readOnly = true;
+  document.getElementById("nombreEscuela").value = escuela.nombre;
+  document.getElementById("directorEscuela").value = escuela.director;
+  document.getElementById("tituloFormEscuela").textContent = "Editar escuela";
+  document.getElementById("btnCancelarEscuela").classList.remove("oculto");
+  document.getElementById("nombreEscuela").focus();
+}
+
+// Elimina la escuela en la API y actualiza la tabla.
+async function eliminarEscuela(id) {
+  try {
+    let resultado = await pedirApi("DELETE", "/escuelas/" + id);
+    limpiarFormularioEscuela();
+    mostrarMensaje("mensajeEscuela", resultado.mensaje, "valido");
+    cargarEscuelas();
+  } catch (error) {
+    mostrarMensaje("mensajeEscuela", error.message, "error");
+  }
+}
+
+// Guarda la escuela en la API: la registra o actualiza la que se está editando.
 async function guardarEscuela(evento) {
   // Evita que se recargue la página al enviar el formulario.
   evento.preventDefault();
@@ -1655,8 +1713,8 @@ async function guardarEscuela(evento) {
   let campoCodigo = document.getElementById("codigoEscuela");
   let escuelas = escuelasApi;
 
-  // Verifica que no exista otra escuela con el mismo código.
-  if (buscarEscuelaPorCodigo(campoCodigo.value.trim(), escuelas) !== null) {
+  // Al registrar, verifica que no exista otra escuela con el mismo código.
+  if (idEscuelaEditando === "" && buscarEscuelaPorCodigo(campoCodigo.value.trim(), escuelas) !== null) {
     mostrarError(campoCodigo, "Ya existe una escuela con ese código.");
     campoCodigo.focus();
     return;
@@ -1670,7 +1728,14 @@ async function guardarEscuela(evento) {
 
   // Envía la escuela a la API.
   try {
-    let resultado = await pedirApi("POST", "/escuelas", escuela);
+    let resultado;
+
+    if (idEscuelaEditando !== "") {
+      resultado = await pedirApi("PUT", "/escuelas/" + idEscuelaEditando, escuela);
+    } else {
+      resultado = await pedirApi("POST", "/escuelas", escuela);
+    }
+
     limpiarFormularioEscuela();
     mostrarMensaje("mensajeEscuela", resultado.mensaje, "valido");
     cargarEscuelas();
@@ -1685,6 +1750,9 @@ agregarEventosBlur(camposEscuela);
 // Ejecuta la función al enviar el formulario.
 document.getElementById("formEscuela").addEventListener("submit", guardarEscuela);
 
+// Cancela la edición y vuelve al formulario de registro.
+document.getElementById("btnCancelarEscuela").addEventListener("click", limpiarFormularioEscuela);
+
 // Actualiza la tabla cada vez que se ingresa o modifica el texto de búsqueda.
 document.getElementById("buscarEscuela").addEventListener("input", dibujarTablaEscuelas);
 
@@ -1696,6 +1764,9 @@ let camposCarrera = ["codigoCarrera", "nombreCarrera", "escuelaCarrera"];
 
 // Carreras que respondió la API.
 let carrerasApi = [];
+
+// Id de la carrera que se está editando; vacío cuando se registra una nueva.
+let idCarreraEditando = "";
 
 // Pide las carreras a la API y las dibuja.
 async function cargarCarreras() {
@@ -1776,14 +1847,36 @@ function dibujarTablaCarreras() {
     let celdaCodigo = document.createElement("td");
     let celdaNombre = document.createElement("td");
     let celdaEscuela = document.createElement("td");
+    let celdaAcciones = document.createElement("td");
+    let botonEditar = document.createElement("button");
+    let botonEliminar = document.createElement("button");
 
     celdaCodigo.textContent = carreras[i].codigo;
     celdaNombre.textContent = carreras[i].nombre;
     celdaEscuela.textContent = obtenerNombreEscuela(carreras[i].escuela);
 
+    botonEditar.type = "button";
+    botonEditar.className = "btn-enlace";
+    botonEditar.textContent = "Editar";
+    botonEditar.addEventListener("click", function () {
+      editarCarrera(carreras[i]);
+    });
+
+    botonEliminar.type = "button";
+    botonEliminar.className = "btn-enlace ms-3";
+    botonEliminar.textContent = "Eliminar";
+    botonEliminar.addEventListener("click", function () {
+      confirmarEliminar("¿Desea eliminar la carrera " + carreras[i].nombre + "?", function () {
+        eliminarCarrera(carreras[i]._id);
+      });
+    });
+
+    celdaAcciones.appendChild(botonEditar);
+    celdaAcciones.appendChild(botonEliminar);
     fila.appendChild(celdaCodigo);
     fila.appendChild(celdaNombre);
     fila.appendChild(celdaEscuela);
+    fila.appendChild(celdaAcciones);
     cuerpo.appendChild(fila);
   }
 
@@ -1802,12 +1895,45 @@ function dibujarTablaCarreras() {
 
 function limpiarFormularioCarrera() {
   document.getElementById("formCarrera").reset();
+  idCarreraEditando = "";
+  document.getElementById("codigoCarrera").readOnly = false;
+  document.getElementById("tituloFormCarrera").textContent = "Nueva carrera";
+  document.getElementById("btnCancelarCarrera").classList.add("oculto");
 
   for (let i = 0; i < camposCarrera.length; i++) {
     quitarEstadoCampo(document.getElementById(camposCarrera[i]));
   }
 }
 
+// Carga los datos de la carrera en el formulario para editarla.
+function editarCarrera(carrera) {
+  limpiarFormularioCarrera();
+  ocultarMensaje("mensajeCarrera");
+  cargarEscuelasCarrera();
+
+  idCarreraEditando = carrera._id;
+  document.getElementById("codigoCarrera").value = carrera.codigo;
+  document.getElementById("codigoCarrera").readOnly = true;
+  document.getElementById("nombreCarrera").value = carrera.nombre;
+  document.getElementById("escuelaCarrera").value = carrera.escuela;
+  document.getElementById("tituloFormCarrera").textContent = "Editar carrera";
+  document.getElementById("btnCancelarCarrera").classList.remove("oculto");
+  document.getElementById("nombreCarrera").focus();
+}
+
+// Elimina la carrera en la API y actualiza la tabla.
+async function eliminarCarrera(id) {
+  try {
+    let resultado = await pedirApi("DELETE", "/carreras/" + id);
+    limpiarFormularioCarrera();
+    mostrarMensaje("mensajeCarrera", resultado.mensaje, "valido");
+    cargarCarreras();
+  } catch (error) {
+    mostrarMensaje("mensajeCarrera", error.message, "error");
+  }
+}
+
+// Guarda la carrera en la API: la registra o actualiza la que se está editando.
 async function guardarCarrera(evento) {
   evento.preventDefault();
   ocultarMensaje("mensajeCarrera");
@@ -1819,7 +1945,7 @@ async function guardarCarrera(evento) {
   let campoCodigo = document.getElementById("codigoCarrera");
   let carreras = carrerasApi;
 
-  if (buscarCarreraPorCodigo(campoCodigo.value.trim(), carreras) !== null) {
+  if (idCarreraEditando === "" && buscarCarreraPorCodigo(campoCodigo.value.trim(), carreras) !== null) {
     mostrarError(campoCodigo, "Ya existe una carrera con ese código.");
     campoCodigo.focus();
     return;
@@ -1832,7 +1958,14 @@ async function guardarCarrera(evento) {
   };
 
   try {
-    let resultado = await pedirApi("POST", "/carreras", carrera);
+    let resultado;
+
+    if (idCarreraEditando !== "") {
+      resultado = await pedirApi("PUT", "/carreras/" + idCarreraEditando, carrera);
+    } else {
+      resultado = await pedirApi("POST", "/carreras", carrera);
+    }
+
     limpiarFormularioCarrera();
     mostrarMensaje("mensajeCarrera", resultado.mensaje, "valido");
     cargarCarreras();
@@ -1843,6 +1976,7 @@ async function guardarCarrera(evento) {
 
 agregarEventosBlur(camposCarrera);
 document.getElementById("formCarrera").addEventListener("submit", guardarCarrera);
+document.getElementById("btnCancelarCarrera").addEventListener("click", limpiarFormularioCarrera);
 document.getElementById("buscarCarrera").addEventListener("input", dibujarTablaCarreras);
 document.getElementById("pestanaCarreras").addEventListener("click", cargarEscuelasCarrera);
 cargarCarreras();

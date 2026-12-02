@@ -1,8 +1,8 @@
 // cursos.controller.js: recibe las peticiones de /api/v1/cursos y responde.
 const crypto = require('crypto');
 const cursos = require('../data/cursos');
-const escuelas = require('../data/escuelas');
-const carreras = require('../data/carreras');
+const Escuela = require('../models/Escuela');
+const Carrera = require('../models/Carrera');
 const Certificacion = require('../models/Certificacion');
 
 // Estados que puede tener un curso.
@@ -92,14 +92,12 @@ async function validar(datos) {
   }
 
   // HU-13: la escuela debe existir en el catálogo.
-  if (!escuelas.some((escuela) => escuela.codigo === datos.escuela)) {
+  if (await Escuela.exists({ codigo: datos.escuela }) === null) {
     return 'La escuela no existe';
   }
 
   // La carrera es opcional, pero si se envía debe pertenecer a la escuela.
-  if (datos.carrera && !carreras.some(
-    (carrera) => carrera.codigo === datos.carrera && carrera.escuela === datos.escuela
-  )) {
+  if (datos.carrera && await Carrera.exists({ codigo: datos.carrera, escuela: datos.escuela }) === null) {
     return 'La carrera no pertenece a la escuela';
   }
 
@@ -184,30 +182,21 @@ function buscar(id) {
   return cursos.find((curso) => curso._id === id);
 }
 
-// HU-07: Comprueba si el curso pertenece a una escuela del Director.
-function perteneceASuEscuela(curso, usuario) {
-  // El Administrador puede acceder a todos los cursos.
-  if (usuario.rol === 'Administrador') {
-    return true;
-  }
-
-  // Busca la escuela que dirige el usuario.
-  const escuela = escuelas.find(
-    (e) => e.codigo === curso.escuela &&
-      e.director === usuario.correo
-  );
-
-  return Boolean(escuela);
+// HU-07: devuelve los códigos de las escuelas que dirige el usuario.
+async function escuelasDelDirector(usuario) {
+  const escuelas = await Escuela.find({ director: usuario.correo });
+  return escuelas.map((escuela) => escuela.codigo);
 }
 
 // GET /api/v1/cursos
 // El Director solamente consulta los cursos de su escuela.
-function listar(req, res) {
+async function listar(req, res) {
   const usuario = req.session.usuario;
 
   if (usuario.rol === 'Director de Escuela') {
+    const propias = await escuelasDelDirector(usuario);
     const cursosPropios = cursos.filter(
-      (curso) => perteneceASuEscuela(curso, usuario)
+      (curso) => propias.includes(curso.escuela)
     );
 
     return res.json(cursosPropios.map(sinContenido));
@@ -218,7 +207,7 @@ function listar(req, res) {
 }
 
 // GET /api/v1/cursos/:id
-function obtener(req, res) {
+async function obtener(req, res) {
   const curso = buscar(req.params.id);
 
   if (!curso) {
@@ -232,7 +221,7 @@ function obtener(req, res) {
   // El Director solamente puede consultar cursos de su escuela.
   if (
     usuario.rol === 'Director de Escuela' &&
-    !perteneceASuEscuela(curso, usuario)
+    !(await escuelasDelDirector(usuario)).includes(curso.escuela)
   ) {
     return res.status(403).json({
       mensaje: 'No tienes permiso para consultar este curso.'
@@ -253,12 +242,9 @@ async function crear(req, res) {
 
   // El Director solamente puede registrar cursos en su propia escuela.
   if (usuario.rol === 'Director de Escuela') {
-    const escuelaPropia = escuelas.some(
-      (escuela) => escuela.codigo === req.body.escuela &&
-        escuela.director === usuario.correo
-    );
+    const propias = await escuelasDelDirector(usuario);
 
-    if (!escuelaPropia) {
+    if (!propias.includes(req.body.escuela)) {
       return res.status(403).json({
         mensaje: 'No puedes registrar cursos para otra escuela.'
       });
@@ -345,7 +331,7 @@ async function crear(req, res) {
 
 // PATCH /api/v1/cursos/:id/estado
 // Permite cambiar un curso entre Activo e Inactivo.
-function cambiarEstado(req, res) {
+async function cambiarEstado(req, res) {
   const curso = buscar(req.params.id);
 
   if (!curso) {
@@ -374,11 +360,9 @@ function cambiarEstado(req, res) {
 
   // El Director solamente puede modificar cursos de su escuela.
   if (usuario.rol === 'Director de Escuela') {
-    const escuela = escuelas.find(
-      (e) => e.codigo === curso.escuela
-    );
+    const propias = await escuelasDelDirector(usuario);
 
-    if (!escuela || escuela.director !== usuario.correo) {
+    if (!propias.includes(curso.escuela)) {
       return res.status(403).json({
         mensaje: 'No tienes permiso para modificar este curso.'
       });
