@@ -646,7 +646,7 @@ Content-Type: application/json
 GET {{api}}/areasSfia/{{areaNueva.response.body.areaSfia._id}}
 
 ### 82. Áreas SFIA: una que no existe, debe responder 404
-GET {{api}}/areasSfia/999
+GET {{api}}/areasSfia/000000000000000000000000
 
 ### 83. Áreas SFIA: actualizar
 PUT {{api}}/areasSfia/{{areaNueva.response.body.areaSfia._id}}
@@ -658,7 +658,7 @@ Content-Type: application/json
 }
 
 ### 84. Áreas SFIA: actualizar una que no existe, debe responder 404
-PUT {{api}}/areasSfia/999
+PUT {{api}}/areasSfia/000000000000000000000000
 Content-Type: application/json
 
 {
@@ -1208,7 +1208,7 @@ GET {{api}}/areasCfia
 GET {{api}}/areasCfia/{{cfiaNueva.response.body.areaCfia._id}}
 
 ### 151. Áreas CFIA: una que no existe, debe responder 404
-GET {{api}}/areasCfia/999
+GET {{api}}/areasCfia/000000000000000000000000
 
 ### 152. Áreas CFIA: actualizar
 PUT {{api}}/areasCfia/{{cfiaNueva.response.body.areaCfia._id}}
@@ -1220,7 +1220,7 @@ Content-Type: application/json
 }
 
 ### 153. Áreas CFIA: actualizar una que no existe, debe responder 404
-PUT {{api}}/areasCfia/999
+PUT {{api}}/areasCfia/000000000000000000000000
 Content-Type: application/json
 
 {
@@ -1543,5 +1543,11 @@ DELETE {{api}}/nivelesComplejidad/abc
 ### 194. Temáticas: registrar sin cuerpo, debe responder 400
 POST {{api}}/tematicas
 
-### 195. Cerrar la sesión
+### 195. Áreas SFIA: un id con formato no válido, debe responder 400
+GET {{api}}/areasSfia/abc
+
+### 196. Áreas CFIA: un id con formato no válido, debe responder 400
+DELETE {{api}}/areasCfia/abc
+
+### 197. Cerrar la sesión
 DELETE {{api}}/sesiones/actual
