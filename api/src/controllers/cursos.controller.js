@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const cursos = require('../data/cursos');
 const escuelas = require('../data/escuelas');
 const carreras = require('../data/carreras');
-const certificaciones = require('../data/certificaciones');
+const Certificacion = require('../models/Certificacion');
 
 // Estados que puede tener un curso.
 const ESTADOS = ['Borrador', 'En desarrollo', 'Aprobado', 'En producción', 'Activo', 'Inactivo'];
@@ -33,9 +33,12 @@ function esEnteroDesde(valor, minimo) {
   return Number.isInteger(Number(valor)) && Number(valor) >= minimo;
 }
 
-// Busca una certificación por su código. «No tiene» o vacío devuelven undefined.
-function buscarCertificacion(codigo) {
-  return certificaciones.find((certificacion) => certificacion.codigo === codigo);
+// Busca una certificación por su código. «No tiene» o vacío devuelven null.
+async function buscarCertificacion(codigo) {
+  if (!codigo || codigo === 'No tiene') {
+    return null;
+  }
+  return Certificacion.findOne({ codigo });
 }
 
 // RF-46: tamaño máximo de cada documento adjunto (3 MB).
@@ -77,7 +80,7 @@ function sinContenido(curso) {
 
 // Revisa los datos recibidos. Devuelve un mensaje de error o null.
 // Un borrador solo necesita la escuela, el código (o la casilla de DC) y el nombre oficial.
-function validar(datos) {
+async function validar(datos) {
   for (const campo of CAMPOS_TEXTO) {
     if (!estaVacio(datos[campo]) && typeof datos[campo] !== 'string') {
       return 'El campo ' + campo + ' debe ser texto';
@@ -144,7 +147,7 @@ function validar(datos) {
 
   // HU-14: la certificación debe existir y pertenecer a la casa certificadora elegida.
   if (datos.certificacion && datos.certificacion !== 'No tiene') {
-    const certificacion = buscarCertificacion(datos.certificacion);
+    const certificacion = await buscarCertificacion(datos.certificacion);
 
     if (!certificacion) {
       return 'La certificación no existe';
@@ -240,8 +243,8 @@ function obtener(req, res) {
 }
 
 // POST /api/v1/cursos
-function crear(req, res) {
-  const error = validar(req.body || {});
+async function crear(req, res) {
+  const error = await validar(req.body || {});
   if (error) {
     return res.status(400).json({ mensaje: error });
   }
@@ -290,7 +293,7 @@ function crear(req, res) {
   }
 
   // HU-14: la casa certificadora es la de la certificación; sin certificación no hay casa.
-  const certificacionElegida = buscarCertificacion(certificacion);
+  const certificacionElegida = await buscarCertificacion(certificacion);
   const casa = certificacionElegida ? String(certificacionElegida.casa) : '';
 
   const curso = {

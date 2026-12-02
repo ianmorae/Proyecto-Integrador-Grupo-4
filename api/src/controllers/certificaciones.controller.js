@@ -1,57 +1,49 @@
 // certificaciones.controller.js: recibe las peticiones de /api/v1/certificaciones y responde.
-const crypto = require('crypto');
-const certificaciones = require('../data/certificaciones');
-const casas = require('../data/casasCertificadoras');
+const Certificacion = require('../models/Certificacion');
+const CasaCertificadora = require('../models/CasaCertificadora');
 const cursos = require('../data/cursos');
 
-// Revisa los datos recibidos. Devuelve un mensaje de error o null.
-function validar(datos) {
-  if (typeof datos.codigo !== 'string' || datos.codigo.trim() === '') {
-    return 'Falta el código';
-  }
+// Compara textos sin importar mayúsculas y minúsculas.
+const SIN_MAYUSCULAS = { locale: 'es', strength: 2 };
 
-  if (typeof datos.nombre !== 'string' || datos.nombre.trim() === '') {
-    return 'Falta el nombre';
-  }
-
-  if (datos.nombre.trim().toLowerCase() === 'no tiene') {
-    return 'La opción «No tiene» ya está incluida';
+// Revisa las reglas que el esquema no cubre. Devuelve { estado, mensaje } o null.
+async function revisar(certificacion) {
+  if (certificacion.nombre.toLowerCase() === 'no tiene') {
+    return { estado: 400, mensaje: 'La opción «No tiene» ya está incluida' };
   }
 
   // La certificación pertenece a una casa certificadora registrada.
-  if (datos.casa === undefined || datos.casa === null || datos.casa === '') {
-    return 'Falta la casa certificadora';
+  if (await CasaCertificadora.exists({ codigo: certificacion.casa }) === null) {
+    return { estado: 400, mensaje: 'La casa certificadora no existe' };
   }
 
-  if (typeof datos.casa !== 'number' && typeof datos.casa !== 'string') {
-    return 'La casa certificadora no es válida';
+  const conCodigo = await Certificacion.findOne({ codigo: certificacion.codigo }).collation(SIN_MAYUSCULAS);
+  if (conCodigo && String(conCodigo._id) !== String(certificacion._id)) {
+    return { estado: 409, mensaje: 'Ya existe una certificación con ese código' };
   }
 
-  if (!buscarCasa(datos.casa)) {
-    return 'La casa certificadora no existe';
+  const conNombre = await Certificacion.findOne({ nombre: certificacion.nombre }).collation(SIN_MAYUSCULAS);
+  if (conNombre && String(conNombre._id) !== String(certificacion._id)) {
+    return { estado: 409, mensaje: 'Ya existe una certificación con ese nombre' };
   }
 
   return null;
 }
 
-// Busca una casa certificadora por su código. Devuelve undefined si no existe.
-function buscarCasa(codigo) {
-  return casas.find((casa) => String(casa.codigo) === String(codigo));
-}
-
-// Busca una certificación por su id. Devuelve undefined si no existe.
-function buscar(id) {
-  return certificaciones.find((certificacion) => certificacion._id === id);
+// La casa debe llegar como un solo valor, no como una lista u objeto.
+function casaValida(casa) {
+  return casa === undefined || typeof casa === 'number' || typeof casa === 'string';
 }
 
 // GET /api/v1/certificaciones
-function listar(req, res) {
+async function listar(req, res) {
+  const certificaciones = await Certificacion.find().sort({ codigo: 1 });
   res.json(certificaciones);
 }
 
 // GET /api/v1/certificaciones/:id
-function obtener(req, res) {
-  const certificacion = buscar(req.params.id);
+async function obtener(req, res) {
+  const certificacion = await Certificacion.findById(req.params.id);
   if (!certificacion) {
     return res.status(404).json({ mensaje: 'La certificación no existe' });
   }
@@ -59,106 +51,66 @@ function obtener(req, res) {
 }
 
 // POST /api/v1/certificaciones
-function crear(req, res) {
-  const error = validar(req.body || {});
+async function crear(req, res) {
+  const { codigo, nombre, casa } = req.body || {};
+
+  if (!casaValida(casa)) {
+    return res.status(400).json({ mensaje: 'La casa certificadora no es válida' });
+  }
+
+  // Primero se validan los datos con el esquema y después las demás reglas.
+  const certificacion = new Certificacion({ codigo, nombre, casa });
+  await certificacion.validate();
+
+  const error = await revisar(certificacion);
   if (error) {
-    return res.status(400).json({ mensaje: error });
+    return res.status(error.estado).json({ mensaje: error.mensaje });
   }
 
-  const codigo = req.body.codigo.trim();
-  const nombre = req.body.nombre.trim();
-
-  if (certificaciones.some((otra) => otra.codigo.toLowerCase() === codigo.toLowerCase())) {
-    return res.status(409).json({ mensaje: 'Ya existe una certificación con ese código' });
-  }
-
-  if (certificaciones.some((otra) => otra.nombre.toLowerCase() === nombre.toLowerCase())) {
-    return res.status(409).json({ mensaje: 'Ya existe una certificación con ese nombre' });
-  }
-
-  const certificacion = {
-    _id: crypto.randomUUID(),
-    codigo,
-    nombre,
-    casa: buscarCasa(req.body.casa).codigo
-  };
-
-  certificaciones.push(certificacion);
+  await certificacion.save();
   res.status(201).json({ mensaje: 'Certificación guardada.', certificacion });
 }
 
 // PUT /api/v1/certificaciones/:id
-function actualizar(req, res) {
-  const certificacion = buscar(req.params.id);
+async function actualizar(req, res) {
+  const { codigo = '', nombre = '', casa = '' } = req.body || {};
 
+  const certificacion = await Certificacion.findById(req.params.id);
   if (!certificacion) {
-    return res.status(404).json({
-      mensaje: 'La certificación no existe'
-    });
-  }
-
-  const error = validar(req.body || {});
-
-  if (error) {
-    return res.status(400).json({
-      mensaje: error
-    });
-  }
-
-  const codigo = req.body.codigo.trim();
-  const nombre = req.body.nombre.trim();
-
-  // Excluye la certificación que se está editando.
-  const otras = certificaciones.filter(
-    (otra) => otra._id !== certificacion._id
-  );
-
-  // Comprueba que el código no esté repetido.
-  if (otras.some(
-    (otra) => otra.codigo.toLowerCase() === codigo.toLowerCase()
-  )) {
-    return res.status(409).json({
-      mensaje: 'Ya existe una certificación con ese código'
-    });
-  }
-
-  // Comprueba que el nombre no esté repetido.
-  if (otras.some(
-    (otra) => otra.nombre.toLowerCase() === nombre.toLowerCase()
-  )) {
-    return res.status(409).json({
-      mensaje: 'Ya existe una certificación con ese nombre'
-    });
-  }
-
-  // Actualiza los datos de la certificación.
-  certificacion.codigo = codigo;
-  certificacion.nombre = nombre;
-  certificacion.casa = buscarCasa(req.body.casa).codigo;
-
-  res.json({
-    mensaje: 'Certificación actualizada.',
-    certificacion
-  });
-}
-
-// DELETE /api/v1/certificaciones/:id
-function eliminar(req, res) {
-  const indice = certificaciones.findIndex((certificacion) => certificacion._id === req.params.id);
-
-  if (indice === -1) {
     return res.status(404).json({ mensaje: 'La certificación no existe' });
   }
 
-  const certificacion = certificaciones[indice];
+  if (!casaValida(casa)) {
+    return res.status(400).json({ mensaje: 'La casa certificadora no es válida' });
+  }
+
+  certificacion.codigo = codigo;
+  certificacion.nombre = nombre;
+  certificacion.casa = casa;
+  await certificacion.validate();
+
+  const error = await revisar(certificacion);
+  if (error) {
+    return res.status(error.estado).json({ mensaje: error.mensaje });
+  }
+
+  await certificacion.save();
+  res.json({ mensaje: 'Certificación actualizada.', certificacion });
+}
+
+// DELETE /api/v1/certificaciones/:id
+async function eliminar(req, res) {
+  const certificacion = await Certificacion.findById(req.params.id);
+  if (!certificacion) {
+    return res.status(404).json({ mensaje: 'La certificación no existe' });
+  }
 
   // No se elimina si algún curso la usa.
   if (cursos.some((curso) => curso.certificacion === certificacion.codigo)) {
     return res.status(409).json({ mensaje: 'No se puede eliminar: hay cursos que usan esta certificación' });
   }
 
-  certificaciones.splice(indice, 1);
-
+  await Certificacion.findByIdAndDelete(req.params.id);
   res.json({ mensaje: 'Certificación eliminada.', certificacion });
 }
 

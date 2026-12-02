@@ -177,13 +177,14 @@ Content-Type: application/json
 { "estado": "Borrado" }
 
 ### 17. Casas certificadoras: listar
+# @name listaCasas
 GET {{api}}/casasCertificadoras
 
 ### 18. Casas certificadoras: obtener una por su id
-GET {{api}}/casasCertificadoras/1
+GET {{api}}/casasCertificadoras/{{listaCasas.response.body.$[0]._id}}
 
 ### 19. Casas certificadoras: una que no existe, debe responder 404
-GET {{api}}/casasCertificadoras/999
+GET {{api}}/casasCertificadoras/000000000000000000000000
 
 ### 20. Casas certificadoras: registrar
 POST {{api}}/casasCertificadoras
@@ -221,13 +222,14 @@ Content-Type: application/json
 }
 
 ### 24. Certificaciones: listar
+# @name listaCertificaciones
 GET {{api}}/certificaciones
 
 ### 25. Certificaciones: obtener una por su id
-GET {{api}}/certificaciones/1
+GET {{api}}/certificaciones/{{listaCertificaciones.response.body.$[0]._id}}
 
 ### 26. Certificaciones: una que no existe, debe responder 404
-GET {{api}}/certificaciones/999
+GET {{api}}/certificaciones/000000000000000000000000
 
 ### 27. Certificaciones: registrar
 POST {{api}}/certificaciones
@@ -1493,10 +1495,10 @@ Content-Type: application/json
 }
 
 ### 186. Casas certificadoras: eliminar una que usan certificaciones, debe responder 409
-DELETE {{api}}/casasCertificadoras/2
+DELETE {{api}}/casasCertificadoras/{{listaCasas.response.body.$[1]._id}}
 
 ### 187. Casas certificadoras: cambiar el código de una que está en uso, debe responder 409
-PUT {{api}}/casasCertificadoras/1
+PUT {{api}}/casasCertificadoras/{{listaCasas.response.body.$[0]._id}}
 Content-Type: application/json
 
 {
@@ -1505,7 +1507,7 @@ Content-Type: application/json
 }
 
 ### 188. Casas certificadoras: cambiar solo el nombre de una que está en uso
-PUT {{api}}/casasCertificadoras/1
+PUT {{api}}/casasCertificadoras/{{listaCasas.response.body.$[0]._id}}
 Content-Type: application/json
 
 {
@@ -1549,5 +1551,30 @@ GET {{api}}/areasSfia/abc
 ### 196. Áreas CFIA: un id con formato no válido, debe responder 400
 DELETE {{api}}/areasCfia/abc
 
-### 197. Cerrar la sesión
+### 197. Casas certificadoras: un id con formato no válido, debe responder 400
+GET {{api}}/casasCertificadoras/abc
+
+### 198. Certificaciones: un id con formato no válido, debe responder 400
+DELETE {{api}}/certificaciones/abc
+
+### 199. Casas certificadoras: código con decimales, debe responder 400
+POST {{api}}/casasCertificadoras
+Content-Type: application/json
+
+{
+  "codigo": 1.5,
+  "nombre": "Casa con decimales"
+}
+
+### 200. Certificaciones: la casa como lista, debe responder 400
+POST {{api}}/certificaciones
+Content-Type: application/json
+
+{
+  "codigo": "CER-40",
+  "nombre": "Casa en lista",
+  "casa": [10]
+}
+
+### 201. Cerrar la sesión
 DELETE {{api}}/sesiones/actual
