@@ -99,19 +99,20 @@ Content-Type: application/json
 }
 
 ### 8. Listar todos los usuarios
+# @name listaUsuarios
 GET {{api}}/usuarios
 
 ### 9. Filtrar por rol
 GET {{api}}/usuarios?rol=Director%20de%20Escuela
 
 ### 10. Obtener un usuario por su id
-GET {{api}}/usuarios/1
+GET {{api}}/usuarios/{{listaUsuarios.response.body.$[0]._id}}
 
 ### 11. Un usuario que no existe: debe responder 404
-GET {{api}}/usuarios/999
+GET {{api}}/usuarios/000000000000000000000000
 
 ### 12. Editar un usuario
-PUT {{api}}/usuarios/1
+PUT {{api}}/usuarios/{{listaUsuarios.response.body.$[0]._id}}
 Content-Type: application/json
 
 {
@@ -129,7 +130,7 @@ Content-Type: application/json
 }
 
 ### 13. Editar un usuario que no existe: debe responder 404
-PUT {{api}}/usuarios/999
+PUT {{api}}/usuarios/000000000000000000000000
 Content-Type: application/json
 
 {
@@ -147,7 +148,7 @@ Content-Type: application/json
 }
 
 ### 14. Editar con el correo de otro usuario: debe responder 409
-PUT {{api}}/usuarios/2
+PUT {{api}}/usuarios/{{listaUsuarios.response.body.$[1]._id}}
 Content-Type: application/json
 
 {
@@ -165,13 +166,13 @@ Content-Type: application/json
 }
 
 ### 15. Desactivar un usuario
-PATCH {{api}}/usuarios/2/estado
+PATCH {{api}}/usuarios/{{listaUsuarios.response.body.$[1]._id}}/estado
 Content-Type: application/json
 
 { "estado": "Inactivo" }
 
 ### 16. Estado no válido: debe responder 400
-PATCH {{api}}/usuarios/2/estado
+PATCH {{api}}/usuarios/{{listaUsuarios.response.body.$[1]._id}}/estado
 Content-Type: application/json
 
 { "estado": "Borrado" }
@@ -933,7 +934,7 @@ Content-Type: application/json
 }
 
 ### 117. Usuarios: editar a un usuario con el rol Vicerrectoría que ya tiene otro, debe responder 409
-PUT {{api}}/usuarios/2
+PUT {{api}}/usuarios/{{listaUsuarios.response.body.$[1]._id}}
 Content-Type: application/json
 
 {
@@ -951,7 +952,7 @@ Content-Type: application/json
 }
 
 ### 118. Usuarios: el administrador no puede cambiar su propio estado, debe responder 400
-PATCH {{api}}/usuarios/4/estado
+PATCH {{api}}/usuarios/{{listaUsuarios.response.body.$[3]._id}}/estado
 Content-Type: application/json
 
 { "estado": "Inactivo" }
@@ -986,10 +987,10 @@ Content-Type: application/json
 POST {{api}}/usuarios
 
 ### 124. Usuarios: editar sin cuerpo, debe responder 400
-PUT {{api}}/usuarios/1
+PUT {{api}}/usuarios/{{listaUsuarios.response.body.$[0]._id}}
 
 ### 125. Usuarios: cambiar el estado sin cuerpo, debe responder 400
-PATCH {{api}}/usuarios/1/estado
+PATCH {{api}}/usuarios/{{listaUsuarios.response.body.$[0]._id}}/estado
 
 ### 126. Perfil: cambiar la imagen sin cuerpo, debe responder 400
 PATCH {{api}}/perfil/imagen
@@ -1576,5 +1577,29 @@ Content-Type: application/json
   "casa": [10]
 }
 
-### 201. Cerrar la sesión
+### 201. Usuarios: un id con formato no válido, debe responder 400
+GET {{api}}/usuarios/abc
+
+### 202. Usuarios: ninguna respuesta incluye el hash de la contraseña
+GET {{api}}/usuarios/{{listaUsuarios.response.body.$[0]._id}}
+
+### 203. Sesiones: correo enviado como objeto, debe responder 400
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": { "$ne": "" },
+  "contrasena": "Cenfo2026A"
+}
+
+### 204. Sesiones: correo en mayúsculas, inicia sesión igual
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "ADMIN@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### 205. Cerrar la sesión
 DELETE {{api}}/sesiones/actual

@@ -1,7 +1,7 @@
 // escuelas.controller.js: recibe las peticiones de /api/v1/escuelas y responde.
 const crypto = require('crypto');
 const escuelas = require('../data/escuelas');
-const usuarios = require('../data/usuarios');
+const Usuario = require('../models/Usuario');
 
 // Mensaje para cada campo obligatorio.
 const OBLIGATORIOS = {
@@ -11,7 +11,7 @@ const OBLIGATORIOS = {
 };
 
 // Revisa los datos recibidos. Devuelve un mensaje de error o null.
-function validar(datos) {
+async function validar(datos) {
   // Un campo falta si no llega, si no es texto o si solo tiene espacios.
   const faltante = Object.keys(OBLIGATORIOS).find(
     (campo) => typeof datos[campo] !== 'string' || datos[campo].trim() === ''
@@ -21,10 +21,11 @@ function validar(datos) {
   }
 
   // El director debe ser un usuario con el rol Director de Escuela.
-  const esDirector = usuarios.some(
-    (usuario) => usuario.correoInstitucional === datos.director && usuario.rol === 'Director de Escuela'
-  );
-  if (!esDirector) {
+  const esDirector = await Usuario.exists({
+    correoInstitucional: datos.director.trim().toLowerCase(),
+    rol: 'Director de Escuela'
+  });
+  if (esDirector === null) {
     return 'El director no es un usuario con el rol Director de Escuela';
   }
 
@@ -51,11 +52,11 @@ function obtener(req, res) {
 }
 
 // POST /api/v1/escuelas
-function crear(req, res) {
+async function crear(req, res) {
   // Si la petición llega sin cuerpo, se usa un objeto vacío para responder 400 y no 500.
   const datos = req.body || {};
 
-  const error = validar(datos);
+  const error = await validar(datos);
   if (error) {
     return res.status(400).json({ mensaje: error });
   }

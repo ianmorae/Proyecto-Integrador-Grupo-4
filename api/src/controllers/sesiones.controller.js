@@ -1,19 +1,9 @@
 const bcrypt = require('bcryptjs');
 const { OAuth2Client } = require('google-auth-library');
-const usuarios = require('../data/usuarios');
+const Usuario = require('../models/Usuario');
+const { datosSesion } = require('./usuarios.controller');
 
 const clienteGoogle = new OAuth2Client();
-
-function datosPublicos(usuario) {
-  return {
-    id: usuario._id,
-    nombre: usuario.nombre,
-    apellidos: `${usuario.primerApellido || ''} ${usuario.segundoApellido || ''}`.trim(),
-    correo: usuario.correoInstitucional,
-    rol: usuario.rol,
-    imagen: usuario.imagen || 'A1'
-  };
-}
 
 // Devuelve la configuración pública necesaria para Google.
 function configuracionGoogle(req, res) {
@@ -24,17 +14,18 @@ function configuracionGoogle(req, res) {
 
 // Iniciar sesión con correo y contraseña.
 async function iniciarSesion(req, res) {
-  const { correo, contrasena } = req.body;
+  const { correo, contrasena } = req.body || {};
 
-  if (!correo || !contrasena) {
+  if (typeof correo !== 'string' || typeof contrasena !== 'string' || !correo.trim() || !contrasena) {
     return res.status(400).json({
       mensaje: 'Debes ingresar el correo y la contraseña.'
     });
   }
 
-  const usuario = usuarios.find(
-    (u) => u.correoInstitucional.toLowerCase() === correo.trim().toLowerCase()
-  );
+  // El hash no sale en las consultas: aquí se pide con select('+contrasenaHash').
+  const usuario = await Usuario.findOne({
+    correoInstitucional: correo.trim().toLowerCase()
+  }).select('+contrasenaHash');
 
   if (!usuario || !usuario.contrasenaHash) {
     return res.status(401).json({
@@ -59,7 +50,7 @@ async function iniciarSesion(req, res) {
     });
   }
 
-  req.session.usuario = datosPublicos(usuario);
+  req.session.usuario = datosSesion(usuario);
 
   res.json({
     mensaje: 'Inicio de sesión exitoso.',
@@ -95,10 +86,9 @@ async function iniciarSesionGoogle(req, res) {
       });
     }
 
-    const usuario = usuarios.find(
-      (u) => u.correoInstitucional.toLowerCase() ===
-        datosGoogle.email.toLowerCase()
-    );
+    const usuario = await Usuario.findOne({
+      correoInstitucional: datosGoogle.email.toLowerCase()
+    });
 
     if (!usuario) {
       return res.status(401).json({
@@ -112,7 +102,7 @@ async function iniciarSesionGoogle(req, res) {
       });
     }
 
-    req.session.usuario = datosPublicos(usuario);
+    req.session.usuario = datosSesion(usuario);
 
     res.json({
       mensaje: 'Inicio de sesión exitoso.',
