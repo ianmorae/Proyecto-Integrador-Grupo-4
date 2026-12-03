@@ -18,6 +18,8 @@
   --azul-claro: #EAF2FF;
   --gris-deshabilitado: #E0E0E0;
   --texto-deshabilitado: #757575;
+  --fondo-error: #FDECEA;
+  --fondo-valido: #EDF7ED;
 
   /* La misma paleta aplicada a Bootstrap */
   --bs-body-font-family: Arial, Helvetica, sans-serif;
@@ -328,7 +330,6 @@ img {
 }
 
 /* ===== 4. Formularios y estados del curso · Mariana Paniagua (BS-12) ===== */
-/* ===== 4. Formularios y estados del curso · Mariana Paniagua (BS-12) ===== */
 
 /* Estilos de las secciones del formulario de cursos. */
 .seccion-curso {
@@ -379,38 +380,38 @@ img {
 
 /* Estado: Borrador. */
 .badge-estado.borrador {
-    background-color: #666666;
-    color: #FFFFFF;
+    background-color: var(--texto-secundario);
+    color: var(--blanco);
 }
 
 /* Estado: En desarrollo. */
 .badge-estado.en-desarrollo {
-    background-color: #0169E9;
-    color: #FFFFFF;
+    background-color: var(--azul);
+    color: var(--blanco);
 }
 
 /* Estado: Aprobado. */
 .badge-estado.aprobado {
-    background-color: #2E7D32;
-    color: #FFFFFF;
+    background-color: var(--valido);
+    color: var(--blanco);
 }
 
 /* Estado: En producción. */
 .badge-estado.en-produccion {
-    background-color: #01469A;
-    color: #FFFFFF;
+    background-color: var(--azul-oscuro);
+    color: var(--blanco);
 }
 
 /* Estado: Activo. */
 .badge-estado.activo {
-    background-color: #2E7D32;
-    color: #FFFFFF;
+    background-color: var(--valido);
+    color: var(--blanco);
 }
 
 /* Estado: Inactivo. */
 .badge-estado.inactivo {
-    background-color: #E0E0E0;
-    color: #333333;
+    background-color: var(--gris-deshabilitado);
+    color: var(--texto);
 }
 
 /* Adaptación de las secciones a pantallas pequeñas. */
@@ -472,14 +473,21 @@ input[type="search"].form-control {
 
 .mensaje-general.error {
   border-color: var(--error);
-  background-color: #FDECEA;
+  background-color: var(--fondo-error);
   color: var(--error);
 }
 
 .mensaje-general.valido {
   border-color: var(--valido);
-  background-color: #EDF7ED;
+  background-color: var(--fondo-valido);
   color: var(--valido);
+}
+
+/* HU-12: en pantallas medianas o más, el botón Importar queda a la altura del campo del archivo. */
+@media (min-width: 768px) {
+  .boton-importar-csv {
+    padding-top: 2rem;
+  }
 }
 
 /* HU-21: botón «Proponer con IA» debajo del campo y texto de la ventana de Gemini. */
