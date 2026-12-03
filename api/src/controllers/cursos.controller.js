@@ -147,6 +147,15 @@ async function validar(datos) {
     }
   }
 
+  // HU-15: la descripción corta admite 250 caracteres y la meta-descripción 155.
+  if (datos.descripcionCorta && datos.descripcionCorta.trim().length > 250) {
+    return 'La descripción corta no puede superar 250 caracteres';
+  }
+
+  if (datos.metaDescripcion && datos.metaDescripcion.trim().length > 155) {
+    return 'La meta-descripción no puede superar 155 caracteres';
+  }
+
   // RF-46: los documentos deben ser Word (.doc o .docx) y PDF (.pdf).
   if (!documentoValido(datos.documentoWord, ['.doc', '.docx'])) {
     return 'El documento Word debe ser un archivo .doc o .docx de 3 MB como máximo';

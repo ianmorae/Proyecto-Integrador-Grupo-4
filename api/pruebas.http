@@ -1837,3 +1837,48 @@ Content-Type: application/json
 
 ### 238. Gemini: sin cuerpo, debe responder 400
 POST {{api}}/sugerencias
+
+### 239. Iniciar sesión como Administrador para las pruebas de la HU-15
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "admin@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### 240. Cursos: descripción corta de más de 250 caracteres, debe responder 400
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "HU15-01",
+  "nombreOficial": "Curso con descripción larga",
+  "descripcionCorta": "Este texto tiene más de doscientos cincuenta caracteres para comprobar que la API rechaza una descripción corta demasiado extensa. Se repite la idea para alcanzar el largo necesario y verificar que el límite se aplica en el servidor y no solo en el formulario del navegador."
+}
+
+### 241. Cursos: meta-descripción de más de 155 caracteres, debe responder 400
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "HU15-02",
+  "nombreOficial": "Curso con meta-descripción larga",
+  "metaDescripcion": "Esta meta-descripción tiene más de ciento cincuenta y cinco caracteres para comprobar que la API la rechaza aunque el curso se guarde solo como un borrador sin enviar."
+}
+
+### 242. Cursos: documento Word con otra extensión, debe responder 400
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "HU15-03",
+  "nombreOficial": "Curso con un adjunto no válido",
+  "documentoWord": {
+    "nombre": "programa.txt",
+    "contenido": "data:text/plain;base64,SG9sYQ=="
+  }
+}

@@ -300,6 +300,18 @@ async function registrarCurso(campos, estadoPorDefecto, texto) {
     }
   }
 
+  // HU-15: si la descripción corta o la meta-descripción tienen texto, su límite se revisa
+  // también al guardar un borrador.
+  let descripciones = ["descripcionCorta", "metaDescripcion"];
+
+  for (let i = 0; i < descripciones.length; i++) {
+    let escrita = valorCampo(descripciones[i]) !== "";
+
+    if (escrita && !camposValidar.includes(descripciones[i])) {
+      camposValidar.push(descripciones[i]);
+    }
+  }
+
   if (!validarFormulario(camposValidar)) {
     return;
   }
