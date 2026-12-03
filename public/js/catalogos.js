@@ -1238,6 +1238,9 @@ cargarNiveles();
 /* ===== RF-28 y RF-29: Catálogos de cursos ===== */
 
 // Configura el formulario y la tabla de cada catálogo.
+// HU-12: funciones que recargan las tablas de temáticas y metodologías después de importar un CSV.
+let recargarCatalogo = {};
+
 function configurarCatalogo({
   prefijo,
   ruta,
@@ -1466,6 +1469,9 @@ function configurarCatalogo({
   if (campoBuscar !== null) {
     campoBuscar.addEventListener("input", dibujar);
   }
+
+  // Permite recargar la tabla desde la importación CSV (HU-12).
+  recargarCatalogo[ruta.slice(1)] = cargar;
 
   cargar();
 }

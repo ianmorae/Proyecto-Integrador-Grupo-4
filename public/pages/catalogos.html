@@ -17,6 +17,54 @@
       <h1>Catálogos</h1>
       <p class="texto-ayuda">Clasificaciones que usa el formulario del curso</p>
 
+      <!-- HU-12: importar muchos registros de un catálogo desde un archivo CSV. -->
+      <form id="formCsv" class="card card-body mt-3" novalidate>
+        <h2>Importar desde CSV</h2>
+
+        <div class="row align-items-start">
+          <div class="col-md-4 mb-3">
+            <label for="catalogoCsv" class="form-label">Catálogo</label>
+            <select id="catalogoCsv" class="form-select">
+              <option value="tematicas">Temáticas</option>
+              <option value="metodologias">Metodologías</option>
+              <option value="areasSfia">Área SFIA</option>
+              <option value="areasCfia">Área CFIA</option>
+              <option value="nivelesComplejidad">Nivel de complejidad</option>
+              <option value="casasCertificadoras">Casas certificadoras</option>
+              <option value="certificaciones">Certificaciones</option>
+            </select>
+          </div>
+
+          <div class="col-md-5 mb-3">
+            <label for="archivoCsv" class="form-label">Archivo .csv</label>
+            <input type="file" id="archivoCsv" class="form-control" accept=".csv">
+            <small class="texto-ayuda">La primera línea debe ser: <code id="columnasCsv"></code></small>
+            <small class="mensaje-error"></small>
+          </div>
+
+          <div class="col-md-3 mb-3 d-flex align-items-end">
+            <button type="submit" id="btnImportarCsv" class="btn btn-primary w-100">Importar</button>
+          </div>
+        </div>
+
+        <p id="mensajeCsv" class="mensaje-general oculto" role="alert"></p>
+
+        <div id="rechazadasCsv" class="oculto">
+          <h3 class="fs-6 mt-2">Filas rechazadas (no se guardaron)</h3>
+          <div class="table-responsive">
+            <table class="table table-sm tabla-datos">
+              <thead>
+                <tr>
+                  <th scope="col">Fila</th>
+                  <th scope="col">Motivo</th>
+                </tr>
+              </thead>
+              <tbody id="tablaRechazadasCsv"></tbody>
+            </table>
+          </div>
+        </div>
+      </form>
+
       <ul class="nav nav-tabs pestanas mt-3">
         <li class="nav-item">
           <button type="button" class="nav-link active pestana-activa" data-panel="panelEscuelas">Escuelas</button>
@@ -655,5 +703,6 @@
   <script src="../js/menu.js"></script>
   <script src="../js/validaciones.js"></script>
   <script src="../js/catalogos.js"></script>
+  <script src="../js/importar-csv.js"></script>
 </body>
 </html>
