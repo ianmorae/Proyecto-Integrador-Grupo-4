@@ -1,7 +1,7 @@
 // carreras.controller.js: recibe las peticiones de /api/v1/carreras y responde.
 const Carrera = require('../models/Carrera');
 const Escuela = require('../models/Escuela');
-const cursos = require('../data/cursos');
+const Curso = require('../models/Curso');
 
 // Compara textos sin importar mayúsculas y minúsculas.
 const SIN_MAYUSCULAS = { locale: 'es', strength: 2 };
@@ -22,8 +22,8 @@ async function revisar(carrera) {
 }
 
 // Indica si algún curso usa el código de la carrera.
-function carreraEnUso(codigo) {
-  return cursos.some((curso) => curso.carrera === codigo);
+async function carreraEnUso(codigo) {
+  return await Curso.exists({ carrera: codigo }) !== null;
 }
 
 // GET /api/v1/carreras o GET /api/v1/carreras?escuela=ESC-01
@@ -76,7 +76,7 @@ async function actualizar(req, res) {
   await carrera.validate();
 
   // El código no cambia si algún curso lo usa.
-  if (carrera.codigo !== codigoAnterior && carreraEnUso(codigoAnterior)) {
+  if (carrera.codigo !== codigoAnterior && await carreraEnUso(codigoAnterior)) {
     return res.status(409).json({ mensaje: 'No se puede cambiar el código: hay cursos que usan esta carrera' });
   }
 
@@ -97,7 +97,7 @@ async function eliminar(req, res) {
   }
 
   // No se elimina si algún curso la usa.
-  if (carreraEnUso(carrera.codigo)) {
+  if (await carreraEnUso(carrera.codigo)) {
     return res.status(409).json({ mensaje: 'No se puede eliminar: hay cursos que usan esta carrera' });
   }
 

@@ -1,6 +1,6 @@
 // nivelesComplejidad.controller.js: recibe las peticiones de /api/v1/nivelesComplejidad y responde.
 const NivelComplejidad = require('../models/NivelComplejidad');
-const cursos = require('../data/cursos');
+const Curso = require('../models/Curso');
 
 // Compara nombres sin importar mayúsculas y minúsculas.
 const SIN_MAYUSCULAS = { locale: 'es', strength: 2 };
@@ -73,7 +73,7 @@ async function eliminar(req, res) {
   }
 
   // No se elimina si algún curso lo usa.
-  if (cursos.some((curso) => String(curso.nivel) === String(nivelComplejidad.codigo))) {
+  if (await Curso.exists({ nivel: String(nivelComplejidad.codigo) }) !== null) {
     return res.status(409).json({ mensaje: 'No se puede eliminar: hay cursos que usan este nivel de complejidad' });
   }
 
