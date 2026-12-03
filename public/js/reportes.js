@@ -1,8 +1,10 @@
-let estadosReporte = ["Borrador", "En desarrollo", "Aprobado", "En producción", "Inactivo"];
 let periodosReporte = ["I cuatrimestre", "II cuatrimestre", "III cuatrimestre"];
 
 // Escuelas que respondió la API.
 let escuelasApi = [];
+
+// Conteos que calculó la API con los filtros elegidos (HU-23).
+let reporteApi = { total: 0, porEstado: [], porPeriodo: [], porEscuela: [] };
 
 // Cursos que respondió la API. Al Director de Escuela la API solo le envía los de su escuela.
 let cursosApi = [];
@@ -31,19 +33,50 @@ function agregarOpcionReporte(id, valor, texto) {
   document.getElementById(id).appendChild(opcion);
 }
 
+// Las opciones salen del primer reporte: el Director solo recibe sus escuelas.
 function cargarFiltrosReporte() {
-  let escuelas = escuelasApi;
-
-  for (let i = 0; i < estadosReporte.length; i++) {
-    agregarOpcionReporte("filtroEstadoReporte", estadosReporte[i], estadosReporte[i]);
+  for (let i = 0; i < reporteApi.porEstado.length; i++) {
+    let estado = reporteApi.porEstado[i].estado;
+    agregarOpcionReporte("filtroEstadoReporte", estado, estado);
   }
 
   for (let i = 0; i < periodosReporte.length; i++) {
     agregarOpcionReporte("filtroPeriodoReporte", periodosReporte[i], periodosReporte[i]);
   }
 
-  for (let i = 0; i < escuelas.length; i++) {
-    agregarOpcionReporte("filtroEscuelaReporte", escuelas[i].codigo, escuelas[i].nombre);
+  for (let i = 0; i < reporteApi.porEscuela.length; i++) {
+    agregarOpcionReporte("filtroEscuelaReporte", reporteApi.porEscuela[i].codigo, reporteApi.porEscuela[i].nombre);
+  }
+}
+
+// Arma la dirección del reporte con los filtros elegidos.
+function rutaReporte() {
+  let filtros = new URLSearchParams();
+  let ids = { estado: "filtroEstadoReporte", periodo: "filtroPeriodoReporte", escuela: "filtroEscuelaReporte" };
+
+  for (let nombre in ids) {
+    let valor = document.getElementById(ids[nombre]).value;
+    if (valor !== "") {
+      filtros.append(nombre, valor);
+    }
+  }
+  return "/reportes?" + filtros.toString();
+}
+
+// Llena una tabla de dos columnas: nombre y cantidad de cursos.
+function dibujarConteos(idTabla, filas, campoNombre) {
+  let cuerpo = document.getElementById(idTabla);
+
+  cuerpo.innerHTML = "";
+
+  for (let i = 0; i < filas.length; i++) {
+    let fila = document.createElement("tr");
+    let cantidad = crearCeldaReporte(String(filas[i].cantidad));
+
+    cantidad.className = "text-end";
+    fila.appendChild(crearCeldaReporte(filas[i][campoNombre]));
+    fila.appendChild(cantidad);
+    cuerpo.appendChild(fila);
   }
 }
 
@@ -103,23 +136,14 @@ function crearCeldaEstadoReporte(estado) {
   return celda;
 }
 
-function contarPorEstado(cursos, estado) {
-  let total = 0;
-
-  for (let i = 0; i < cursos.length; i++) {
-    if (cursos[i].estado === estado) {
-      total++;
-    }
-  }
-  return total;
-}
-
-function dibujarResumen(cursos) {
+// Dibuja una tarjeta por estado con la cantidad que calculó la API.
+function dibujarResumen() {
   let resumen = document.getElementById("resumenReporte");
+  let estados = reporteApi.porEstado;
 
   resumen.innerHTML = "";
 
-  for (let i = 0; i < estadosReporte.length; i++) {
+  for (let i = 0; i < estados.length; i++) {
     let columna = document.createElement("div");
     let tarjeta = document.createElement("div");
     let cuerpo = document.createElement("div");
@@ -132,8 +156,8 @@ function dibujarResumen(cursos) {
     cantidad.className = "fs-2 fw-bold mb-0";
     nombre.className = "mb-0";
 
-    cantidad.textContent = contarPorEstado(cursos, estadosReporte[i]);
-    nombre.textContent = estadosReporte[i];
+    cantidad.textContent = estados[i].cantidad;
+    nombre.textContent = estados[i].estado;
 
     cuerpo.appendChild(cantidad);
     cuerpo.appendChild(nombre);
@@ -157,7 +181,20 @@ function textoCodigoReporte(curso) {
   return curso.codigo;
 }
 
-function dibujarReporte() {
+// Pide a la API los conteos con los filtros elegidos y actualiza la página.
+async function dibujarReporte() {
+  try {
+    reporteApi = await pedirApi("GET", rutaReporte());
+  } catch (error) {
+    mostrarMensaje("mensajeReporte", error.message, "error");
+    return;
+  }
+
+  ocultarMensaje("mensajeReporte");
+  dibujarResumen();
+  dibujarConteos("tablaPeriodoReporte", reporteApi.porPeriodo, "periodo");
+  dibujarConteos("tablaEscuelaReporte", reporteApi.porEscuela, "nombre");
+
   let cursos = cursosDelReporte();
   let filtrados = [];
   let cuerpo = document.getElementById("tablaReporte");
@@ -169,7 +206,6 @@ function dibujarReporte() {
     }
   }
 
-  dibujarResumen(filtrados);
   cuerpo.innerHTML = "";
 
   for (let i = 0; i < filtrados.length; i++) {
@@ -206,21 +242,25 @@ function restablecerReporte() {
   dibujarReporte();
 }
 
-// Pide las escuelas y los cursos a la API y después carga los filtros y el reporte.
+// Pide las escuelas, los cursos y el primer reporte al mismo tiempo y después dibuja la página.
 async function iniciarReporte() {
-  try {
-    escuelasApi = await pedirApi("GET", "/escuelas");
-  } catch (error) {
-    escuelasApi = [];
-  }
+  let sinReporte = document.getElementById("sinReporte");
 
-  try {
-    cursosApi = await pedirApi("GET", "/cursos");
-  } catch (error) {
-    cursosApi = [];
-  }
+  sinReporte.textContent = "Cargando reporte...";
+  sinReporte.classList.remove("oculto");
+  document.getElementById("contenedorReporte").classList.add("oculto");
+
+  let respuestas = await Promise.all([
+    pedirApi("GET", "/escuelas").catch(function () { return []; }),
+    pedirApi("GET", "/cursos").catch(function () { return []; })
+  ]);
+
+  escuelasApi = respuestas[0];
+  cursosApi = respuestas[1];
+
+  // El primer reporte, sin filtros, da las opciones de los filtros.
+  await dibujarReporte();
   cargarFiltrosReporte();
-  dibujarReporte();
 }
 
 iniciarReporte();

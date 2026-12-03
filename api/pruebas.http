@@ -1837,3 +1837,74 @@ Content-Type: application/json
 
 ### 238. Gemini: sin cuerpo, debe responder 400
 POST {{api}}/sugerencias
+
+### 239. Iniciar sesión como Rectoría para las pruebas de reportes (HU-23)
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "rectoria@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### 240. Reportes: Rectoría ve toda la universidad por estado, periodo y escuela
+GET {{api}}/reportes
+
+### 241. Reportes: filtrar por estado
+GET {{api}}/reportes?estado=Borrador
+
+### 242. Reportes: filtrar por periodo y escuela
+GET {{api}}/reportes?periodo=I%20cuatrimestre&escuela=ESC-01
+
+### 243. Reportes: una escuela que no existe, debe responder 400
+GET {{api}}/reportes?escuela=ESC-99
+
+### 244. Iniciar sesión como Director de Escuela
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "arojas@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### 245. Reportes: el Director solo ve sus escuelas
+GET {{api}}/reportes
+
+### 246. Reportes: el Director pide una escuela que no dirige, debe responder 403
+GET {{api}}/reportes?escuela=ESC-02
+
+### 247. Iniciar sesión como Administrador
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "admin@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### 248. Usuarios: volver a activar a Carlos (Desarrollo Curricular), que se desactivó en una prueba anterior
+PATCH {{api}}/usuarios/{{listaUsuarios.response.body.$[1]._id}}/estado
+Content-Type: application/json
+
+{
+  "estado": "Activo"
+}
+
+### 249. Iniciar sesión como Desarrollo Curricular
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "cvargas@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### 250. Reportes: Desarrollo Curricular no tiene reportes, debe responder 403
+GET {{api}}/reportes
+
+### 251. Cerrar la sesión
+DELETE {{api}}/sesiones/actual
+
+### 252. Reportes: sin sesión, debe responder 401
+GET {{api}}/reportes

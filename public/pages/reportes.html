@@ -16,6 +16,7 @@
     <main class="contenido">
       <h1>Reportes</h1>
       <p class="texto-ayuda">Cursos por estado, periodo y escuela</p>
+      <p id="mensajeReporte" class="mensaje-general oculto"></p>
 
       <form id="formReporte" class="card card-body mb-4" novalidate autocomplete="off">
         <h2>Filtros</h2>
@@ -49,7 +50,35 @@
       </form>
 
       <h2>Resumen por estado</h2>
-      <div id="resumenReporte" class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4"></div>
+      <div id="resumenReporte" class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4"></div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+          <h2>Por periodo</h2>
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Periodo</th>
+                <th scope="col" class="text-end">Cursos</th>
+              </tr>
+            </thead>
+            <tbody id="tablaPeriodoReporte"></tbody>
+          </table>
+        </div>
+
+        <div class="col-lg-6">
+          <h2>Por escuela</h2>
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Escuela</th>
+                <th scope="col" class="text-end">Cursos</th>
+              </tr>
+            </thead>
+            <tbody id="tablaEscuelaReporte"></tbody>
+          </table>
+        </div>
+      </div>
 
       <h2>Cursos</h2>
       <p id="totalReporte" class="texto-ayuda" role="status" aria-live="polite"></p>
@@ -81,6 +110,7 @@
   <script src="../js/almacenamiento.js"></script>
   <script src="../js/componentes.js"></script>
   <script src="../js/menu.js"></script>
+  <script src="../js/validaciones.js"></script>
   <script src="../js/reportes.js"></script>
 </body>
 </html>
