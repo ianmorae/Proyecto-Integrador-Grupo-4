@@ -482,6 +482,19 @@ input[type="search"].form-control {
   color: var(--valido);
 }
 
+/* HU-21: botón «Proponer con IA» debajo del campo y texto de la ventana de Gemini. */
+.sugerir {
+  margin-top: 8px;
+}
+
+.texto-sugerencia {
+  white-space: pre-wrap;
+  padding: 12px 16px;
+  border-left: 4px solid var(--azul);
+  border-radius: var(--bs-border-radius);
+  background-color: var(--fondo);
+}
+
 /* ===== 6. Estilos de la primera iteración (temporal) =====
    Solo quedan las reglas que todavía usa curso-formulario.html.
    Al pasar esa página por completo a Bootstrap, se borra esta sección. No se agregan reglas nuevas aquí. */
