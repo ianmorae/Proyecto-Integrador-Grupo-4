@@ -1,7 +1,7 @@
 // certificaciones.controller.js: recibe las peticiones de /api/v1/certificaciones y responde.
 const Certificacion = require('../models/Certificacion');
 const CasaCertificadora = require('../models/CasaCertificadora');
-const cursos = require('../data/cursos');
+const Curso = require('../models/Curso');
 
 // Compara textos sin importar mayúsculas y minúsculas.
 const SIN_MAYUSCULAS = { locale: 'es', strength: 2 };
@@ -106,7 +106,7 @@ async function eliminar(req, res) {
   }
 
   // No se elimina si algún curso la usa.
-  if (cursos.some((curso) => curso.certificacion === certificacion.codigo)) {
+  if (await Curso.exists({ certificacion: certificacion.codigo }) !== null) {
     return res.status(409).json({ mensaje: 'No se puede eliminar: hay cursos que usan esta certificación' });
   }
 

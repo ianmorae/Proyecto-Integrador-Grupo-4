@@ -1,6 +1,5 @@
 // cursos.controller.js: recibe las peticiones de /api/v1/cursos y responde.
-const crypto = require('crypto');
-const cursos = require('../data/cursos');
+const Curso = require('../models/Curso');
 const Escuela = require('../models/Escuela');
 const Carrera = require('../models/Carrera');
 const Certificacion = require('../models/Certificacion');
@@ -64,19 +63,11 @@ function documentoValido(documento, extensiones) {
     documento.contenido.startsWith('data:') && tamano <= TAMANO_MAXIMO_DOCUMENTO;
 }
 
-// Deja solo el nombre del documento, sin su contenido.
-function soloNombre(documento) {
-  return documento ? { nombre: documento.nombre } : '';
-}
+// La lista no trae el contenido de los documentos, para no ser pesada.
+const SIN_CONTENIDO = '-documentoWord.contenido -documentoPdf.contenido';
 
-// La lista no envía el contenido de los documentos para no ser pesada.
-function sinContenido(curso) {
-  return {
-    ...curso,
-    documentoWord: soloNombre(curso.documentoWord),
-    documentoPdf: soloNombre(curso.documentoPdf)
-  };
-}
+// Compara códigos sin importar mayúsculas y minúsculas.
+const SIN_MAYUSCULAS = { locale: 'es', strength: 2 };
 
 // Revisa los datos recibidos. Devuelve un mensaje de error o null.
 // Un borrador solo necesita la escuela, el código (o la casilla de DC) y el nombre oficial.
@@ -177,11 +168,6 @@ function fechaDeHoy() {
   return hoy.getFullYear() + '-' + mes + '-' + dia;
 }
 
-// Busca un curso por su id. Devuelve undefined si no existe.
-function buscar(id) {
-  return cursos.find((curso) => curso._id === id);
-}
-
 // HU-07: devuelve los códigos de las escuelas que dirige el usuario.
 async function escuelasDelDirector(usuario) {
   const escuelas = await Escuela.find({ director: usuario.correo });
@@ -193,22 +179,24 @@ async function escuelasDelDirector(usuario) {
 async function listar(req, res) {
   const usuario = req.session.usuario;
 
+  const cursos = await Curso.find().select(SIN_CONTENIDO).sort({ _id: 1 });
+
   if (usuario.rol === 'Director de Escuela') {
     const propias = await escuelasDelDirector(usuario);
     const cursosPropios = cursos.filter(
       (curso) => propias.includes(curso.escuela)
     );
 
-    return res.json(cursosPropios.map(sinContenido));
+    return res.json(cursosPropios);
   }
 
   // Los demás roles autorizados consultan la lista completa.
-  res.json(cursos.map(sinContenido));
+  res.json(cursos);
 }
 
 // GET /api/v1/cursos/:id
 async function obtener(req, res) {
-  const curso = buscar(req.params.id);
+  const curso = await Curso.findById(req.params.id);
 
   if (!curso) {
     return res.status(404).json({
@@ -238,7 +226,7 @@ async function crear(req, res) {
     return res.status(400).json({ mensaje: error });
   }
 
-    const usuario = req.session.usuario;
+  const usuario = req.session.usuario;
 
   // El Director solamente puede registrar cursos en su propia escuela.
   if (usuario.rol === 'Director de Escuela') {
@@ -265,15 +253,14 @@ async function crear(req, res) {
   // HU-13: si el código lo asigna Desarrollo Curricular, queda vacío.
   const codigoLimpio = codigoDc === true || !codigo ? '' : codigo.trim();
 
-  const repetido = cursos.some(
-    (curso) => codigoLimpio !== '' && curso.codigo.toLowerCase() === codigoLimpio.toLowerCase()
-  );
+  const repetido = codigoLimpio !== '' &&
+    await Curso.exists({ codigo: codigoLimpio }).collation(SIN_MAYUSCULAS) !== null;
   if (repetido) {
     return res.status(409).json({ mensaje: 'El código ya existe en otro curso.' });
   }
 
   // HU-14: el total de horas lo calcula el API como la suma de ambas.
-  let totalHoras = '';
+  let totalHoras = null;
   if (!estaVacio(horasClase) && !estaVacio(horasExtraclase)) {
     totalHoras = Number(horasClase) + Number(horasExtraclase);
   }
@@ -282,10 +269,9 @@ async function crear(req, res) {
   const certificacionElegida = await buscarCertificacion(certificacion);
   const casa = certificacionElegida ? String(certificacionElegida.casa) : '';
 
-  const curso = {
-    _id: crypto.randomUUID(),
+  const curso = await Curso.create({
     escuela,
-    carrera: carrera || '',
+    carrera,
     codigo: codigoLimpio,
     codigoDc: codigoDc === true,
     nombreOficial: nombreOficial.trim(),
@@ -297,9 +283,9 @@ async function crear(req, res) {
     areaCfia,
     tematica,
     fechaModificacion: fechaDeHoy(),
-    creditos: estaVacio(creditos) ? '' : Number(creditos),
-    horasClase: estaVacio(horasClase) ? '' : Number(horasClase),
-    horasExtraclase: estaVacio(horasExtraclase) ? '' : Number(horasExtraclase),
+    creditos: estaVacio(creditos) ? null : Number(creditos),
+    horasClase: estaVacio(horasClase) ? null : Number(horasClase),
+    horasExtraclase: estaVacio(horasExtraclase) ? null : Number(horasExtraclase),
     totalHoras,
     modalidad,
     nivel,
@@ -321,18 +307,26 @@ async function crear(req, res) {
     metadata,
     // RF-45: fecha en que se registró la metadata.
     fechaMetadata: metadata && metadata.trim() !== '' ? fechaDeHoy() : '',
-    documentoWord: documentoWord || '',
-    documentoPdf: documentoPdf || ''
-  };
+    documentoWord: documentoWord || undefined,
+    documentoPdf: documentoPdf || undefined
+  });
 
-  cursos.push(curso);
-  res.status(201).json({ mensaje: 'Curso registrado correctamente', curso: sinContenido(curso) });
+  // La respuesta no repite el contenido de los documentos.
+  const respuesta = curso.toObject();
+  if (respuesta.documentoWord) {
+    delete respuesta.documentoWord.contenido;
+  }
+  if (respuesta.documentoPdf) {
+    delete respuesta.documentoPdf.contenido;
+  }
+
+  res.status(201).json({ mensaje: 'Curso registrado correctamente', curso: respuesta });
 }
 
 // PATCH /api/v1/cursos/:id/estado
 // Permite cambiar un curso entre Activo e Inactivo.
 async function cambiarEstado(req, res) {
-  const curso = buscar(req.params.id);
+  const curso = await Curso.findById(req.params.id);
 
   if (!curso) {
     return res.status(404).json({
@@ -340,7 +334,7 @@ async function cambiarEstado(req, res) {
     });
   }
 
-  const { estado } = req.body;
+  const { estado } = req.body || {};
 
   // Solamente permite los estados Activo e Inactivo.
   if (!['Activo', 'Inactivo'].includes(estado)) {
@@ -370,6 +364,7 @@ async function cambiarEstado(req, res) {
   }
 
   curso.estado = estado;
+  await curso.save();
 
   res.json({
     mensaje: 'El estado del curso se cambió a ' + estado + ' correctamente.',

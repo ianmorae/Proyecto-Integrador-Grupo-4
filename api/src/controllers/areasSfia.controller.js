@@ -1,6 +1,6 @@
 // areasSfia.controller.js: recibe las peticiones de /api/v1/areasSfia y responde.
 const AreaSfia = require('../models/AreaSfia');
-const cursos = require('../data/cursos');
+const Curso = require('../models/Curso');
 
 // Compara nombres sin importar mayúsculas y minúsculas.
 const SIN_MAYUSCULAS = { locale: 'es', strength: 2 };
@@ -73,7 +73,7 @@ async function eliminar(req, res) {
   }
 
   // No se elimina si algún curso la usa.
-  if (cursos.some((curso) => String(curso.areaSfia) === String(area.codigo))) {
+  if (await Curso.exists({ areaSfia: String(area.codigo) }) !== null) {
     return res.status(409).json({ mensaje: 'No se puede eliminar: hay cursos que usan esta área SFIA' });
   }
 

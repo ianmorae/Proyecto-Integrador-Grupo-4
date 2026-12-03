@@ -1,5 +1,5 @@
 # Antes de enviarlas, ejecute el Playground database/datos-iniciales.mongodb.js, que deja la base
-# con los datos de prueba, y reinicie la API, que todavía guarda algunos recursos en memoria.
+# con los datos de prueba.
 # Las peticiones se envían en orden, porque varias usan datos de las anteriores.
 @api = http://localhost:4000/api/v1
 
@@ -314,13 +314,14 @@ Content-Type: application/json
 
 
 ### 38. Cursos: listar todos
+# @name listaCursos
 GET {{api}}/cursos
 
 ### 39. Cursos: obtener uno por su id
-GET {{api}}/cursos/1
+GET {{api}}/cursos/{{listaCursos.response.body.$[0]._id}}
 
 ### 40. Cursos: obtener uno que no existe, debe responder 404
-GET {{api}}/cursos/no-existe
+GET {{api}}/cursos/000000000000000000000000
 
 ### 41. Cursos: registrar
 POST {{api}}/cursos
@@ -1384,7 +1385,7 @@ Content-Type: application/json
 }
 
 ### 173. Cursos: un curso que no existe, debe responder 404
-GET {{api}}/cursos/999
+GET {{api}}/cursos/000000000000000000000000
 
 ### 174. Cursos: un campo de texto enviado como número, debe responder 400
 POST {{api}}/cursos
@@ -1741,7 +1742,69 @@ Content-Type: application/json
 ### 224. Escuelas: el Director no puede eliminar, debe responder 403
 DELETE {{api}}/escuelas/{{listaEscuelas.response.body.$[0]._id}}
 
-### 225. Cerrar la sesión
+### 225. Iniciar sesión como Administrador para las pruebas del estado de cursos
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "admin@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### 226. Cursos: registrar uno Activo
+# @name cursoActivo
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "EST-01",
+  "nombreOficial": "Curso para cambiar el estado",
+  "estado": "Activo"
+}
+
+### 227. Cursos: pasar el curso a Inactivo
+PATCH {{api}}/cursos/{{cursoActivo.response.body.curso._id}}/estado
+Content-Type: application/json
+
+{
+  "estado": "Inactivo"
+}
+
+### 228. Cursos: el cambio de estado quedó guardado
+GET {{api}}/cursos/{{cursoActivo.response.body.curso._id}}
+
+### 229. Cursos: un estado que no es Activo ni Inactivo, debe responder 400
+PATCH {{api}}/cursos/{{cursoActivo.response.body.curso._id}}/estado
+Content-Type: application/json
+
+{
+  "estado": "Aprobado"
+}
+
+### 230. Cursos: cambiar el estado de un curso en Borrador, debe responder 400
+PATCH {{api}}/cursos/{{listaCursos.response.body.$[0]._id}}/estado
+Content-Type: application/json
+
+{
+  "estado": "Inactivo"
+}
+
+### 231. Cursos: cambiar el estado de uno que no existe, debe responder 404
+PATCH {{api}}/cursos/000000000000000000000000/estado
+Content-Type: application/json
+
+{
+  "estado": "Activo"
+}
+
+### 232. Cursos: un id con formato no válido, debe responder 400
+GET {{api}}/cursos/abc
+
+### 233. Temáticas: eliminar una que usa un curso guardado en MongoDB, debe responder 409
+DELETE {{api}}/tematicas/{{listaTematicas.response.body.$[0]._id}}
+
+### 234. Cerrar la sesión
 DELETE {{api}}/sesiones/actual
 
 ### 226. Iniciar sesión como Administrador para las pruebas de Gemini (HU-21)

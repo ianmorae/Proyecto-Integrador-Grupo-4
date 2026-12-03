@@ -2,7 +2,7 @@
 const Escuela = require('../models/Escuela');
 const Carrera = require('../models/Carrera');
 const Usuario = require('../models/Usuario');
-const cursos = require('../data/cursos');
+const Curso = require('../models/Curso');
 
 // Compara textos sin importar mayúsculas y minúsculas.
 const SIN_MAYUSCULAS = { locale: 'es', strength: 2 };
@@ -25,7 +25,7 @@ async function revisar(escuela) {
 
 // Indica si alguna carrera o curso usa el código de la escuela.
 async function escuelaEnUso(codigo) {
-  const enCursos = cursos.some((curso) => curso.escuela === codigo);
+  const enCursos = await Curso.exists({ escuela: codigo }) !== null;
   return enCursos || await Carrera.exists({ escuela: codigo }) !== null;
 }
 

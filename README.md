@@ -100,16 +100,17 @@ o **Inactivo**.
 │   └── img/                      Logo y avatares (A1 a A10)
 ├── api/                          API REST (otro proyecto de Node, puerto 4000)
 │   ├── src/
-│   │   ├── app.js                Configura y arranca la API
+│   │   ├── app.js                Configura la API, se conecta con MongoDB y la arranca
+│   │   ├── db.js                 Conexión con MongoDB (Mongoose)
 │   │   ├── routes/               Direcciones de cada recurso bajo /api/v1
 │   │   ├── controllers/          Lógica de cada recurso
-│   │   ├── data/                 Datos en memoria (luego, modelos de MongoDB)
-│   │   └── middlewares/          Ruta no encontrada (404) y manejo de errores
+│   │   ├── models/               Modelos de Mongoose: forma y reglas de cada colección
+│   │   └── middlewares/          Sesión y roles, ruta no encontrada (404) y manejo de errores
 │   ├── .env                      Variables de configuración (no se sube a GitHub)
 │   ├── .gitignore                Excluye node_modules y .env
-│   ├── package.json              Dependencias (express, cors, dotenv) y scripts
+│   ├── package.json              Dependencias (express, cors, dotenv, mongoose…) y scripts
 │   └── pruebas.http              Peticiones de prueba con REST Client
-├── database/                     Script de creación de las colecciones en MongoDB
+├── database/                     Playgrounds de MongoDB: colecciones e índices, y datos iniciales
 ├── documentos/                   ERS, documentos de diseño, casos de prueba y wireframes
 ├── server.js                     Servidor Express que entrega la carpeta public
 ├── package.json                  Dependencias y scripts (start y dev)
@@ -187,9 +188,9 @@ con dos Playgrounds de la extensión de MongoDB para VS Code, en este orden:
 1. `database/crear-colecciones.mongodb.js`: crea las colecciones y los índices únicos.
 2. `database/datos-iniciales.mongodb.js`: carga los datos de prueba (usuarios, escuelas, catálogos y cursos).
 
-Los recursos pasan a MongoDB por etapas, como en los laboratorios 11 a 15. Mientras tanto, los que
-todavía no se han pasado guardan sus datos en memoria (carpeta `api/src/data`) y vuelven a los datos
-de prueba al reiniciar la API.
+Todos los recursos guardan sus datos en MongoDB por medio de los modelos de Mongoose
+(`api/src/models`), como en los laboratorios 11 a 15. Los datos se conservan al reiniciar la API;
+para volver a los datos de prueba, se ejecuta otra vez `database/datos-iniciales.mongodb.js`.
 
 ## Primera iteración
 

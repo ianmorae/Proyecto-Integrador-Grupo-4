@@ -1,14 +1,14 @@
 // casasCertificadoras.controller.js: recibe las peticiones de /api/v1/casasCertificadoras y responde.
 const CasaCertificadora = require('../models/CasaCertificadora');
 const Certificacion = require('../models/Certificacion');
-const cursos = require('../data/cursos');
+const Curso = require('../models/Curso');
 
 // Compara nombres sin importar mayúsculas y minúsculas.
 const SIN_MAYUSCULAS = { locale: 'es', strength: 2 };
 
 // Indica si algún curso o certificación usa el código de la casa.
 async function casaEnUso(codigo) {
-  const enCursos = cursos.some((curso) => String(curso.casaCertificadora) === String(codigo));
+  const enCursos = await Curso.exists({ casaCertificadora: String(codigo) }) !== null;
   return enCursos || await Certificacion.exists({ casa: codigo }) !== null;
 }
 

@@ -199,8 +199,6 @@ db.cursos.insertMany([
     palabrasClave: '',
     metadata: '',
     fechaMetadata: '',
-    documentoWord: '',
-    documentoPdf: ''
   },
   {
     escuela: 'ESC-01',
@@ -239,8 +237,6 @@ db.cursos.insertMany([
     palabrasClave: '',
     metadata: '',
     fechaMetadata: '',
-    documentoWord: '',
-    documentoPdf: ''
   },
   {
     escuela: 'ESC-02',
@@ -279,8 +275,6 @@ db.cursos.insertMany([
     palabrasClave: '',
     metadata: '',
     fechaMetadata: '',
-    documentoWord: '',
-    documentoPdf: ''
   }
 ]);
 
