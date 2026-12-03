@@ -121,8 +121,9 @@ async function revisarFila(clave, catalogo, datos, vistos) {
   }
 
   // Las reglas de cada campo (por ejemplo, el nivel o el código entero) las revisa el esquema.
+  // Solo se validan las columnas del CSV: el código automático todavía no se ha asignado.
   try {
-    await new catalogo.modelo(datos).validate();
+    await new catalogo.modelo(datos).validate(catalogo.columnas);
   } catch (error) {
     const primerError = Object.values(error.errors || {})[0];
 
