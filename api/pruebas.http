@@ -1953,3 +1953,60 @@ Content-Type: application/json
     "contenido": "data:text/plain;base64,SG9sYQ=="
   }
 }
+
+### 257. Iniciar sesión como Administrador para las pruebas de importación CSV (HU-12)
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "admin@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### 258. CSV: temáticas con 10 filas, 2 sin nombre (CP-11). Deben cargarse 8 y rechazarse las filas 4 y 7
+POST {{api}}/importaciones/tematicas
+Content-Type: application/json
+
+{
+  "contenido": "nombre,descripcion\nBases de datos,Modelado y consultas\nInteligencia artificial,\n,Fila sin nombre\nComputación en la nube,\"Servicios, almacenamiento y redes\"\nDesarrollo móvil,Aplicaciones para teléfonos\n,Otra fila sin nombre\nDevOps,\nExperiencia de usuario,\nCalidad de software,\nCiencia de datos,"
+}
+
+### 259. CSV: importar el mismo archivo otra vez. Todas las filas se rechazan por nombre repetido
+POST {{api}}/importaciones/tematicas
+Content-Type: application/json
+
+{
+  "contenido": "nombre,descripcion\nBases de datos,Modelado y consultas"
+}
+
+### 260. CSV: faltan columnas, debe responder 400
+POST {{api}}/importaciones/metodologias
+Content-Type: application/json
+
+{
+  "contenido": "nombre\nAula invertida"
+}
+
+### 261. CSV: certificaciones con una casa que no existe y una válida
+POST {{api}}/importaciones/certificaciones
+Content-Type: application/json
+
+{
+  "contenido": "codigo,nombre,casa\nCER-90,Certificación de prueba,999\nCER-91,Certificación válida de prueba,10"
+}
+
+### 262. CSV: un catálogo que no se puede importar, debe responder 404
+POST {{api}}/importaciones/escuelas
+Content-Type: application/json
+
+{
+  "contenido": "codigo,nombre\nESC-09,Escuela"
+}
+
+### 263. CSV: sin contenido, debe responder 400
+POST {{api}}/importaciones/tematicas
+Content-Type: application/json
+
+{
+  "contenido": ""
+}

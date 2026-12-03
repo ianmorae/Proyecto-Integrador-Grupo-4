@@ -20,6 +20,7 @@ const areasSfiaRoutes = require('./routes/areasSfia.routes');
 const areasCfiaRoutes = require('./routes/areasCfia.routes');
 const nivelesComplejidadRoutes = require('./routes/nivelesComplejidad.routes');
 const sugerenciasRoutes = require('./routes/sugerencias.routes');
+const importacionesRoutes = require('./routes/importaciones.routes');
 const reportesRoutes = require('./routes/reportes.routes');
 const rutaNoEncontrada = require('./middlewares/rutaNoEncontrada');
 const manejarErrores = require('./middlewares/manejarErrores');
@@ -74,6 +75,7 @@ app.use('/api/v1/areasSfia', areasSfiaRoutes);
 app.use('/api/v1/areasCfia', areasCfiaRoutes);
 app.use('/api/v1/nivelesComplejidad', nivelesComplejidadRoutes);
 app.use('/api/v1/sugerencias', sugerenciasRoutes);
+app.use('/api/v1/importaciones', importacionesRoutes);
 app.use('/api/v1/reportes', reportesRoutes);
 
 // 5. Responde las URL que no existen y los errores. Van al final.
