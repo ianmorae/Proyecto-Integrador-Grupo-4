@@ -1807,7 +1807,7 @@ DELETE {{api}}/tematicas/{{listaTematicas.response.body.$[0]._id}}
 ### 234. Cerrar la sesión
 DELETE {{api}}/sesiones/actual
 
-### 226. Iniciar sesión como Administrador para las pruebas de Gemini (HU-21)
+### 235. Iniciar sesión como Administrador para las pruebas de Gemini (HU-21)
 POST {{api}}/sesiones/login
 Content-Type: application/json
 
@@ -1816,7 +1816,7 @@ Content-Type: application/json
   "contrasena": "Cenfo2026A"
 }
 
-### 227. Gemini: pedir una propuesta para la descripción corta
+### 236. Gemini: pedir una propuesta para la descripción corta
 POST {{api}}/sugerencias
 Content-Type: application/json
 
@@ -1826,7 +1826,7 @@ Content-Type: application/json
   "maximo": 250
 }
 
-### 228. Gemini: sin texto, debe responder 400 sin consultar a Gemini
+### 237. Gemini: sin texto, debe responder 400 sin consultar a Gemini
 POST {{api}}/sugerencias
 Content-Type: application/json
 
@@ -1835,5 +1835,5 @@ Content-Type: application/json
   "maximo": 250
 }
 
-### 229. Gemini: sin cuerpo, debe responder 400
+### 238. Gemini: sin cuerpo, debe responder 400
 POST {{api}}/sugerencias
