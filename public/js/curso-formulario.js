@@ -1,6 +1,8 @@
 let estadosCurso = ["Borrador", "En desarrollo", "Aprobado", "En producción", "Inactivo"];
 let modalidadesCurso = ["Virtual", "En vivo", "Presencial", "Híbrida"];
 let periodosCurso = ["I cuatrimestre", "II cuatrimestre", "III cuatrimestre"];
+// HU-16 y HU-18: identifica si se está creando o editando un curso.
+let cursoEnEdicion = null;
 
 // Certificaciones que respondió la API.
 let certificacionesCurso = [];
@@ -210,6 +212,30 @@ function valorCampo(id) {
   return document.getElementById(id).value.trim();
 }
 
+// HU-13 y HU-18: comprueba si el código ya pertenece a otro curso.
+// La API también realiza esta validación para evitar duplicados.
+async function codigoRepetido(codigo) {
+  if (codigo === "" || document.getElementById("codigoDc").checked) {
+    return false;
+  }
+
+  const cursos = await pedirApi("GET", "/cursos");
+
+  for (let i = 0; i < cursos.length; i++) {
+    const mismoCodigo =
+      String(cursos[i].codigo).toLowerCase() === codigo.toLowerCase();
+
+    const otroCurso =
+      !cursoEnEdicion || cursos[i]._id !== cursoEnEdicion._id;
+
+    if (mismoCodigo && otroCurso) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 function numeroCampo(id) {
   let valor = valorCampo(id);
 
@@ -284,31 +310,142 @@ function limpiarFormularioCurso() {
   actualizarContadores();
 }
 
-// Registra un curso mediante la API.
-async function registrarCurso(campos, estadoPorDefecto, texto) {
+// HU-16 y HU-18: carga los datos de un curso para continuar editándolo.
+async function cargarCursoParaEditar(id) {
+  try {
+    cursoEnEdicion = await pedirApi(
+      "GET",
+      "/cursos/" + encodeURIComponent(id)
+    );
+
+    const curso = cursoEnEdicion;
+
+    // Carga primero las carreras correspondientes a la escuela.
+    await cargarCarrerasCurso();
+
+    // Completa los campos del formulario.
+    for (let i = 0; i < camposCurso.length; i++) {
+      const idCampo = camposCurso[i];
+
+      if (idCampo === "documentoWord" ||
+          idCampo === "documentoPdf") {
+        continue;
+      }
+
+      const campo = document.getElementById(idCampo);
+
+      if (campo && curso[idCampo] !== undefined &&
+          curso[idCampo] !== null) {
+        campo.value = curso[idCampo];
+      }
+    }
+
+    document.getElementById("codigoDc").checked =
+      curso.codigoDc === true;
+
+    cambiarCodigoDc();
+
+    // Recupera la opción de e-commerce.
+    const ecommerce = document.querySelector(
+      'input[name="ecommerce"][value="' + curso.ecommerce + '"]'
+    );
+
+    if (ecommerce) {
+      ecommerce.checked = true;
+    }
+
+    // Recupera la certificación y la casa certificadora.
+    document.getElementById("casaCertificadora").value =
+      curso.casaCertificadora || "";
+
+    dibujarCertificacionesCurso();
+
+    document.getElementById("certificacion").value =
+      curso.certificacion || "";
+
+    cambiarCertificacion();
+
+    calcularTotalHoras();
+    actualizarContadores();
+
+    document.getElementById("nombreCursoTitulo").textContent =
+      "Editar curso";
+
+    document.getElementById("fechaModificacion").value =
+      curso.fechaModificacion || fechaDeHoy();
+
+    // Los documentos existentes se conservan si no se selecciona uno nuevo.
+    document.getElementById("documentoWord").required =
+      !curso.documentoWord || !curso.documentoWord.contenido;
+
+    document.getElementById("documentoPdf").required =
+      !curso.documentoPdf || !curso.documentoPdf.contenido;
+
+    // Desarrollo Curricular solo necesita guardar sus correcciones.
+    const sesion = obtenerSesion();
+
+    if (sesion && sesion.rol === "Desarrollo Curricular") {
+      document.getElementById("btnBorrador").classList.add("oculto");
+      document.querySelector('#formCurso button[type="submit"]').classList.add("oculto");
+    }
+
+  } catch (error) {
+    mostrarMensaje("mensajeCurso", error.message, "error");
+  }
+}
+
+
+// HU-16 y HU-18: registra, actualiza, guarda o envía un curso.
+async function registrarCurso(campos, modo) {
   ocultarMensaje("mensajeCurso");
 
-  // Los documentos elegidos se revisan siempre, también al guardar un borrador.
   let camposValidar = campos.slice();
-  let documentos = ["documentoWord", "documentoPdf"];
+
+  // Los documentos se validan al enviar y al guardar si se seleccionaron.
+  const documentos = ["documentoWord", "documentoPdf"];
 
   for (let i = 0; i < documentos.length; i++) {
-    let elegido = document.getElementById(documentos[i]).files.length > 0;
+    const id = documentos[i];
+    const campo = document.getElementById(id);
+    const elegido = campo.files.length > 0;
 
-    if (elegido && !camposValidar.includes(documentos[i])) {
-      camposValidar.push(documentos[i]);
+    const existente = cursoEnEdicion &&
+      cursoEnEdicion[id] &&
+      cursoEnEdicion[id].contenido;
+
+    if (modo === "enviar" && !existente && !elegido &&
+        !camposValidar.includes(id)) {
+      camposValidar.push(id);
+    }
+
+    if (elegido && !camposValidar.includes(id)) {
+      camposValidar.push(id);
     }
   }
 
-  // HU-15: si la descripción corta o la meta-descripción tienen texto, su límite se revisa
-  // también al guardar un borrador.
-  let descripciones = ["descripcionCorta", "metaDescripcion"];
+  // Los límites de las descripciones se revisan siempre que tengan texto.
+  const descripciones = ["descripcionCorta", "metaDescripcion"];
 
   for (let i = 0; i < descripciones.length; i++) {
-    let escrita = valorCampo(descripciones[i]) !== "";
+    const id = descripciones[i];
 
-    if (escrita && !camposValidar.includes(descripciones[i])) {
-      camposValidar.push(descripciones[i]);
+    if (valorCampo(id) !== "" && !camposValidar.includes(id)) {
+      camposValidar.push(id);
+    }
+  }
+
+  // Al editar, no se exige volver a seleccionar documentos ya guardados.
+  if (cursoEnEdicion) {
+    for (const id of documentos) {
+      const campo = document.getElementById(id);
+
+      if (cursoEnEdicion[id] &&
+          cursoEnEdicion[id].contenido &&
+          campo.files.length === 0) {
+        camposValidar = camposValidar.filter(function (elemento) {
+          return elemento !== id;
+        });
+      }
     }
   }
 
@@ -317,13 +454,66 @@ async function registrarCurso(campos, estadoPorDefecto, texto) {
   }
 
   try {
-    let curso = await crearCurso(estadoPorDefecto);
+    const codigo = valorCampo("codigo");
 
-    // Envía el curso al backend.
-    let resultado = await pedirApi("POST", "/cursos", curso);
+    // Comprueba el código antes de enviar los datos.
+    if (await codigoRepetido(codigo)) {
+      const campoCodigo = document.getElementById("codigo");
 
-    limpiarFormularioCurso();
-    mostrarMensaje("mensajeCurso", resultado.mensaje || texto, "valido");
+      mostrarError(campoCodigo, "El código ya existe en otro curso.");
+      campoCodigo.focus();
+      return;
+    }
+
+    let curso = await crearCurso("Borrador");
+
+    // No se envían documentos vacíos al editar.
+    if (!curso.documentoWord) {
+      delete curso.documentoWord;
+    }
+
+    if (!curso.documentoPdf) {
+      delete curso.documentoPdf;
+    }
+
+    let resultado;
+
+    // Si existe un curso seleccionado, se actualiza mediante PUT.
+    if (cursoEnEdicion) {
+      resultado = await pedirApi(
+        "PUT",
+        "/cursos/" + encodeURIComponent(cursoEnEdicion._id),
+        curso
+      );
+    } else {
+      // Si es nuevo, se registra mediante POST.
+      resultado = await pedirApi("POST", "/cursos", curso);
+      cursoEnEdicion = resultado.curso;
+    }
+
+    // HU-16: solamente después de guardar se envía a revisión.
+    if (modo === "enviar") {
+      await pedirApi(
+        "PATCH",
+        "/cursos/" + encodeURIComponent(cursoEnEdicion._id) +
+          "/enviar-revision",
+        {}
+      );
+
+      mostrarMensaje(
+        "mensajeCurso",
+        "El curso fue enviado a revisión correctamente.",
+        "valido"
+      );
+
+      return;
+    }
+
+    mostrarMensaje(
+      "mensajeCurso",
+      "Borrador guardado correctamente.",
+      "valido"
+    );
 
   } catch (error) {
     mostrarMensaje("mensajeCurso", error.message, "error");
@@ -335,28 +525,44 @@ async function registrarCurso(campos, estadoPorDefecto, texto) {
   });
 }
 
-
+// HU-16: envía el curso a revisión.
 async function enviarCurso(evento) {
   evento.preventDefault();
-  await registrarCurso(camposCurso, "Borrador", "Curso registrado correctamente.");
+  await registrarCurso(camposCurso, "enviar");
 }
 
+// HU-16: guarda el curso como borrador.
 async function guardarBorrador() {
-  await registrarCurso(camposBorrador, "Borrador", "Borrador guardado correctamente.");
+  await registrarCurso(camposBorrador, "borrador");
 }
 
-cargarListasCurso();
-limpiarFormularioCurso();
-agregarEventosBlur(camposCurso);
+// HU-16 y HU-18: inicializa el formulario.
+async function iniciarFormularioCurso() {
+  await cargarListasCurso();
 
-document.getElementById("formCurso").addEventListener("submit", enviarCurso);
-document.getElementById("btnBorrador").addEventListener("click", guardarBorrador);
-document.getElementById("escuela").addEventListener("change", cargarCarrerasCurso);
-document.getElementById("codigoDc").addEventListener("change", cambiarCodigoDc);
-document.getElementById("certificacion").addEventListener("change", cambiarCertificacion);
-document.getElementById("casaCertificadora").addEventListener("change", dibujarCertificacionesCurso);
-document.getElementById("horasClase").addEventListener("input", calcularTotalHoras);
-document.getElementById("horasExtraclase").addEventListener("input", calcularTotalHoras);
-document.getElementById("nombrePowerCampus").addEventListener("input", actualizarContadores);
-document.getElementById("descripcionCorta").addEventListener("input", actualizarContadores);
-document.getElementById("metaDescripcion").addEventListener("input", actualizarContadores);
+  limpiarFormularioCurso();
+
+  // Si existe un ID en la URL, se abre el curso para editarlo.
+  const parametros = new URLSearchParams(window.location.search);
+  const id = parametros.get("id");
+
+  if (id) {
+    await cargarCursoParaEditar(id);
+  }
+
+  agregarEventosBlur(camposCurso);
+
+  document.getElementById("formCurso").addEventListener("submit", enviarCurso);
+  document.getElementById("btnBorrador").addEventListener("click", guardarBorrador);
+  document.getElementById("escuela").addEventListener("change", cargarCarrerasCurso);
+  document.getElementById("codigoDc").addEventListener("change", cambiarCodigoDc);
+  document.getElementById("certificacion").addEventListener("change", cambiarCertificacion);
+  document.getElementById("casaCertificadora").addEventListener("change", dibujarCertificacionesCurso);
+  document.getElementById("horasClase").addEventListener("input", calcularTotalHoras);
+  document.getElementById("horasExtraclase").addEventListener("input", calcularTotalHoras);
+  document.getElementById("nombrePowerCampus").addEventListener("input", actualizarContadores);
+  document.getElementById("descripcionCorta").addEventListener("input", actualizarContadores);
+  document.getElementById("metaDescripcion").addEventListener("input", actualizarContadores);
+}
+
+iniciarFormularioCurso();
