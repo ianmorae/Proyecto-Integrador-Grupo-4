@@ -22,6 +22,7 @@ async function cargarCursoDetalle() {
     mostrarDocumentos();
     mostrarEstadoCurso();
     configurarCambioEstado();
+    configurarAccionesRevision();
 
   } catch (error) {
     mostrarMensaje("mensajeDetalle", error.message, "error");
@@ -259,6 +260,107 @@ function configurarMensajeCambioEstado() {
   } else {
     mensaje.textContent =
       "¿Está seguro de que desea pasar este curso a Activo?";
+  }
+}
+
+
+// HU-19: configura los botones según el rol y el estado del curso.
+function configurarAccionesRevision() {
+  const sesion = obtenerSesion();
+
+  const autorizado = sesion &&
+    (
+      sesion.rol === "Desarrollo Curricular" ||
+      sesion.rol === "Administrador"
+    );
+
+  const botonAprobar = document.getElementById("btnAprobarCurso");
+  const botonPublicar = document.getElementById("btnPublicarCurso");
+
+  // Solo se puede aprobar un curso En desarrollo.
+  if (!autorizado || cursoActual.estado !== "En desarrollo") {
+    botonAprobar.classList.add("oculto");
+  } else {
+    botonAprobar.classList.remove("oculto");
+
+    document.getElementById("btnConfirmarAprobacion")
+      .addEventListener("click", aprobarCurso);
+  }
+
+  // Solo se puede publicar un curso Aprobado.
+  if (!autorizado || cursoActual.estado !== "Aprobado") {
+    botonPublicar.classList.add("oculto");
+  } else {
+    botonPublicar.classList.remove("oculto");
+
+    document.getElementById("btnConfirmarPublicacion")
+      .addEventListener("click", publicarCurso);
+  }
+}
+
+// HU-19: solicita la aprobación del curso.
+async function aprobarCurso() {
+  try {
+    await pedirApi(
+      "PATCH",
+      "/cursos/" + encodeURIComponent(cursoActual._id) + "/aprobar",
+      {}
+    );
+
+    cursoActual = await pedirApi(
+      "GET",
+      "/cursos/" + encodeURIComponent(cursoActual._id)
+    );
+
+    bootstrap.Modal.getInstance(
+      document.getElementById("modalAprobar")
+    ).hide();
+
+    mostrarDatosCurso();
+    mostrarEstadoCurso();
+    configurarAccionesRevision();
+
+    mostrarMensaje(
+      "mensajeDetalle",
+      "El curso fue aprobado correctamente.",
+      "valido"
+    );
+
+  } catch (error) {
+    mostrarMensaje("mensajeDetalle", error.message, "error");
+  }
+}
+
+// HU-19: solicita la publicación del curso aprobado.
+async function publicarCurso() {
+  try {
+    await pedirApi(
+      "PATCH",
+      "/cursos/" + encodeURIComponent(cursoActual._id) + "/publicar",
+      {}
+    );
+
+    cursoActual = await pedirApi(
+      "GET",
+      "/cursos/" + encodeURIComponent(cursoActual._id)
+    );
+
+    bootstrap.Modal.getInstance(
+      document.getElementById("modalPublicar")
+    ).hide();
+
+    mostrarDatosCurso();
+    mostrarEstadoCurso();
+    configurarAccionesRevision();
+
+    mostrarMensaje(
+      "mensajeDetalle",
+      "El curso fue publicado correctamente.",
+      "valido"
+    );
+
+  } catch (error) {
+    mostrarMensaje("mensajeDetalle", error.message, "error");
   }
 }
 
