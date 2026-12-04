@@ -573,7 +573,7 @@ async function crear(req, res) {
     nombrePowerCampus: nombrePowerCampus ? nombrePowerCampus.trim() : '',
     ecommerce,
     periodo,
-    estado: estado || 'Borrador',
+    estado: 'Borrador',
     areaSfia,
     areaCfia,
     tematica,

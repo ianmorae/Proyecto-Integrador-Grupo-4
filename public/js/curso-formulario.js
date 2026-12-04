@@ -385,7 +385,8 @@ async function cargarCursoParaEditar(id) {
     const sesion = obtenerSesion();
 
     if (sesion && sesion.rol === "Desarrollo Curricular") {
-      document.getElementById("btnBorrador").classList.add("oculto");
+      document.getElementById("btnBorrador").textContent =
+       "Guardar cambios";
       document.querySelector('#formCurso button[type="submit"]').classList.add("oculto");
     }
 
