@@ -1,5 +1,6 @@
 // cursos.controller.js: recibe las peticiones de /api/v1/cursos y responde.
 const Curso = require('../models/Curso');
+const mongoose = require('mongoose');
 const Escuela = require('../models/Escuela');
 const Carrera = require('../models/Carrera');
 const Certificacion = require('../models/Certificacion');
@@ -168,6 +169,37 @@ async function validar(datos) {
   return null;
 }
 
+// HU-16: revisa que el curso tenga todos los campos
+// obligatorios antes de enviarlo a revisión.
+function validarCursoCompleto(datos) {
+  const camposObligatorios = ['escuela', 'nombreOficial', 'nombrePowerCampus', 'periodo', 'ecommerce', 'tematica', 'creditos',
+    'horasClase', 'horasExtraclase','modalidad', 'nivel', 'metodologia', 'requisitosIndispensables', 'programa', 'moneda',
+    'certificacion', 'competencia', 'capacidades', 'descripcionCorta', 'metaDescripcion', 'descripcionLarga', 'perfilIngreso',
+    'perfilSalida', 'palabrasClave', 'metadata'];
+
+  if (!datos.codigoDc && (!datos.codigo || datos.codigo.trim() === '')) {
+    return 'Falta el código del curso.';
+  }
+
+  for (const campo of camposObligatorios) {
+    if (datos[campo] === undefined ||
+        datos[campo] === null ||
+        String(datos[campo]).trim() === '') {
+      return 'Falta completar el campo: ' + campo;
+    }
+  }
+
+  if (!datos.documentoWord || !datos.documentoWord.contenido) {
+    return 'Debes adjuntar el documento Word.';
+  }
+
+  if (!datos.documentoPdf || !datos.documentoPdf.contenido) {
+    return 'Debes adjuntar el documento PDF.';
+  }
+
+  return null;
+}
+
 // Devuelve la fecha de hoy con el formato AAAA-MM-DD.
 function fechaDeHoy() {
   const hoy = new Date();
@@ -227,6 +259,260 @@ async function obtener(req, res) {
 
   res.json(curso);
 }
+
+
+// HU-18: muestra los cursos que están pendientes de revisión.
+async function listarPendientes(req, res) {
+  const cursos = await Curso.find({
+    estado: 'En desarrollo'
+  })
+    .select(SIN_CONTENIDO)
+    .sort({ _id: 1 });
+
+  res.json(cursos);
+}
+
+
+// HU-18: permite editar un curso durante su revisión.
+async function actualizar(req, res) {
+  const datos = req.body || {};
+
+  if (!Object.keys(datos).length) {
+    return res.status(400).json({
+      mensaje: 'Debes enviar los datos del curso.'
+    });
+  }
+
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({
+      mensaje: 'El identificador del curso no es válido.'
+    });
+  }
+
+  const curso = await Curso.findById(req.params.id);
+
+  if (!curso) {
+    return res.status(404).json({
+      mensaje: 'El curso no existe.'
+    });
+  }
+
+  const usuario = req.session.usuario;
+
+  // El Director solamente puede editar sus propios borradores.
+  if (usuario.rol === 'Director de Escuela') {
+    const propias = await escuelasDelDirector(usuario);
+
+    if (!propias.includes(curso.escuela)) {
+      return res.status(403).json({
+        mensaje: 'No puedes editar cursos de otra escuela.'
+      });
+    }
+
+    if (curso.estado !== 'Borrador') {
+      return res.status(403).json({
+        mensaje: 'Solo puedes editar cursos en estado Borrador.'
+      });
+    }
+  }
+
+  // Desarrollo Curricular solamente edita cursos en revisión.
+  if (usuario.rol === 'Desarrollo Curricular' &&
+      curso.estado !== 'En desarrollo') {
+    return res.status(400).json({
+      mensaje: 'El curso no está pendiente de revisión.'
+    });
+  }
+
+  // No se permite cambiar el estado mediante esta ruta.
+  const datosActualizados = { ...datos };
+  delete datosActualizados._id;
+  delete datosActualizados.estado;
+  delete datosActualizados.aprobadoPor;
+  delete datosActualizados.fechaAprobacion;
+
+  const combinado = {
+    ...curso.toObject(),
+    ...datosActualizados
+  };
+
+  const error = await validar(combinado);
+
+  if (error) {
+    return res.status(400).json({ mensaje: error });
+  }
+
+  const codigo = combinado.codigoDc ? '' : combinado.codigo.trim();
+
+  if (codigo !== '') {
+    const repetido = await Curso.findOne({
+      codigo,
+      _id: { $ne: curso._id }
+    }).collation(SIN_MAYUSCULAS);
+
+    if (repetido) {
+      return res.status(409).json({
+        mensaje: 'El código ya existe en otro curso.'
+      });
+    }
+  }
+
+  // Actualiza únicamente los datos recibidos.
+  curso.set(datosActualizados);
+
+  curso.codigo = codigo;
+  curso.fechaModificacion = fechaDeHoy();
+
+  // El total de horas se calcula en el servidor.
+  if (!estaVacio(combinado.horasClase) &&
+      !estaVacio(combinado.horasExtraclase)) {
+    curso.totalHoras =
+      Number(combinado.horasClase) +
+      Number(combinado.horasExtraclase);
+  }
+
+  await curso.save();
+
+  res.json({
+    mensaje: 'Curso actualizado correctamente.',
+    curso
+  });
+}
+
+
+// HU-16: cambia el estado de Borrador a En desarrollo.
+async function enviarRevision(req, res) {
+  const curso = await Curso.findById(req.params.id);
+
+  if (!curso) {
+    return res.status(404).json({
+      mensaje: 'El curso no existe.'
+    });
+  }
+
+  const usuario = req.session.usuario;
+
+  if (usuario.rol === 'Director de Escuela') {
+    const propias = await escuelasDelDirector(usuario);
+
+    if (!propias.includes(curso.escuela)) {
+      return res.status(403).json({
+        mensaje: 'No puedes enviar cursos de otra escuela.'
+      });
+    }
+  }
+
+  if (curso.estado !== 'Borrador') {
+    return res.status(400).json({
+      mensaje: 'Solamente se pueden enviar borradores a revisión.'
+    });
+  }
+
+  const errorValidacion = await validar(curso.toObject());
+
+  if (errorValidacion) {
+    return res.status(400).json({
+      mensaje: errorValidacion
+    });
+  }
+
+  const errorCompleto = validarCursoCompleto(curso);
+
+  if (errorCompleto) {
+    return res.status(400).json({
+      mensaje: errorCompleto
+    });
+  }
+
+  curso.estado = 'En desarrollo';
+  curso.fechaModificacion = fechaDeHoy();
+
+  await curso.save();
+
+  res.json({
+    mensaje: 'El curso fue enviado a revisión correctamente.',
+    curso
+  });
+}
+
+// HU-19: Desarrollo Curricular aprueba un curso.
+async function aprobar(req, res) {
+  const curso = await Curso.findById(req.params.id);
+
+  if (!curso) {
+    return res.status(404).json({
+      mensaje: 'El curso no existe.'
+    });
+  }
+
+  if (curso.estado !== 'En desarrollo') {
+    return res.status(400).json({
+      mensaje: 'Solamente se pueden aprobar cursos en revisión.'
+    });
+  }
+
+  // Para aprobar debe existir un código asignado.
+  if (!curso.codigo || curso.codigo.trim() === '') {
+    return res.status(400).json({
+      mensaje: 'Debes asignar el código antes de aprobar el curso.'
+    });
+  }
+
+  const repetido = await Curso.findOne({
+    codigo: curso.codigo,
+    _id: { $ne: curso._id }
+  }).collation(SIN_MAYUSCULAS);
+
+  if (repetido) {
+    return res.status(409).json({
+      mensaje: 'El código ya existe en otro curso.'
+    });
+  }
+
+  const usuario = req.session.usuario;
+
+  curso.estado = 'Aprobado';
+  curso.aprobadoPor =
+    usuario.correo || usuario.correoInstitucional || 'Desarrollo Curricular';
+  curso.fechaAprobacion = fechaDeHoy();
+  curso.fechaModificacion = fechaDeHoy();
+
+  await curso.save();
+
+  res.json({
+    mensaje: 'El curso fue aprobado correctamente.',
+    curso
+  });
+}
+
+
+// HU-19: publica únicamente los cursos aprobados.
+async function publicar(req, res) {
+  const curso = await Curso.findById(req.params.id);
+
+  if (!curso) {
+    return res.status(404).json({
+      mensaje: 'El curso no existe.'
+    });
+  }
+
+  if (curso.estado !== 'Aprobado') {
+    return res.status(400).json({
+      mensaje: 'No se puede publicar un curso que no esté aprobado.'
+    });
+  }
+
+  curso.estado = 'En producción';
+  curso.fechaModificacion = fechaDeHoy();
+
+  await curso.save();
+
+  res.json({
+    mensaje: 'El curso fue publicado correctamente.',
+    curso
+  });
+}
+
 
 // POST /api/v1/cursos
 async function crear(req, res) {
@@ -381,4 +667,4 @@ async function cambiarEstado(req, res) {
   });
 }
 
-module.exports = {listar, obtener, crear, cambiarEstado};
+module.exports = {listar, obtener, crear, actualizar, listarPendientes, enviarRevision, aprobar, publicar, cambiarEstado};
