@@ -54,7 +54,11 @@ const cursoSchema = new mongoose.Schema(
     metadata: textoOpcional,
     fechaMetadata: textoOpcional,
     documentoWord: { type: documentoSchema, default: undefined },
-    documentoPdf: { type: documentoSchema, default: undefined }
+    documentoPdf: { type: documentoSchema, default: undefined },
+
+    // HU-19: información de la aprobación del curso.
+    aprobadoPor: textoOpcional,
+    fechaAprobacion: textoOpcional
   },
   { timestamps: true }
 );
