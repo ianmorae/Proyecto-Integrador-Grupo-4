@@ -557,3 +557,22 @@ input[type="search"].form-control {
 .cargando-idioma body {
   visibility: hidden;
 }
+
+/* ===== Campana de notificaciones · Paulo Solano (HU-17) ===== */
+/* La crea notificaciones.js dentro del encabezado. */
+.lista-notificaciones {
+  width: 340px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.lista-notificaciones .notificacion {
+  white-space: normal;
+  border-top: 1px solid var(--gris-deshabilitado);
+  padding: 8px 16px;
+}
+
+.lista-notificaciones .notificacion.no-leida {
+  background-color: var(--fondo-valido);
+  font-weight: bold;
+}
