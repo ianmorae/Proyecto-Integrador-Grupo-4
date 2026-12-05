@@ -2,6 +2,7 @@
 const Notificacion = require('../models/Notificacion');
 const Usuario = require('../models/Usuario');
 const Escuela = require('../models/Escuela');
+const { enviarCorreo } = require('./correo');
 
 // Guarda una notificación para cada correo recibido.
 async function guardar(correos, mensaje, curso) {
@@ -18,6 +19,11 @@ async function guardar(correos, mensaje, curso) {
       curso: String(curso._id)
     }))
   );
+
+  // Lab 17/18: también se envía por correo. No se espera para no hacer lenta la respuesta.
+  enviarCorreo(mensaje, curso).catch((error) => {
+    console.error('No se pudo enviar el correo:', error.message);
+  });
 }
 
 // Notifica a todos los usuarios activos que tienen el rol indicado.
