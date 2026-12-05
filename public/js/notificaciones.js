@@ -23,7 +23,7 @@ function crearCampana() {
     '</svg>' +
     '<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger oculto" id="contadorNotificaciones"></span>' +
     '</button>' +
-    '<div class="dropdown-menu dropdown-menu-end lista-notificaciones">' +
+    '<div class="dropdown-menu dropdown-menu-end lista-notificaciones" data-bs-theme="light">' +
     '<div class="d-flex justify-content-between align-items-center px-3 py-2">' +
     '<strong data-i18n="notificaciones.titulo">Notificaciones</strong>' +
     '<button type="button" class="btn btn-link btn-sm p-0" id="btnLeerTodas" data-i18n="notificaciones.marcar_todas">Marcar todas como leídas</button>' +
