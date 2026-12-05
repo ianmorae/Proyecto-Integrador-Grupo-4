@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Catálogos | Sistema de Gestión Curricular</title>
+  <title data-i18n="catalogos.titulo_pagina">Catálogos | Sistema de Gestión Curricular</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="../css/styles.css">
 </head>
@@ -14,49 +14,49 @@
     <nav class="menu-lateral" id="menu"></nav>
 
     <main class="contenido">
-      <h1>Catálogos</h1>
-      <p class="texto-ayuda">Clasificaciones que usa el formulario del curso</p>
+      <h1 data-i18n="catalogos.catalogos">Catálogos</h1>
+      <p class="texto-ayuda" data-i18n="catalogos.clasificaciones_que_usa_el_formulario">Clasificaciones que usa el formulario del curso</p>
 
       <!-- HU-12: importar muchos registros de un catálogo desde un archivo CSV. -->
       <form id="formCsv" class="card card-body mt-3" novalidate>
-        <h2>Importar desde CSV</h2>
+        <h2 data-i18n="catalogos.importar_desde_csv">Importar desde CSV</h2>
 
         <div class="row align-items-start">
           <div class="col-md-4 mb-3">
-            <label for="catalogoCsv" class="form-label">Catálogo</label>
+            <label for="catalogoCsv" class="form-label" data-i18n="catalogos.catalogo">Catálogo</label>
             <select id="catalogoCsv" class="form-select">
-              <option value="tematicas">Temáticas</option>
-              <option value="metodologias">Metodologías</option>
-              <option value="areasSfia">Área SFIA</option>
-              <option value="areasCfia">Área CFIA</option>
-              <option value="nivelesComplejidad">Nivel de complejidad</option>
-              <option value="casasCertificadoras">Casas certificadoras</option>
-              <option value="certificaciones">Certificaciones</option>
+              <option value="tematicas" data-i18n="catalogos.tematicas">Temáticas</option>
+              <option value="metodologias" data-i18n="catalogos.metodologias">Metodologías</option>
+              <option value="areasSfia" data-i18n="comun.area_sfia">Área SFIA</option>
+              <option value="areasCfia" data-i18n="comun.area_cfia">Área CFIA</option>
+              <option value="nivelesComplejidad" data-i18n="catalogos.nivel_de_complejidad">Nivel de complejidad</option>
+              <option value="casasCertificadoras" data-i18n="catalogos.casas_certificadoras">Casas certificadoras</option>
+              <option value="certificaciones" data-i18n="catalogos.certificaciones">Certificaciones</option>
             </select>
           </div>
 
           <div class="col-md-5 mb-3">
-            <label for="archivoCsv" class="form-label">Archivo .csv</label>
+            <label for="archivoCsv" class="form-label" data-i18n="catalogos.archivo_csv">Archivo .csv</label>
             <input type="file" id="archivoCsv" class="form-control" accept=".csv">
-            <small class="texto-ayuda">La primera línea debe ser: <code id="columnasCsv"></code></small>
+            <small class="texto-ayuda"><span data-i18n="catalogos.la_primera_linea_debe_ser">La primera línea debe ser:</span> <code id="columnasCsv"></code></small>
             <small class="mensaje-error"></small>
           </div>
 
           <div class="col-md-3 mb-3 boton-importar-csv">
-            <button type="submit" id="btnImportarCsv" class="btn btn-primary w-100">Importar</button>
+            <button type="submit" id="btnImportarCsv" class="btn btn-primary w-100" data-i18n="catalogos.importar">Importar</button>
           </div>
         </div>
 
         <p id="mensajeCsv" class="mensaje-general oculto" role="alert"></p>
 
         <div id="rechazadasCsv" class="oculto">
-          <h3 class="fs-6 mt-2">Filas rechazadas (no se guardaron)</h3>
+          <h3 class="fs-6 mt-2" data-i18n="catalogos.filas_rechazadas_no_se_guardaron">Filas rechazadas (no se guardaron)</h3>
           <div class="table-responsive">
             <table class="table table-sm tabla-datos">
               <thead>
                 <tr>
-                  <th scope="col">Fila</th>
-                  <th scope="col">Motivo</th>
+                  <th scope="col" data-i18n="catalogos.fila">Fila</th>
+                  <th scope="col" data-i18n="catalogos.motivo">Motivo</th>
                 </tr>
               </thead>
               <tbody id="tablaRechazadasCsv"></tbody>
@@ -67,34 +67,34 @@
 
       <ul class="nav nav-tabs pestanas mt-3">
         <li class="nav-item">
-          <button type="button" class="nav-link active pestana-activa" data-panel="panelEscuelas">Escuelas</button>
+          <button type="button" class="nav-link active pestana-activa" data-panel="panelEscuelas" data-i18n="catalogos.escuelas">Escuelas</button>
         </li>
         <li class="nav-item">
-          <button type="button" id="pestanaCarreras" class="nav-link" data-panel="panelCarreras">Carreras</button>
+          <button type="button" id="pestanaCarreras" class="nav-link" data-panel="panelCarreras" data-i18n="catalogos.carreras">Carreras</button>
         </li>
         <li class="nav-item">
-          <button type="button" class="nav-link" data-panel="panelCasas">Casas certificadoras</button>
+          <button type="button" class="nav-link" data-panel="panelCasas" data-i18n="catalogos.casas_certificadoras">Casas certificadoras</button>
         </li>
         <li class="nav-item">
-          <button type="button" class="nav-link" data-panel="panelMonedas">Monedas</button>
+          <button type="button" class="nav-link" data-panel="panelMonedas" data-i18n="catalogos.monedas">Monedas</button>
         </li>
         <li class="nav-item">
-          <button type="button" class="nav-link" data-panel="panelSfia">Área SFIA</button>
+          <button type="button" class="nav-link" data-panel="panelSfia" data-i18n="comun.area_sfia">Área SFIA</button>
         </li>
         <li class="nav-item">
-          <button type="button" class="nav-link" data-panel="panelCfia">Área CFIA</button>
+          <button type="button" class="nav-link" data-panel="panelCfia" data-i18n="comun.area_cfia">Área CFIA</button>
         </li>
         <li class="nav-item">
-          <button type="button" class="nav-link" data-panel="panelTematicas">Temáticas</button>
+          <button type="button" class="nav-link" data-panel="panelTematicas" data-i18n="catalogos.tematicas">Temáticas</button>
         </li>
         <li class="nav-item">
-          <button type="button" class="nav-link" data-panel="panelMetodologias">Metodologías</button>
+          <button type="button" class="nav-link" data-panel="panelMetodologias" data-i18n="catalogos.metodologias">Metodologías</button>
         </li>
         <li class="nav-item">
-          <button type="button" class="nav-link" data-panel="panelCertificaciones">Certificaciones</button>
+          <button type="button" class="nav-link" data-panel="panelCertificaciones" data-i18n="catalogos.certificaciones">Certificaciones</button>
         </li>
         <li class="nav-item">
-          <button type="button" class="nav-link" data-panel="panelNiveles">Nivel de complejidad</button>
+          <button type="button" class="nav-link" data-panel="panelNiveles" data-i18n="catalogos.nivel_de_complejidad">Nivel de complejidad</button>
         </li>
       </ul>
 
@@ -112,14 +112,14 @@
           <div class="row">
             <div class="col-md-6 mb-3">
               <!-- Campo para ingresar el código de la escuela. -->
-              <label for="codigoEscuela" class="form-label">Código *</label>
+              <label for="codigoEscuela" class="form-label" data-i18n="catalogos.codigo_obligatorio">Código *</label>
               <input type="text" id="codigoEscuela" class="form-control" placeholder="ESC-01" required>
               <small class="mensaje-error"></small>
             </div>
 
             <div class="col-md-6 mb-3">
               <!-- Campo para ingresar el nombre de la escuela -->
-              <label for="nombreEscuela" class="form-label">Nombre *</label>
+              <label for="nombreEscuela" class="form-label" data-i18n="comun.nombre_obligatorio">Nombre *</label>
               <input type="text" id="nombreEscuela" class="form-control" required>
               <small class="mensaje-error"></small>
             </div>
@@ -127,20 +127,20 @@
 
           <div class="mb-3">
             <!-- Lista para seleccionar al director de la escuela. -->
-            <label for="directorEscuela" class="form-label">Director de Escuela *</label>
+            <label for="directorEscuela" class="form-label" data-i18n="catalogos.director_de_escuela_obligatorio">Director de Escuela *</label>
             <select id="directorEscuela" class="form-select" required>
-              <option value="">Seleccione...</option>
+              <option value="" data-i18n="comun.seleccione">Seleccione...</option>
             </select>
 
             <!-- Indica dónde debe registrarse previamente el director -->
-            <small class="texto-ayuda">Se registra primero en Usuarios con el rol Director de Escuela.</small>
+            <small class="texto-ayuda" data-i18n="catalogos.se_registra_primero_en_usuarios">Se registra primero en Usuarios con el rol Director de Escuela.</small>
             <small class="mensaje-error"></small>
           </div>
 
           <div class="d-flex flex-wrap gap-2">
             <!-- Botón para guardar la información de la escuela -->
-            <button type="submit" class="btn btn-primary">Guardar</button>
-            <button type="button" id="btnCancelarEscuela" class="btn btn-outline-primary oculto">Cancelar</button>
+            <button type="submit" class="btn btn-primary" data-i18n="comun.guardar">Guardar</button>
+            <button type="button" id="btnCancelarEscuela" class="btn btn-outline-primary oculto" data-i18n="comun.cancelar">Cancelar</button>
           </div>
 
           <!-- Mensaje para mostrar el resultado del registro -->
@@ -149,11 +149,11 @@
         </form>
 
         <!-- Título de la lista de escuelas registradas -->
-        <h2>Escuelas registradas</h2>
+        <h2 data-i18n="catalogos.escuelas_registradas">Escuelas registradas</h2>
 
         <!-- Campo para buscar escuelas por código o nombre -->
         <div class="mb-3">
-          <label for="buscarEscuela" class="form-label">Buscar por código o nombre</label>
+          <label for="buscarEscuela" class="form-label" data-i18n="catalogos.buscar_por_codigo_o_nombre">Buscar por código o nombre</label>
           <input type="search" id="buscarEscuela" class="form-control">
         </div>
 
@@ -164,10 +164,10 @@
             <!-- Encabezados de las columnas. -->
             <thead>
               <tr>
-                <th scope="col">Código</th>
-                <th scope="col">Nombre</th>
-                <th scope="col">Director de Escuela</th>
-                <th scope="col">Acciones</th>
+                <th scope="col" data-i18n="comun.codigo">Código</th>
+                <th scope="col" data-i18n="comun.nombre">Nombre</th>
+                <th scope="col" data-i18n="catalogos.director_de_escuela">Director de Escuela</th>
+                <th scope="col" data-i18n="comun.acciones">Acciones</th>
               </tr>
             </thead>
 
@@ -177,10 +177,10 @@
         </div>
 
         <!-- Mensaje que se muestra cuando no hay escuelas registradas. -->
-        <p id="sinEscuelas" class="texto-ayuda">Todavía no hay escuelas registradas.</p>
+        <p id="sinEscuelas" class="texto-ayuda" data-i18n="catalogos.todavia_no_hay_escuelas_registradas">Todavía no hay escuelas registradas.</p>
 
         <!-- Mensaje que se muestra cuando la búsqueda no encuentra escuelas. -->
-        <p id="sinResultadosEscuelas" class="texto-ayuda oculto">No se encontraron resultados.</p>
+        <p id="sinResultadosEscuelas" class="texto-ayuda oculto" data-i18n="comun.no_se_encontraron_resultados">No se encontraron resultados.</p>
 
 
       </section>
@@ -191,55 +191,55 @@
 
           <div class="row">
             <div class="col-md-6 mb-3">
-              <label for="codigoCarrera" class="form-label">Código *</label>
+              <label for="codigoCarrera" class="form-label" data-i18n="catalogos.codigo_obligatorio">Código *</label>
               <input type="text" id="codigoCarrera" class="form-control" placeholder="CAR-01" required>
               <small class="mensaje-error"></small>
             </div>
 
             <div class="col-md-6 mb-3">
-              <label for="nombreCarrera" class="form-label">Nombre *</label>
+              <label for="nombreCarrera" class="form-label" data-i18n="comun.nombre_obligatorio">Nombre *</label>
               <input type="text" id="nombreCarrera" class="form-control" required>
               <small class="mensaje-error"></small>
             </div>
           </div>
 
           <div class="mb-3">
-            <label for="escuelaCarrera" class="form-label">Escuela *</label>
+            <label for="escuelaCarrera" class="form-label" data-i18n="comun.escuela_obligatorio">Escuela *</label>
             <select id="escuelaCarrera" class="form-select" required>
-              <option value="">Seleccione...</option>
+              <option value="" data-i18n="comun.seleccione">Seleccione...</option>
             </select>
-            <small id="sinEscuelasCarrera" class="texto-ayuda oculto">Primero registra una escuela en la pestaña Escuelas.</small>
+            <small id="sinEscuelasCarrera" class="texto-ayuda oculto" data-i18n="catalogos.primero_registra_una_escuela_en">Primero registra una escuela en la pestaña Escuelas.</small>
             <small class="mensaje-error"></small>
           </div>
 
           <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary">Guardar</button>
-            <button type="button" id="btnCancelarCarrera" class="btn btn-outline-primary oculto">Cancelar</button>
+            <button type="submit" class="btn btn-primary" data-i18n="comun.guardar">Guardar</button>
+            <button type="button" id="btnCancelarCarrera" class="btn btn-outline-primary oculto" data-i18n="comun.cancelar">Cancelar</button>
           </div>
 
           <p id="mensajeCarrera" class="mensaje-general oculto"></p>
         </form>
 
-        <h2>Carreras registradas</h2>
+        <h2 data-i18n="catalogos.carreras_registradas">Carreras registradas</h2>
         <div class="mb-3">
-          <label for="buscarCarrera" class="form-label">Buscar por código, nombre o escuela</label>
+          <label for="buscarCarrera" class="form-label" data-i18n="catalogos.buscar_por_codigo_nombre_o">Buscar por código, nombre o escuela</label>
           <input type="search" id="buscarCarrera" class="form-control">
         </div>
         <div class="table-responsive">
           <table class="table table-hover align-middle">
             <thead>
               <tr>
-                <th scope="col">Código</th>
-                <th scope="col">Nombre</th>
-                <th scope="col">Escuela</th>
-                <th scope="col">Acciones</th>
+                <th scope="col" data-i18n="comun.codigo">Código</th>
+                <th scope="col" data-i18n="comun.nombre">Nombre</th>
+                <th scope="col" data-i18n="comun.escuela">Escuela</th>
+                <th scope="col" data-i18n="comun.acciones">Acciones</th>
               </tr>
             </thead>
             <tbody id="tablaCarreras"></tbody>
           </table>
         </div>
-        <p id="sinCarreras" class="texto-ayuda">Todavía no hay carreras registradas.</p>
-        <p id="sinResultadosCarreras" class="texto-ayuda oculto">No se encontraron resultados.</p>
+        <p id="sinCarreras" class="texto-ayuda" data-i18n="catalogos.todavia_no_hay_carreras_registradas">Todavía no hay carreras registradas.</p>
+        <p id="sinResultadosCarreras" class="texto-ayuda oculto" data-i18n="comun.no_se_encontraron_resultados">No se encontraron resultados.</p>
       </section>
 
       <!-- Panel para gestionar las casas certificadoras -->
@@ -249,55 +249,55 @@
 
           <div class="row">
             <div class="col-md-6 mb-3">
-              <label for="codigoCasa" class="form-label">Código *</label>
+              <label for="codigoCasa" class="form-label" data-i18n="catalogos.codigo_obligatorio">Código *</label>
               <input type="number" id="codigoCasa" class="form-control" min="1" step="1" placeholder="1" required>
               <small class="mensaje-error"></small>
             </div>
 
             <div class="col-md-6 mb-3">
-              <label for="nombreCasa" class="form-label">Nombre *</label>
+              <label for="nombreCasa" class="form-label" data-i18n="comun.nombre_obligatorio">Nombre *</label>
               <input type="text" id="nombreCasa" class="form-control" required>
               <small class="mensaje-error"></small>
             </div>
           </div>
 
           <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary">Guardar</button>
-            <button type="button" id="btnCancelarCasa" class="btn btn-outline-primary oculto">Cancelar</button>
+            <button type="submit" class="btn btn-primary" data-i18n="comun.guardar">Guardar</button>
+            <button type="button" id="btnCancelarCasa" class="btn btn-outline-primary oculto" data-i18n="comun.cancelar">Cancelar</button>
           </div>
 
           <p id="mensajeCasa" class="mensaje-general valido oculto"></p>
         </form>
 
-        <h2>Casas certificadoras registradas</h2>
+        <h2 data-i18n="catalogos.casas_certificadoras_registradas">Casas certificadoras registradas</h2>
         <div class="mb-3">
-          <label for="buscarCasa" class="form-label">Buscar por código o nombre</label>
+          <label for="buscarCasa" class="form-label" data-i18n="catalogos.buscar_por_codigo_o_nombre">Buscar por código o nombre</label>
           <input type="search" id="buscarCasa" class="form-control">
         </div>
         <div class="table-responsive">
           <table class="table table-hover align-middle">
             <thead>
               <tr>
-                <th scope="col">Código</th>
-                <th scope="col">Nombre</th>
-                <th scope="col">Acciones</th>
+                <th scope="col" data-i18n="comun.codigo">Código</th>
+                <th scope="col" data-i18n="comun.nombre">Nombre</th>
+                <th scope="col" data-i18n="comun.acciones">Acciones</th>
               </tr>
             </thead>
             <tbody id="tablaCasas"></tbody>
           </table>
         </div>
-        <p id="sinCasas" class="texto-ayuda">Todavía no hay casas certificadoras registradas.</p>
-        <p id="sinResultadosCasas" class="texto-ayuda oculto">No se encontraron resultados.</p>
+        <p id="sinCasas" class="texto-ayuda" data-i18n="catalogos.todavia_no_hay_casas_certificadoras">Todavía no hay casas certificadoras registradas.</p>
+        <p id="sinResultadosCasas" class="texto-ayuda oculto" data-i18n="comun.no_se_encontraron_resultados">No se encontraron resultados.</p>
       </section>
 
       <section id="panelMonedas" class="panel-catalogo oculto">
-        <h2>Monedas disponibles</h2>
-        <p class="texto-ayuda">Lista fija de solo lectura. Es la que se ofrece en el formulario del curso.</p>
+        <h2 data-i18n="catalogos.monedas_disponibles">Monedas disponibles</h2>
+        <p class="texto-ayuda" data-i18n="catalogos.lista_fija_de_solo_lectura">Lista fija de solo lectura. Es la que se ofrece en el formulario del curso.</p>
         <div class="table-responsive">
           <table class="table table-hover align-middle">
             <thead>
               <tr>
-                <th scope="col">Moneda</th>
+                <th scope="col" data-i18n="comun.moneda">Moneda</th>
               </tr>
             </thead>
             <tbody id="tablaMonedas"></tbody>
@@ -311,52 +311,52 @@
 
           <div class="row">
             <div class="col-md-6 mb-3">
-              <label for="codigoSfia" class="form-label">Código</label>
+              <label for="codigoSfia" class="form-label" data-i18n="comun.codigo">Código</label>
               <input type="text" id="codigoSfia" class="form-control" readonly>
-              <small class="texto-ayuda">Se asigna automáticamente.</small>
+              <small class="texto-ayuda" data-i18n="catalogos.se_asigna_automaticamente">Se asigna automáticamente.</small>
             </div>
 
             <div class="col-md-6 mb-3">
-              <label for="nombreSfia" class="form-label">Nombre *</label>
+              <label for="nombreSfia" class="form-label" data-i18n="comun.nombre_obligatorio">Nombre *</label>
               <input type="text" id="nombreSfia" class="form-control" required>
               <small class="mensaje-error"></small>
             </div>
           </div>
 
           <div class="mb-3">
-            <label for="descripcionSfia" class="form-label">Descripción <span class="texto-ayuda">(opcional)</span></label>
+            <label for="descripcionSfia" class="form-label"><span data-i18n="comun.descripcion">Descripción</span> <span class="texto-ayuda" data-i18n="comun.opcional">(opcional)</span></label>
             <textarea id="descripcionSfia" class="form-control" rows="3"></textarea>
             <small class="mensaje-error"></small>
           </div>
 
           <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary">Guardar</button>
-            <button type="button" id="btnCancelarSfia" class="btn btn-outline-primary oculto">Cancelar</button>
+            <button type="submit" class="btn btn-primary" data-i18n="comun.guardar">Guardar</button>
+            <button type="button" id="btnCancelarSfia" class="btn btn-outline-primary oculto" data-i18n="comun.cancelar">Cancelar</button>
           </div>
 
           <p id="mensajeSfia" class="mensaje-general oculto"></p>
         </form>
 
-        <h2>Áreas SFIA registradas</h2>
+        <h2 data-i18n="catalogos.areas_sfia_registradas">Áreas SFIA registradas</h2>
         <div class="mb-3">
-          <label for="buscarSfia" class="form-label">Buscar por código o nombre</label>
+          <label for="buscarSfia" class="form-label" data-i18n="catalogos.buscar_por_codigo_o_nombre">Buscar por código o nombre</label>
           <input type="search" id="buscarSfia" class="form-control">
         </div>
         <div class="table-responsive">
           <table class="table table-hover align-middle">
             <thead>
               <tr>
-                <th scope="col">Código</th>
-                <th scope="col">Nombre</th>
-                <th scope="col">Descripción</th>
-                <th scope="col">Acciones</th>
+                <th scope="col" data-i18n="comun.codigo">Código</th>
+                <th scope="col" data-i18n="comun.nombre">Nombre</th>
+                <th scope="col" data-i18n="comun.descripcion">Descripción</th>
+                <th scope="col" data-i18n="comun.acciones">Acciones</th>
               </tr>
             </thead>
             <tbody id="tablaSfia"></tbody>
           </table>
         </div>
-        <p id="sinSfia" class="texto-ayuda">Todavía no hay áreas SFIA registradas.</p>
-        <p id="sinResultadosSfia" class="texto-ayuda oculto">No se encontraron resultados.</p>
+        <p id="sinSfia" class="texto-ayuda" data-i18n="catalogos.todavia_no_hay_areas_sfia">Todavía no hay áreas SFIA registradas.</p>
+        <p id="sinResultadosSfia" class="texto-ayuda oculto" data-i18n="comun.no_se_encontraron_resultados">No se encontraron resultados.</p>
       </section>
 
       <!-- Catálogo de Áreas CFIA, separado de Área SFIA -->
@@ -366,71 +366,71 @@
 
           <div class="row">
             <div class="col-md-6 mb-3">
-              <label for="codigoCfia" class="form-label">Código</label>
+              <label for="codigoCfia" class="form-label" data-i18n="comun.codigo">Código</label>
               <input type="text" id="codigoCfia" class="form-control" readonly>
-              <small class="texto-ayuda">Se asigna automáticamente.</small>
+              <small class="texto-ayuda" data-i18n="catalogos.se_asigna_automaticamente">Se asigna automáticamente.</small>
             </div>
 
             <div class="col-md-6 mb-3">
-              <label for="nombreCfia" class="form-label">Nombre *</label>
+              <label for="nombreCfia" class="form-label" data-i18n="comun.nombre_obligatorio">Nombre *</label>
               <input type="text" id="nombreCfia" class="form-control" required>
               <small class="mensaje-error"></small>
             </div>
           </div>
 
           <div class="mb-3">
-            <label for="descripcionCfia" class="form-label">Descripción <span class="texto-ayuda">(opcional)</span></label>
+            <label for="descripcionCfia" class="form-label"><span data-i18n="comun.descripcion">Descripción</span> <span class="texto-ayuda" data-i18n="comun.opcional">(opcional)</span></label>
             <textarea id="descripcionCfia" class="form-control" rows="3"></textarea>
             <small class="mensaje-error"></small>
           </div>
 
           <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary">Guardar</button>
-            <button type="button" id="btnCancelarCfia" class="btn btn-outline-primary oculto">Cancelar</button>
+            <button type="submit" class="btn btn-primary" data-i18n="comun.guardar">Guardar</button>
+            <button type="button" id="btnCancelarCfia" class="btn btn-outline-primary oculto" data-i18n="comun.cancelar">Cancelar</button>
           </div>
 
           <p id="mensajeCfia" class="mensaje-general oculto"></p>
         </form>
 
-        <h2>Áreas CFIA registradas</h2>
+        <h2 data-i18n="catalogos.areas_cfia_registradas">Áreas CFIA registradas</h2>
         <div class="mb-3">
-          <label for="buscarCfia" class="form-label">Buscar por código o nombre</label>
+          <label for="buscarCfia" class="form-label" data-i18n="catalogos.buscar_por_codigo_o_nombre">Buscar por código o nombre</label>
           <input type="search" id="buscarCfia" class="form-control">
         </div>
         <div class="table-responsive">
           <table class="table table-hover align-middle">
             <thead>
               <tr>
-                <th scope="col">Código</th>
-                <th scope="col">Nombre</th>
-                <th scope="col">Descripción</th>
-                <th scope="col">Acciones</th>
+                <th scope="col" data-i18n="comun.codigo">Código</th>
+                <th scope="col" data-i18n="comun.nombre">Nombre</th>
+                <th scope="col" data-i18n="comun.descripcion">Descripción</th>
+                <th scope="col" data-i18n="comun.acciones">Acciones</th>
               </tr>
             </thead>
             <tbody id="tablaCfia"></tbody>
           </table>
         </div>
-        <p id="sinCfia" class="texto-ayuda">Todavía no hay áreas CFIA registradas.</p>
-        <p id="sinResultadosCfia" class="texto-ayuda oculto">No se encontraron resultados.</p>
+        <p id="sinCfia" class="texto-ayuda" data-i18n="catalogos.todavia_no_hay_areas_cfia">Todavía no hay áreas CFIA registradas.</p>
+        <p id="sinResultadosCfia" class="texto-ayuda oculto" data-i18n="comun.no_se_encontraron_resultados">No se encontraron resultados.</p>
       </section>
 
       <!-- RF-28: Catálogo de temáticas -->
       <section id="panelTematicas" class="panel-catalogo oculto">
         <!-- Formulario para registrar o editar una temática -->
         <form id="formTematica" class="card card-body mb-4" novalidate autocomplete="off">
-          <h2 id="tituloFormTematica">Nueva temática</h2>
+          <h2 id="tituloFormTematica" data-i18n="catalogos.nueva_tematica">Nueva temática</h2>
 
           <div class="row">
             <div class="col-md-6 mb-3">
               <!-- Código de la temática, se asigna automáticamente -->
-              <label for="codigoTematica" class="form-label">Código</label>
+              <label for="codigoTematica" class="form-label" data-i18n="comun.codigo">Código</label>
               <input type="text" id="codigoTematica" class="form-control" readonly>
-              <small class="texto-ayuda">Se asigna automáticamente.</small>
+              <small class="texto-ayuda" data-i18n="catalogos.se_asigna_automaticamente">Se asigna automáticamente.</small>
             </div>
 
             <div class="col-md-6 mb-3">
               <!-- Nombre obligatorio de la temática -->
-              <label for="nombreTematica" class="form-label">Nombre *</label>
+              <label for="nombreTematica" class="form-label" data-i18n="comun.nombre_obligatorio">Nombre *</label>
               <input type="text" id="nombreTematica" class="form-control" required>
               <small class="mensaje-error"></small>
             </div>
@@ -439,7 +439,7 @@
           <div class="mb-3">
             <!-- Descripción opcional de la temática -->
             <label for="descripcionTematica" class="form-label">
-              Descripción <span class="texto-ayuda">(opcional)</span>
+              <span data-i18n="comun.descripcion">Descripción</span> <span class="texto-ayuda" data-i18n="comun.opcional">(opcional)</span>
             </label>
             <textarea id="descripcionTematica" class="form-control" rows="3"></textarea>
             <small class="mensaje-error"></small>
@@ -447,10 +447,10 @@
 
           <div class="d-flex flex-wrap gap-2">
             <!-- Botón para guardar la temática -->
-            <button type="submit" class="btn btn-primary">Guardar</button>
+            <button type="submit" class="btn btn-primary" data-i18n="comun.guardar">Guardar</button>
 
             <!-- Botón para cancelar la edición -->
-            <button type="button" id="btnCancelarTematica" class="btn btn-outline-primary oculto">Cancelar</button>
+            <button type="button" id="btnCancelarTematica" class="btn btn-outline-primary oculto" data-i18n="comun.cancelar">Cancelar</button>
           </div>
 
           <!-- Área para mostrar mensajes de éxito o error -->
@@ -458,19 +458,19 @@
         </form>
 
         <!-- Tabla con las temáticas registradas -->
-        <h2>Temáticas registradas</h2>
+        <h2 data-i18n="catalogos.tematicas_registradas">Temáticas registradas</h2>
         <div class="mb-3">
-          <label for="buscarTematica" class="form-label">Buscar por código o nombre</label>
+          <label for="buscarTematica" class="form-label" data-i18n="catalogos.buscar_por_codigo_o_nombre">Buscar por código o nombre</label>
           <input type="search" id="buscarTematica" class="form-control">
         </div>
         <div class="table-responsive">
           <table class="table table-hover align-middle">
             <thead>
               <tr>
-                <th scope="col">Código</th>
-                <th scope="col">Nombre</th>
-                <th scope="col">Descripción</th>
-                <th scope="col">Acciones</th>
+                <th scope="col" data-i18n="comun.codigo">Código</th>
+                <th scope="col" data-i18n="comun.nombre">Nombre</th>
+                <th scope="col" data-i18n="comun.descripcion">Descripción</th>
+                <th scope="col" data-i18n="comun.acciones">Acciones</th>
               </tr>
             </thead>
 
@@ -480,8 +480,8 @@
         </div>
 
         <!-- Mensaje que aparece cuando no hay temáticas registradas -->
-        <p id="sinTematicas" class="texto-ayuda"> Todavía no hay temáticas registradas. </p>
-        <p id="sinResultadosTematicas" class="texto-ayuda oculto">No se encontraron resultados.</p>
+        <p id="sinTematicas" class="texto-ayuda" data-i18n="catalogos.todavia_no_hay_tematicas_registradas"> Todavía no hay temáticas registradas. </p>
+        <p id="sinResultadosTematicas" class="texto-ayuda oculto" data-i18n="comun.no_se_encontraron_resultados">No se encontraron resultados.</p>
       </section>
       <section id="panelCertificaciones" class="panel-catalogo oculto">
         <form id="formCertificacion" class="card card-body mb-4" novalidate autocomplete="off">
@@ -489,45 +489,45 @@
 
           <div class="row">
             <div class="col-md-6 mb-3">
-              <label for="codigoCertificacion" class="form-label">Código *</label>
+              <label for="codigoCertificacion" class="form-label" data-i18n="catalogos.codigo_obligatorio">Código *</label>
               <input type="text" id="codigoCertificacion" class="form-control" placeholder="CER-01" required>
               <small class="mensaje-error"></small>
             </div>
 
             <div class="col-md-6 mb-3">
-              <label for="nombreCertificacion" class="form-label">Nombre *</label>
+              <label for="nombreCertificacion" class="form-label" data-i18n="comun.nombre_obligatorio">Nombre *</label>
               <input type="text" id="nombreCertificacion" class="form-control" required>
               <small class="mensaje-error"></small>
             </div>
           </div>
 
           <div class="mb-3">
-            <label for="casaCertificacion" class="form-label">Casa certificadora *</label>
+            <label for="casaCertificacion" class="form-label" data-i18n="catalogos.casa_certificadora_obligatorio">Casa certificadora *</label>
             <select id="casaCertificacion" class="form-select" required>
-              <option value="">Seleccione...</option>
+              <option value="" data-i18n="comun.seleccione">Seleccione...</option>
             </select>
-            <small class="texto-ayuda">Casa a la que pertenece la certificación.</small>
+            <small class="texto-ayuda" data-i18n="catalogos.casa_a_la_que_pertenece">Casa a la que pertenece la certificación.</small>
             <small class="mensaje-error"></small>
           </div>
 
           <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary">Guardar</button>
-            <button type="button" id="btnCancelarCertificacion" class="btn btn-outline-primary oculto">Cancelar</button>
+            <button type="submit" class="btn btn-primary" data-i18n="comun.guardar">Guardar</button>
+            <button type="button" id="btnCancelarCertificacion" class="btn btn-outline-primary oculto" data-i18n="comun.cancelar">Cancelar</button>
           </div>
 
           <p id="mensajeCertificacion" class="mensaje-general oculto"></p>
         </form>
 
-        <h2>Certificaciones registradas</h2>
-        <p class="texto-ayuda">La opción «No tiene» siempre está disponible para los cursos sin certificación.</p>
+        <h2 data-i18n="catalogos.certificaciones_registradas">Certificaciones registradas</h2>
+        <p class="texto-ayuda" data-i18n="catalogos.la_opcion_no_tiene_siempre">La opción «No tiene» siempre está disponible para los cursos sin certificación.</p>
         <div class="table-responsive">
           <table class="table table-hover align-middle">
             <thead>
               <tr>
-                <th scope="col">Código</th>
-                <th scope="col">Nombre</th>
-                <th scope="col">Casa certificadora</th>
-                <th scope="col">Acciones</th>
+                <th scope="col" data-i18n="comun.codigo">Código</th>
+                <th scope="col" data-i18n="comun.nombre">Nombre</th>
+                <th scope="col" data-i18n="comun.casa_certificadora">Casa certificadora</th>
+                <th scope="col" data-i18n="comun.acciones">Acciones</th>
               </tr>
             </thead>
             <tbody id="tablaCertificaciones"></tbody>
@@ -541,61 +541,61 @@
 
           <div class="row">
             <div class="col-md-6 mb-3">
-              <label for="codigoNivel" class="form-label">Código</label>
+              <label for="codigoNivel" class="form-label" data-i18n="comun.codigo">Código</label>
               <input type="text" id="codigoNivel" class="form-control" readonly>
-              <small class="texto-ayuda">Se asigna automáticamente.</small>
+              <small class="texto-ayuda" data-i18n="catalogos.se_asigna_automaticamente">Se asigna automáticamente.</small>
             </div>
 
             <div class="col-md-6 mb-3">
-              <label for="nombreNivel" class="form-label">Nombre *</label>
+              <label for="nombreNivel" class="form-label" data-i18n="comun.nombre_obligatorio">Nombre *</label>
               <input type="text" id="nombreNivel" class="form-control" required>
               <small class="mensaje-error"></small>
             </div>
           </div>
 
           <div class="mb-3">
-            <label for="tipoNivel" class="form-label">Nivel *</label>
+            <label for="tipoNivel" class="form-label" data-i18n="catalogos.nivel_obligatorio">Nivel *</label>
             <select id="tipoNivel" class="form-select" required>
-              <option value="">Seleccione...</option>
+              <option value="" data-i18n="comun.seleccione">Seleccione...</option>
             </select>
             <small class="mensaje-error"></small>
           </div>
 
           <div class="mb-3">
-            <label for="descripcionNivel" class="form-label">Descripción *</label>
+            <label for="descripcionNivel" class="form-label" data-i18n="catalogos.descripcion_obligatorio">Descripción *</label>
             <textarea id="descripcionNivel" class="form-control" rows="3" required></textarea>
             <small class="mensaje-error"></small>
           </div>
 
           <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary">Guardar</button>
-            <button type="button" id="btnCancelarNivel" class="btn btn-outline-primary oculto">Cancelar</button>
+            <button type="submit" class="btn btn-primary" data-i18n="comun.guardar">Guardar</button>
+            <button type="button" id="btnCancelarNivel" class="btn btn-outline-primary oculto" data-i18n="comun.cancelar">Cancelar</button>
           </div>
 
           <p id="mensajeNivel" class="mensaje-general oculto"></p>
         </form>
 
-        <h2>Niveles de complejidad registrados</h2>
+        <h2 data-i18n="catalogos.niveles_de_complejidad_registrados">Niveles de complejidad registrados</h2>
         <div class="mb-3">
-          <label for="buscarNivel" class="form-label">Buscar por código o nombre</label>
+          <label for="buscarNivel" class="form-label" data-i18n="catalogos.buscar_por_codigo_o_nombre">Buscar por código o nombre</label>
           <input type="search" id="buscarNivel" class="form-control">
         </div>
         <div class="table-responsive">
           <table class="table table-hover align-middle">
             <thead>
               <tr>
-                <th scope="col">Código</th>
-                <th scope="col">Nombre</th>
-                <th scope="col">Nivel</th>
-                <th scope="col">Descripción</th>
-                <th scope="col">Acciones</th>
+                <th scope="col" data-i18n="comun.codigo">Código</th>
+                <th scope="col" data-i18n="comun.nombre">Nombre</th>
+                <th scope="col" data-i18n="comun.nivel">Nivel</th>
+                <th scope="col" data-i18n="comun.descripcion">Descripción</th>
+                <th scope="col" data-i18n="comun.acciones">Acciones</th>
               </tr>
             </thead>
             <tbody id="tablaNiveles"></tbody>
           </table>
         </div>
-        <p id="sinNiveles" class="texto-ayuda oculto">Todavía no hay niveles de complejidad registrados.</p>
-        <p id="sinResultadosNivel" class="texto-ayuda oculto">No se encontraron resultados.</p>
+        <p id="sinNiveles" class="texto-ayuda oculto" data-i18n="catalogos.todavia_no_hay_niveles_de">Todavía no hay niveles de complejidad registrados.</p>
+        <p id="sinResultadosNivel" class="texto-ayuda oculto" data-i18n="comun.no_se_encontraron_resultados">No se encontraron resultados.</p>
       </section>
 
       <!-- RF-29: Catálogo de metodologías de aprendizaje -->
@@ -605,21 +605,21 @@
         <form id="formMetodologia" class="card card-body mb-4" novalidate autocomplete="off">
 
           <!-- Título que puede cambiar según la acción -->
-          <h2 id="tituloFormMetodologia">
+          <h2 id="tituloFormMetodologia" data-i18n="catalogos.nueva_metodologia_de_aprendizaje">
             Nueva metodología de aprendizaje
           </h2>
 
           <div class="row">
             <div class="col-md-6 mb-3">
               <!-- Código de la metodología, se asigna automáticamente -->
-              <label for="codigoMetodologia" class="form-label">Código</label>
+              <label for="codigoMetodologia" class="form-label" data-i18n="comun.codigo">Código</label>
               <input type="text" id="codigoMetodologia" class="form-control" readonly>
-              <small class="texto-ayuda">Se asigna automáticamente.</small>
+              <small class="texto-ayuda" data-i18n="catalogos.se_asigna_automaticamente">Se asigna automáticamente.</small>
             </div>
 
             <div class="col-md-6 mb-3">
               <!-- Nombre de la metodología -->
-              <label for="nombreMetodologia" class="form-label">Nombre *</label>
+              <label for="nombreMetodologia" class="form-label" data-i18n="comun.nombre_obligatorio">Nombre *</label>
               <input type="text" id="nombreMetodologia" class="form-control" required>
               <small class="mensaje-error"></small>
             </div>
@@ -627,16 +627,16 @@
 
           <!-- Descripción de la metodología -->
           <div class="mb-3">
-            <label for="descripcionMetodologia" class="form-label">Descripción *</label>
+            <label for="descripcionMetodologia" class="form-label" data-i18n="catalogos.descripcion_obligatorio">Descripción *</label>
             <textarea id="descripcionMetodologia" class="form-control" rows="3" required></textarea>
             <small class="mensaje-error"></small>
           </div>
 
           <!-- Botones para guardar o cancelar la edición -->
           <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary">Guardar</button>
+            <button type="submit" class="btn btn-primary" data-i18n="comun.guardar">Guardar</button>
             <button type="button" id="btnCancelarMetodologia"
-                    class="btn btn-outline-primary oculto">Cancelar</button>
+                    class="btn btn-outline-primary oculto" data-i18n="comun.cancelar">Cancelar</button>
           </div>
 
           <!-- Mensaje para informar el resultado de las acciones -->
@@ -646,19 +646,19 @@
         </form>
 
         <!-- Tabla para mostrar las metodologías registradas -->
-        <h2>Metodologías registradas</h2>
+        <h2 data-i18n="catalogos.metodologias_registradas">Metodologías registradas</h2>
         <div class="mb-3">
-          <label for="buscarMetodologia" class="form-label">Buscar por código o nombre</label>
+          <label for="buscarMetodologia" class="form-label" data-i18n="catalogos.buscar_por_codigo_o_nombre">Buscar por código o nombre</label>
           <input type="search" id="buscarMetodologia" class="form-control">
         </div>
         <div class="table-responsive">
           <table class="table table-hover align-middle">
             <thead>
               <tr>
-                <th scope="col">Código</th>
-                <th scope="col">Nombre</th>
-                <th scope="col">Descripción</th>
-                <th scope="col">Acciones</th>
+                <th scope="col" data-i18n="comun.codigo">Código</th>
+                <th scope="col" data-i18n="comun.nombre">Nombre</th>
+                <th scope="col" data-i18n="comun.descripcion">Descripción</th>
+                <th scope="col" data-i18n="comun.acciones">Acciones</th>
               </tr>
             </thead>
 
@@ -668,8 +668,8 @@
         </div>
 
         <!-- Mensaje que se muestra cuando no existen registros -->
-        <p id="sinMetodologias" class="texto-ayuda"> Todavía no hay metodologías registradas. </p>
-        <p id="sinResultadosMetodologias" class="texto-ayuda oculto">No se encontraron resultados.</p>
+        <p id="sinMetodologias" class="texto-ayuda" data-i18n="catalogos.todavia_no_hay_metodologias_registradas"> Todavía no hay metodologías registradas. </p>
+        <p id="sinResultadosMetodologias" class="texto-ayuda oculto" data-i18n="comun.no_se_encontraron_resultados">No se encontraron resultados.</p>
 
       </section>
     </main>
@@ -679,15 +679,15 @@
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
-            <h2 class="modal-title fs-5" id="tituloModalEliminar">Eliminar registro</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            <h2 class="modal-title fs-5" id="tituloModalEliminar" data-i18n="catalogos.eliminar_registro">Eliminar registro</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar" data-i18n-aria-label="comun.cerrar"></button>
           </div>
           <div class="modal-body">
             <p id="textoModalEliminar" class="mb-0"></p>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancelar</button>
-            <button type="button" id="btnConfirmarEliminar" class="btn btn-danger">Eliminar</button>
+            <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal" data-i18n="comun.cancelar">Cancelar</button>
+            <button type="button" id="btnConfirmarEliminar" class="btn btn-danger" data-i18n="catalogos.eliminar">Eliminar</button>
           </div>
         </div>
       </div>
@@ -701,6 +701,7 @@
   <script src="../js/almacenamiento.js"></script>
   <script src="../js/componentes.js"></script>
   <script src="../js/menu.js"></script>
+  <script src="../js/idioma.js"></script>
   <script src="../js/validaciones.js"></script>
   <script src="../js/catalogos.js"></script>
   <script src="../js/importar-csv.js"></script>

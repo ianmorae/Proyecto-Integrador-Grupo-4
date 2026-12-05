@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nuevo curso | Sistema de Gestión Curricular</title>
+    <title data-i18n="formulario.titulo_pagina">Nuevo curso | Sistema de Gestión Curricular</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
 
@@ -20,9 +20,9 @@
 
         <main class="contenido">
 
-            <h1>id="nombreCursoTitulo">Nuevo curso</h1>
+            <h1 id="nombreCursoTitulo">Nuevo curso</h1>
 
-            <p class="texto-ayuda"> Los campos con * son obligatorios para enviar a revisión.
+            <p class="texto-ayuda" data-i18n="formulario.los_campos_con_son_obligatorios"> Los campos con * son obligatorios para enviar a revisión.
                 El borrador solo necesita escuela, nombre oficial y código (o la casilla marcada).</p>
 
             <form id="formCurso" autocomplete="off" novalidate>
@@ -30,38 +30,38 @@
                 <!-- 1. Datos básicos -->
                 <fieldset class="seccion-curso card mb-4">
 
-                    <legend class="card-header">
+                    <legend class="card-header" data-i18n="formulario.1_datos_basicos">
                         1. Datos básicos
                     </legend>
 
                     <div class="card-body">
                         <div class="row g-3 mb-3">
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="escuela">Escuela *</label>
+                                <label class="form-label" for="escuela" data-i18n="comun.escuela_obligatorio">Escuela *</label>
                                 <select class="form-select" id="escuela" required>
-                                    <option value="">Seleccione...</option>
+                                    <option value="" data-i18n="comun.seleccione">Seleccione...</option>
                                 </select>
                                 <small class="mensaje-error"></small>
                             </div>
 
                             <div class="col-md-6 campo">
                                 <label class="form-label" for="carrera">
-                                    Carrera <span class="texto-ayuda">(opcional)</span>
+                                    <span data-i18n="comun.carrera">Carrera</span> <span class="texto-ayuda" data-i18n="comun.opcional">(opcional)</span>
                                 </label>
                                 <select class="form-select" id="carrera">
-                                    <option value="">Seleccione primero la escuela</option>
+                                    <option value="" data-i18n="formulario.seleccione_primero_la_escuela">Seleccione primero la escuela</option>
                                 </select>
                             </div>
                         </div>
 
                         <div class="row g-3 mb-3">
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="codigo">Código del curso *</label>
+                                <label class="form-label" for="codigo" data-i18n="formulario.codigo_del_curso_obligatorio">Código del curso *</label>
                                 <input class="form-control" type="text" id="codigo" required>
 
                                 <label class="opcion-casilla form-check-label">
                                     <input class="form-check-input" type="checkbox" id="codigoDc">
-                                    El código lo genera Desarrollo Curricular
+                                    <span data-i18n="formulario.el_codigo_lo_genera_desarrollo">El código lo genera Desarrollo Curricular</span>
                                 </label>
 
                                 <small class="mensaje-error"></small>
@@ -71,13 +71,13 @@
                         <div class="row g-3 mb-3">
 
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="nombreOficial">Nombre oficial *</label>
+                                <label class="form-label" for="nombreOficial" data-i18n="formulario.nombre_oficial_obligatorio">Nombre oficial *</label>
                                 <input class="form-control" type="text" id="nombreOficial" required>
                                 <small class="mensaje-error"></small>
                             </div>
 
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="nombrePowerCampus">Nombre en Power Campus *</label>
+                                <label class="form-label" for="nombrePowerCampus" data-i18n="formulario.nombre_en_power_campus_obligatorio">Nombre en Power Campus *</label>
                                 <input class="form-control" type="text" id="nombrePowerCampus" maxlength="40" required>
                                 <small class="contador" id="contadorPowerCampus">0 / 40</small>
                                 <small class="mensaje-error"></small>
@@ -87,33 +87,33 @@
                         <div class="row g-3 mb-3">
 
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="periodo">Periodo *</label>
+                                <label class="form-label" for="periodo" data-i18n="formulario.periodo_obligatorio">Periodo *</label>
                                 <select class="form-select" id="periodo" required>
-                                    <option value="">Seleccione...</option>
+                                    <option value="" data-i18n="comun.seleccione">Seleccione...</option>
                                 </select>
                                 <small class="mensaje-error"></small>
                             </div>
 
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="estado">Estado *</label>
+                                <label class="form-label" for="estado" data-i18n="formulario.estado_obligatorio">Estado *</label>
                                 <select class="form-select" id="estado" required>
-                                    <option value="">Seleccione...</option>
+                                    <option value="" data-i18n="comun.seleccione">Seleccione...</option>
                                 </select>
                                 <small class="mensaje-error"></small>
                             </div>
 
                             <div class="col-md-6 campo">
-                                <span class="etiqueta-grupo">Apertura en e-commerce *</span>
+                                <span class="etiqueta-grupo" data-i18n="formulario.apertura_en_e_commerce_obligatorio">Apertura en e-commerce *</span>
 
                                 <div class="opciones-radio d-flex flex-wrap gap-3">
                                     <label class="form-check-label">
                                         <input class="form-check-input" type="radio" name="ecommerce" value="Sí">
-                                        Sí
+                                        <span data-i18n="formulario.si">Sí</span>
                                     </label>
 
                                     <label class="form-check-label">
                                         <input class="form-check-input" type="radio" name="ecommerce" value="No" checked>
-                                        No
+                                        <span data-i18n="formulario.no">No</span>
                                     </label>
                                 </div>
                             </div>
@@ -124,26 +124,26 @@
 
                             <div class="col-md-4 campo">
                                 <label class="form-label" for="areaSfia">
-                                    Área SFIA <span class="texto-ayuda">(opcional)</span>
+                                    <span data-i18n="comun.area_sfia">Área SFIA</span> <span class="texto-ayuda" data-i18n="comun.opcional">(opcional)</span>
                                 </label>
                                 <select class="form-select" id="areaSfia">
-                                    <option value="">Seleccione...</option>
+                                    <option value="" data-i18n="comun.seleccione">Seleccione...</option>
                                 </select>
                             </div>
 
                             <div class="col-md-4 campo">
                                 <label class="form-label" for="areaCfia">
-                                    Área CFIA <span class="texto-ayuda">(opcional)</span>
+                                    <span data-i18n="comun.area_cfia">Área CFIA</span> <span class="texto-ayuda" data-i18n="comun.opcional">(opcional)</span>
                                 </label>
                                 <select class="form-select" id="areaCfia">
-                                    <option value="">Seleccione...</option>
+                                    <option value="" data-i18n="comun.seleccione">Seleccione...</option>
                                 </select>
                             </div>
 
                             <div class="col-md-4 campo">
-                                <label class="form-label" for="tematica">Temática *</label>
+                                <label class="form-label" for="tematica" data-i18n="formulario.tematica_obligatorio">Temática *</label>
                                 <select class="form-select" id="tematica" required>
-                                    <option value="">Seleccione...</option>
+                                    <option value="" data-i18n="comun.seleccione">Seleccione...</option>
                                 </select>
                                 <small class="mensaje-error"></small>
                             </div>
@@ -153,8 +153,8 @@
                         <div class="row g-3 mb-3">
                             <div class="col-md-6 campo">
                                 <label class="form-label" for="fechaModificacion">
-                                    Fecha de última modificación
-                                    <span class="texto-ayuda">(automática)</span>
+                                    <span data-i18n="formulario.fecha_de_ultima_modificacion">Fecha de última modificación</span>
+                                    <span class="texto-ayuda" data-i18n="formulario.automatica">(automática)</span>
                                 </label>
                                 <input class="form-control bg-light" type="text" id="fechaModificacion" readonly>
                             </div>
@@ -165,7 +165,7 @@
                 <!-- 2. Carga académica y modalidad -->
                 <fieldset class="seccion-curso card mb-4">
 
-                    <legend class="card-header">
+                    <legend class="card-header" data-i18n="formulario.2_carga_academica_y_modalidad">
                         2. Carga académica y modalidad
                     </legend>
 
@@ -174,26 +174,26 @@
                         <div class="row g-3 mb-3">
 
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="creditos">Créditos *</label>
+                                <label class="form-label" for="creditos" data-i18n="formulario.creditos_obligatorio">Créditos *</label>
                                 <input class="form-control" type="number" id="creditos" min="1" step="1" required>
                                 <small class="mensaje-error"></small>
                             </div>
 
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="horasClase">Horas de clase *</label>
+                                <label class="form-label" for="horasClase" data-i18n="formulario.horas_de_clase_obligatorio">Horas de clase *</label>
                                 <input class="form-control" type="number" id="horasClase" min="1" step="1" required>
                                 <small class="mensaje-error"></small>
                             </div>
 
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="horasExtraclase">Horas extraclase *</label>
+                                <label class="form-label" for="horasExtraclase" data-i18n="formulario.horas_extraclase_obligatorio">Horas extraclase *</label>
                                 <input class="form-control" type="number" id="horasExtraclase" min="0" step="1" required>
                                 <small class="mensaje-error"></small>
                             </div>
 
                             <div class="col-md-6 campo">
                                 <label class="form-label" for="totalHoras">
-                                    Total de horas <span class="texto-ayuda">(calculado)</span>
+                                    <span data-i18n="comun.total_de_horas">Total de horas</span> <span class="texto-ayuda" data-i18n="formulario.calculado">(calculado)</span>
                                 </label>
                                 <input class="form-control bg-light" type="number" id="totalHoras" readonly>
                             </div>
@@ -203,25 +203,25 @@
                         <div class="row g-3 mb-3">
 
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="modalidad">Modalidad *</label>
+                                <label class="form-label" for="modalidad" data-i18n="formulario.modalidad_obligatorio">Modalidad *</label>
                                 <select class="form-select" id="modalidad" required>
-                                    <option value="">Seleccione...</option>
+                                    <option value="" data-i18n="comun.seleccione">Seleccione...</option>
                                 </select>
                                 <small class="mensaje-error"></small>
                             </div>
 
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="nivel">Nivel de complejidad *</label>
+                                <label class="form-label" for="nivel" data-i18n="formulario.nivel_de_complejidad_obligatorio">Nivel de complejidad *</label>
                                 <select class="form-select" id="nivel" required>
-                                    <option value="">Seleccione...</option>
+                                    <option value="" data-i18n="comun.seleccione">Seleccione...</option>
                                 </select>
                                 <small class="mensaje-error"></small>
                             </div>
 
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="metodologia">Metodología de aprendizaje *</label>
+                                <label class="form-label" for="metodologia" data-i18n="formulario.metodologia_de_aprendizaje_obligatorio">Metodología de aprendizaje *</label>
                                 <select class="form-select" id="metodologia" required>
-                                    <option value="">Seleccione...</option>
+                                    <option value="" data-i18n="comun.seleccione">Seleccione...</option>
                                 </select>
                                 <small class="mensaje-error"></small>
                             </div>
@@ -232,21 +232,21 @@
                 <!-- 3. Matrícula y datos comerciales -->
                 <fieldset class="seccion-curso card mb-4">
 
-                    <legend class="card-header">
+                    <legend class="card-header" data-i18n="formulario.3_matricula_y_datos_comerciales">
                         3. Matrícula y datos comerciales
                     </legend>
 
                     <div class="card-body">
                         <div class="row g-3 mb-3">
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="requisitosIndispensables">Requisitos indispensables *</label>
+                                <label class="form-label" for="requisitosIndispensables" data-i18n="formulario.requisitos_indispensables_obligatorio">Requisitos indispensables *</label>
                                 <textarea class="form-control" id="requisitosIndispensables" required></textarea>
                                 <small class="mensaje-error"></small>
                             </div>
 
                             <div class="col-md-6 campo">
                                 <label class="form-label" for="requisitosDeseables">
-                                    Requisitos deseables <span class="texto-ayuda">(opcional)</span>
+                                    <span data-i18n="formulario.requisitos_deseables">Requisitos deseables</span> <span class="texto-ayuda" data-i18n="comun.opcional">(opcional)</span>
                                 </label>
                                 <textarea class="form-control" id="requisitosDeseables"></textarea>
                             </div>
@@ -255,15 +255,15 @@
                         <div class="row g-3 mb-3">
 
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="programa">Programa *</label>
+                                <label class="form-label" for="programa" data-i18n="formulario.programa_obligatorio">Programa *</label>
                                 <input class="form-control" type="text" id="programa" required>
                                 <small class="mensaje-error"></small>
                             </div>
 
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="moneda">Moneda *</label>
+                                <label class="form-label" for="moneda" data-i18n="formulario.moneda_obligatorio">Moneda *</label>
                                 <select class="form-select" id="moneda" required>
-                                    <option value="">Seleccione...</option>
+                                    <option value="" data-i18n="comun.seleccione">Seleccione...</option>
                                 </select>
                                 <small class="mensaje-error"></small>
                             </div>
@@ -272,21 +272,21 @@
 
                         <div class="row g-3 mb-3">
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="certificacion">Certificación *</label>
+                                <label class="form-label" for="certificacion" data-i18n="formulario.certificacion_obligatorio">Certificación *</label>
                                 <select class="form-select" id="certificacion" required>
-                                    <option value="">Seleccione...</option>
+                                    <option value="" data-i18n="comun.seleccione">Seleccione...</option>
                                 </select>
                                 <small class="mensaje-error"></small>
                             </div>
 
                             <div class="col-md-6 campo">
                                 <label class="form-label" for="casaCertificadora">
-                                    Casa certificadora <span class="texto-ayuda">(opcional)</span>
+                                    <span data-i18n="comun.casa_certificadora">Casa certificadora</span> <span class="texto-ayuda" data-i18n="comun.opcional">(opcional)</span>
                                 </label>
                                 <select class="form-select" id="casaCertificadora">
-                                    <option value="">Seleccione...</option>
+                                    <option value="" data-i18n="comun.seleccione">Seleccione...</option>
                                 </select>
-                                <small class="texto-ayuda d-block">Muestra solo las certificaciones de la casa elegida.</small>
+                                <small class="texto-ayuda d-block" data-i18n="formulario.muestra_solo_las_certificaciones_de">Muestra solo las certificaciones de la casa elegida.</small>
                             </div>
                         </div>
                     </div>
@@ -295,20 +295,20 @@
                 <!-- 4. Información descriptiva -->
                 <fieldset class="seccion-curso card mb-4">
 
-                    <legend class="card-header">
+                    <legend class="card-header" data-i18n="formulario.4_informacion_descriptiva">
                         4. Información descriptiva
                     </legend>
 
                     <div class="card-body">
                         <div class="row g-3 mb-3">
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="competencia">Competencia *</label>
+                                <label class="form-label" for="competencia" data-i18n="formulario.competencia_obligatorio">Competencia *</label>
                                 <textarea class="form-control" id="competencia" required></textarea>
                                 <small class="mensaje-error"></small>
                             </div>
 
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="capacidades">Capacidades específicas *</label>
+                                <label class="form-label" for="capacidades" data-i18n="formulario.capacidades_especificas_obligatorio">Capacidades específicas *</label>
                                 <textarea class="form-control" id="capacidades" required></textarea>
                                 <small class="mensaje-error"></small>
                             </div>
@@ -316,7 +316,7 @@
 
                         <div class="row g-3 mb-3">
                             <div class="col-12 campo">
-                                <label class="form-label" for="descripcionCorta">Descripción corta *</label>
+                                <label class="form-label" for="descripcionCorta" data-i18n="formulario.descripcion_corta_obligatorio">Descripción corta *</label>
                                 <textarea class="form-control" id="descripcionCorta" required data-sugerir="la descripción corta de un curso" data-maximo="250"></textarea>
                                 <small class="contador" id="contadorDescripcionCorta">0 / 250</small>
                                 <small class="mensaje-error"></small>
@@ -325,7 +325,7 @@
 
                         <div class="row g-3 mb-3">
                             <div class="col-12 campo">
-                                <label class="form-label" for="metaDescripcion">Meta-descripción *</label>
+                                <label class="form-label" for="metaDescripcion" data-i18n="formulario.meta_descripcion_obligatorio">Meta-descripción *</label>
                                 <textarea class="form-control" id="metaDescripcion" required data-sugerir="la meta-descripción de un curso para buscadores" data-maximo="155"></textarea>
                                 <small class="contador" id="contadorMetaDescripcion">0 / 155</small>
                                 <small class="mensaje-error"></small>
@@ -334,7 +334,7 @@
 
                         <div class="row g-3 mb-3">
                             <div class="col-12 campo">
-                                <label class="form-label" for="descripcionLarga">Descripción larga *</label>
+                                <label class="form-label" for="descripcionLarga" data-i18n="formulario.descripcion_larga_obligatorio">Descripción larga *</label>
                                 <textarea class="form-control" id="descripcionLarga" required data-sugerir="la descripción larga de un curso" data-maximo="2000"></textarea>
                                 <small class="mensaje-error"></small>
                             </div>
@@ -342,12 +342,12 @@
 
                         <div class="row g-3 mb-3">
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="perfilIngreso">Perfil de ingreso *</label>
+                                <label class="form-label" for="perfilIngreso" data-i18n="formulario.perfil_de_ingreso_obligatorio">Perfil de ingreso *</label>
                                 <textarea class="form-control" id="perfilIngreso" required></textarea>
                                 <small class="mensaje-error"></small>
                             </div>
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="perfilSalida">Perfil de salida *</label>
+                                <label class="form-label" for="perfilSalida" data-i18n="formulario.perfil_de_salida_obligatorio">Perfil de salida *</label>
                                 <textarea class="form-control" id="perfilSalida" required></textarea>
                                 <small class="mensaje-error"></small>
                             </div>
@@ -356,15 +356,15 @@
                         <div class="row g-3 mb-3">
 
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="palabrasClave">Palabras clave *</label>
-                                <input class="form-control" type="text" id="palabrasClave" placeholder="arquitectura, diseño, patrones" required>
+                                <label class="form-label" for="palabrasClave" data-i18n="formulario.palabras_clave_obligatorio">Palabras clave *</label>
+                                <input class="form-control" type="text" id="palabrasClave" placeholder="arquitectura, diseño, patrones" required data-i18n-placeholder="formulario.arquitectura_diseno_patrones">
                                 <small class="mensaje-error"></small>
                             </div>
 
                             <div class="col-md-6 campo">
-                                <label class="form-label" for="metadata">Metadata *</label>
+                                <label class="form-label" for="metadata" data-i18n="formulario.metadata_obligatorio">Metadata *</label>
                                 <input class="form-control" type="text" id="metadata" required>
-                                <small class="texto-ayuda d-block">Al guardar se registra la fecha de modificación de la metadata.</small>
+                                <small class="texto-ayuda d-block" data-i18n="formulario.al_guardar_se_registra_la">Al guardar se registra la fecha de modificación de la metadata.</small>
                                 <small class="mensaje-error"></small>
                             </div>
                         </div>
@@ -374,7 +374,7 @@
                 <!-- 5. Documentos del programa -->
                 <fieldset class="seccion-curso card mb-4">
 
-                    <legend class="card-header">
+                    <legend class="card-header" data-i18n="formulario.5_documentos_del_programa">
                         5. Documentos del programa
                     </legend>
 
@@ -382,7 +382,7 @@
                         <div class="row g-3 mb-3">
                             <div class="col-md-6 campo">
                                 <label class="form-label" for="documentoWord">
-                                    Programa en Word * <span class="texto-ayuda">(.doc / .docx)</span>
+                                    <span data-i18n="formulario.programa_en_word_obligatorio">Programa en Word *</span> <span class="texto-ayuda" data-i18n="formulario.doc_docx">(.doc / .docx)</span>
                                 </label>
                                 <input class="form-control" type="file" id="documentoWord" accept=".doc,.docx" required>
                                 <small class="mensaje-error"></small>
@@ -390,7 +390,7 @@
 
                             <div class="col-md-6 campo">
                                 <label class="form-label" for="documentoPdf">
-                                    Programa en PDF * <span class="texto-ayuda">(.pdf)</span>
+                                    <span data-i18n="formulario.programa_en_pdf_obligatorio">Programa en PDF *</span> <span class="texto-ayuda" data-i18n="formulario.pdf">(.pdf)</span>
                                 </label>
                                 <input class="form-control" type="file" id="documentoPdf" accept=".pdf" required>
                                 <small class="mensaje-error"></small>
@@ -405,7 +405,7 @@
                         Guardar borrador
                     </button>
 
-                    <button class="btn btn-primary" type="submit">
+                    <button class="btn btn-primary" type="submit" data-i18n="formulario.enviar_a_revision">
                         Enviar a revisión
                     </button>
                 </div>
@@ -422,17 +422,17 @@
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2 class="modal-title fs-5" id="tituloSugerencia">Propuesta de Gemini</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    <h2 class="modal-title fs-5" id="tituloSugerencia" data-i18n="formulario.propuesta_de_gemini">Propuesta de Gemini</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar" data-i18n-aria-label="comun.cerrar"></button>
                 </div>
                 <div class="modal-body">
                     <p class="texto-sugerencia" id="textoSugerencia"></p>
                     <small class="contador" id="contadorSugerencia"></small>
-                    <p class="texto-ayuda mt-3 mb-0">Revise la propuesta antes de aceptarla: la IA puede equivocarse.</p>
+                    <p class="texto-ayuda mt-3 mb-0" data-i18n="formulario.revise_la_propuesta_antes_de">Revise la propuesta antes de aceptarla: la IA puede equivocarse.</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Descartar</button>
-                    <button type="button" class="btn btn-primary" id="btnAceptarSugerencia">Aceptar</button>
+                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal" data-i18n="formulario.descartar">Descartar</button>
+                    <button type="button" class="btn btn-primary" id="btnAceptarSugerencia" data-i18n="formulario.aceptar">Aceptar</button>
                 </div>
             </div>
         </div>
@@ -444,6 +444,7 @@
     <script src="../js/almacenamiento.js"></script>
     <script src="../js/componentes.js"></script>
     <script src="../js/menu.js"></script>
+    <script src="../js/idioma.js"></script>
     <script src="../js/validaciones.js"></script>
     <script src="../js/curso-formulario.js"></script>
     <script src="../js/sugerencias.js"></script>

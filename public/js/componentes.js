@@ -28,16 +28,16 @@ function crearEncabezado() {
   encabezado.innerHTML =
     '<div class="container-fluid gap-2">' +
     '<button type="button" class="navbar-toggler d-lg-none" data-bs-toggle="offcanvas" ' +
-    'data-bs-target="#menu" aria-controls="menu" aria-label="Abrir el menú">' +
+    'data-bs-target="#menu" aria-controls="menu" aria-label="Abrir el menú" data-i18n-aria-label="comun.abrir_el_menu">' +
     '<span class="navbar-toggler-icon"></span>' +
     '</button>' +
     '<a class="navbar-brand d-flex align-items-center gap-2 me-auto" href="inicio.html">' +
     '<img src="../img/logo.png" alt="Logo Universidad CENFOTEC">' +
-    '<span class="nombre-sistema d-none d-md-inline">Sistema de Gestión Curricular</span>' +
+    '<span class="nombre-sistema d-none d-md-inline" data-i18n="comun.sistema_de_gestion_curricular">Sistema de Gestión Curricular</span>' +
     '</a>' +
-    '<div class="btn-group btn-group-sm" role="group" aria-label="Idioma">' +
-    '<button type="button" class="btn btn-light" aria-pressed="true">ES</button>' +
-    '<button type="button" class="btn btn-outline-light" aria-pressed="false">EN</button>' +
+    '<div class="btn-group btn-group-sm" role="group" aria-label="Idioma" data-i18n-aria-label="comun.idioma">' +
+    '<button type="button" class="btn btn-outline-light" data-idioma="es">ES</button>' +
+    '<button type="button" class="btn btn-outline-light" data-idioma="en">EN</button>' +
     '</div>' +
     '<div class="usuario-encabezado d-flex align-items-center gap-2">' +
     '<div class="text-end d-none d-sm-block">' +
@@ -59,7 +59,8 @@ function crearEncabezado() {
 }
 
 // Una opción del menú. La opción de la página actual queda marcada como activa.
-function opcionMenu(pagina, texto) {
+// La clave es la del texto en los archivos de idioma (HU-24).
+function opcionMenu(pagina, texto, clave) {
   let clase = "list-group-item list-group-item-action";
   let actual = "";
 
@@ -67,7 +68,7 @@ function opcionMenu(pagina, texto) {
     clase += " active";
     actual = ' aria-current="page"';
   }
-  return '<a href="' + pagina + '" class="' + clase + '"' + actual + '>' + texto + '</a>';
+  return '<a href="' + pagina + '" class="' + clase + '"' + actual + ' data-i18n="' + clave + '">' + texto + '</a>';
 }
 
 // Menú lateral: list group en escritorio y offcanvas en pantallas menores de 992 px.
@@ -79,24 +80,24 @@ function crearMenu() {
 
   let html =
     '<div class="offcanvas-header">' +
-    '<h2 class="offcanvas-title" id="tituloMenu">Menú</h2>' +
+    '<h2 class="offcanvas-title" id="tituloMenu" data-i18n="comun.menu">Menú</h2>' +
     '<button type="button" class="btn-close" data-bs-dismiss="offcanvas" ' +
-    'data-bs-target="#menu" aria-label="Cerrar el menú"></button>' +
+    'data-bs-target="#menu" aria-label="Cerrar el menú" data-i18n-aria-label="comun.cerrar_el_menu"></button>' +
     '</div>' +
     '<div class="offcanvas-body">' +
     '<div class="list-group list-group-flush w-100">' +
-    opcionMenu("inicio.html", "Inicio") +
-    opcionMenu("cursos.html", "Cursos") +
-    opcionMenu("curso-formulario.html", "Nuevo curso") +
-    opcionMenu("revision.html", "Revisión") +
-    opcionMenu("catalogos.html", "Catálogos") +
-    opcionMenu("usuarios.html", "Usuarios") +
-    opcionMenu("reportes.html", "Reportes") +
-    opcionMenu("perfil.html", "Mi perfil");
+    opcionMenu("inicio.html", "Inicio", "menu.inicio") +
+    opcionMenu("cursos.html", "Cursos", "menu.cursos") +
+    opcionMenu("curso-formulario.html", "Nuevo curso", "menu.nuevo_curso") +
+    opcionMenu("revision.html", "Revisión", "menu.revision") +
+    opcionMenu("catalogos.html", "Catálogos", "menu.catalogos") +
+    opcionMenu("usuarios.html", "Usuarios", "menu.usuarios") +
+    opcionMenu("reportes.html", "Reportes", "menu.reportes") +
+    opcionMenu("perfil.html", "Mi perfil", "menu.mi_perfil");
 
   html +=
     '<button type="button" id="btnCerrarSesion" ' +
-    'class="list-group-item list-group-item-action cerrar-sesion">' +
+    'class="list-group-item list-group-item-action cerrar-sesion" data-i18n="menu.cerrar_sesion">' +
     'Cerrar sesión</button>';
 
   html +=
@@ -111,7 +112,7 @@ function crearMenu() {
 function crearPiePagina() {
   let pie = document.getElementById("piePagina");
   pie.className = "pie-pagina py-3 text-center";
-  pie.innerHTML = '<p class="mb-0">© 2026 Universidad CENFOTEC · Sistema de Gestión Curricular</p>';
+  pie.innerHTML = '<p class="mb-0" data-i18n="comun.pie_pagina">© 2026 Universidad CENFOTEC · Sistema de Gestión Curricular</p>';
 }
 
 crearEncabezado();
