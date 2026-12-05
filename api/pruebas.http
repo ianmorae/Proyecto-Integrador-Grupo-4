@@ -2010,3 +2010,33 @@ Content-Type: application/json
 {
   "contenido": ""
 }
+
+### 264. Iniciar sesión como Director de Escuela para las pruebas de notificaciones (HU-17)
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "arojas@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### 265. Notificaciones: lista del usuario con la sesión abierta y cantidad sin leer
+GET {{api}}/notificaciones
+
+### 266. Notificaciones: marcar una como leída (cambiar el id por uno de la prueba 265)
+PATCH {{api}}/notificaciones/000000000000000000000000/leida
+Content-Type: application/json
+
+{}
+
+### 267. Notificaciones: id mal escrito, debe responder 400
+PATCH {{api}}/notificaciones/abc/leida
+Content-Type: application/json
+
+{}
+
+### 268. Notificaciones: marcar todas como leídas
+PATCH {{api}}/notificaciones/leidas
+Content-Type: application/json
+
+{}

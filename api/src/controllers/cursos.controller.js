@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const Escuela = require('../models/Escuela');
 const Carrera = require('../models/Carrera');
 const Certificacion = require('../models/Certificacion');
+const { notificarCambioEstado } = require('../services/notificaciones');
 
 // Estados que puede tener un curso.
 const ESTADOS = ['Borrador', 'En desarrollo', 'Aprobado', 'En producción', 'Activo', 'Inactivo'];
@@ -429,6 +430,9 @@ async function enviarRevision(req, res) {
 
   await curso.save();
 
+  // HU-17: avisa a Desarrollo Curricular que hay un curso para revisar.
+  await notificarCambioEstado(curso);
+
   res.json({
     mensaje: 'El curso fue enviado a revisión correctamente.',
     curso
@@ -479,6 +483,9 @@ async function aprobar(req, res) {
 
   await curso.save();
 
+  // HU-17: avisa al Director de la escuela que su curso fue aprobado.
+  await notificarCambioEstado(curso);
+
   res.json({
     mensaje: 'El curso fue aprobado correctamente.',
     curso
@@ -506,6 +513,9 @@ async function publicar(req, res) {
   curso.fechaModificacion = fechaDeHoy();
 
   await curso.save();
+
+  // HU-17: avisa al Director de la escuela que su curso fue publicado.
+  await notificarCambioEstado(curso);
 
   res.json({
     mensaje: 'El curso fue publicado correctamente.',

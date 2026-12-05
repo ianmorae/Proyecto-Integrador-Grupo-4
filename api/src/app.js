@@ -22,6 +22,7 @@ const nivelesComplejidadRoutes = require('./routes/nivelesComplejidad.routes');
 const sugerenciasRoutes = require('./routes/sugerencias.routes');
 const importacionesRoutes = require('./routes/importaciones.routes');
 const reportesRoutes = require('./routes/reportes.routes');
+const notificacionesRoutes = require('./routes/notificaciones.routes');
 const rutaNoEncontrada = require('./middlewares/rutaNoEncontrada');
 const manejarErrores = require('./middlewares/manejarErrores');
 
@@ -77,6 +78,7 @@ app.use('/api/v1/nivelesComplejidad', nivelesComplejidadRoutes);
 app.use('/api/v1/sugerencias', sugerenciasRoutes);
 app.use('/api/v1/importaciones', importacionesRoutes);
 app.use('/api/v1/reportes', reportesRoutes);
+app.use('/api/v1/notificaciones', notificacionesRoutes);
 
 // 5. Responde las URL que no existen y los errores. Van al final.
 app.use(rutaNoEncontrada);
