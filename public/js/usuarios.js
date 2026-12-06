@@ -89,9 +89,9 @@ function dibujarUsuarios() {
     agregarCelda(fila, usuario.correoInstitucional || "");
     agregarCelda(fila, usuario.celular || "");
     agregarCelda(fila, calcularEdad(usuario.fechaNacimiento));
-    agregarCelda(fila, usuario.sexo || "");
-    agregarCelda(fila, usuario.rol || "");
-    agregarCelda(fila, usuario.estado);
+    agregarCelda(fila, t(usuario.sexo || ""));
+    agregarCelda(fila, t(usuario.rol || ""));
+    agregarCelda(fila, t(usuario.estado));
     acciones.className = "acciones-usuario";
 
     let editar = document.createElement("button");
@@ -140,7 +140,7 @@ function cargarRoles() {
   for (let i = 0; i < roles.length; i++) {
     let opcion = document.createElement("option");
     opcion.value = roles[i];
-    opcion.textContent = roles[i];
+    opcion.textContent = t(roles[i]);
     lista.appendChild(opcion);
   }
 }

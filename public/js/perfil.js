@@ -73,13 +73,13 @@ if (sesionPerfil === null) {
       nombreCompleto;
 
     document.getElementById("rolEncabezado").textContent =
-      usuarioPerfil.rol || "";
+      t(usuarioPerfil.rol || "");
 
     document.getElementById("nombrePerfil").textContent =
       nombreCompleto;
 
     document.getElementById("rolPerfil").textContent =
-      usuarioPerfil.rol || t("Sin rol asignado");
+      usuarioPerfil.rol ? t(usuarioPerfil.rol) : t("Sin rol asignado");
 
     document.getElementById("escuelaPerfil").textContent =
       usuarioPerfil.escuela || "";
@@ -103,7 +103,7 @@ if (sesionPerfil === null) {
       calcularEdad(usuarioPerfil.fechaNacimiento);
 
     document.getElementById("sexoPerfil").textContent =
-      usuarioPerfil.sexo || t("No disponible");
+      usuarioPerfil.sexo ? t(usuarioPerfil.sexo) : t("No disponible");
 
     // Mostrar la imagen en el perfil y en el encabezado.
     mostrarImagenAvatar("avatarActual", imagen);

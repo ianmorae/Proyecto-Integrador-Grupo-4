@@ -135,8 +135,8 @@ function mostrarDatosCurso() {
   escribirDato("detalleEscuela", nombreEnCatalogo("escuelas", curso.escuela));
   escribirDato("detalleCarrera", nombreEnCatalogo("carreras", curso.carrera));
   escribirDato("detallePowerCampus", curso.nombrePowerCampus);
-  escribirDato("detalleEcommerce", curso.ecommerce);
-  escribirDato("detallePeriodo", curso.periodo);
+  escribirDato("detalleEcommerce", t(curso.ecommerce || ""));
+  escribirDato("detallePeriodo", t(curso.periodo || ""));
   escribirDato("detalleAreaSfia", nombreEnCatalogo("areasSfia", curso.areaSfia));
   escribirDato("detalleAreaCfia", nombreEnCatalogo("areasCfia", curso.areaCfia));
   escribirDato("detalleTematica", nombreEnCatalogo("tematicas", curso.tematica));
@@ -146,13 +146,13 @@ function mostrarDatosCurso() {
   escribirDato("detalleHorasClase", curso.horasClase);
   escribirDato("detalleHorasExtra", curso.horasExtraclase);
   escribirDato("detalleTotalHoras", curso.totalHoras);
-  escribirDato("detalleModalidad", curso.modalidad);
+  escribirDato("detalleModalidad", t(curso.modalidad || ""));
   escribirDato("detalleNivel", nombreEnCatalogo("nivelesComplejidad", curso.nivel));
   escribirDato("detalleMetodologia", nombreEnCatalogo("metodologias", curso.metodologia));
 
   escribirDato("detallePrograma", curso.programa);
-  escribirDato("detalleMoneda", curso.moneda);
-  escribirDato("detalleCertificacion", nombreEnCatalogo("certificaciones", curso.certificacion));
+  escribirDato("detalleMoneda", t(curso.moneda || ""));
+  escribirDato("detalleCertificacion", t(nombreEnCatalogo("certificaciones", curso.certificacion) || ""));
   escribirDato("detalleCasaCertificadora", nombreEnCatalogo("casasCertificadoras", curso.casaCertificadora));
   escribirDato("detalleRequisitosIndispensables", curso.requisitosIndispensables);
   escribirDato("detalleRequisitosDeseables", curso.requisitosDeseables);
@@ -209,7 +209,7 @@ function mostrarEstadoCurso() {
     "estadoCursoDetalle"
   );
 
-  elementoEstado.textContent = cursoActual.estado;
+  elementoEstado.textContent = t(cursoActual.estado);
 
   elementoEstado.className = "badge-estado";
 
@@ -242,7 +242,7 @@ function configurarCambioEstado() {
 
   if (cursoActual.estado === "Inactivo" && puede("cursos:reactivar")) {
     mensaje.textContent = t("¿Desea reactivar este curso? Volverá al estado ") +
-      (cursoActual.estadoAnterior || "Borrador") + ".";
+      t(cursoActual.estadoAnterior || "Borrador") + ".";
     // onclick (y no addEventListener) para que el botón tenga una sola acción a la vez.
     botonConfirmar.onclick = reactivarCurso;
     botonCambiar.classList.remove("oculto");
@@ -286,7 +286,7 @@ async function cambiarEstadoCurso() {
     cursoActual.estado = "Inactivo";
     actualizarEstadoEnPantalla();
 
-    mostrarMensaje("mensajeDetalle", t("El estado del curso se cambió a ") + "Inactivo.", "valido");
+    mostrarMensaje("mensajeDetalle", t("El estado del curso se cambió a ") + t("Inactivo") + ".", "valido");
 
   } catch (error) {
     mostrarMensaje("mensajeDetalle", error.message, "error");
@@ -306,7 +306,7 @@ async function reactivarCurso() {
     cursoActual = respuesta.curso;
     actualizarEstadoEnPantalla();
 
-    mostrarMensaje("mensajeDetalle", t("El curso se reactivó y volvió a ") + cursoActual.estado + ".", "valido");
+    mostrarMensaje("mensajeDetalle", t("El curso se reactivó y volvió a ") + t(cursoActual.estado) + ".", "valido");
 
   } catch (error) {
     mostrarMensaje("mensajeDetalle", error.message, "error");

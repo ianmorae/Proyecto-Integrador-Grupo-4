@@ -6,7 +6,7 @@ if (sesion === null) {
   window.location.href = "../index.html";
 } else {
   document.getElementById("saludoInicio").textContent = t("Bienvenido, ") + sesion.nombre;
-  document.getElementById("rolInicio").textContent = t("Rol: ") + sesion.rol;
+  document.getElementById("rolInicio").textContent = t("Rol: ") + t(sesion.rol);
 
   // Aviso cuando se intentó entrar a una página sin permiso (RF-16).
   if (window.location.search === "?sinPermiso=1") {

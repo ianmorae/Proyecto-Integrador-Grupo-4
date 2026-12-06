@@ -54,6 +54,7 @@
   "catalogos.archivo_csv": "Archivo .csv",
   "catalogos.areas_cfia_registradas": "Áreas CFIA registradas",
   "catalogos.areas_sfia_registradas": "Áreas SFIA registradas",
+  "catalogos.buscar_certificacion": "Buscar por código, nombre o casa certificadora",
   "catalogos.buscar_por_codigo_nombre_o": "Buscar por código, nombre o escuela",
   "catalogos.buscar_por_codigo_o_nombre": "Buscar por código o nombre",
   "catalogos.carreras": "Carreras",

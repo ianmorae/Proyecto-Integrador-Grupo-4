@@ -33,7 +33,7 @@ function agregarOpcionesFijas(id, valores) {
   for (let i = 0; i < valores.length; i++) {
     let opcion = document.createElement("option");
     opcion.value = valores[i];
-    opcion.textContent = valores[i];
+    opcion.textContent = t(valores[i]);
     lista.appendChild(opcion);
   }
 }

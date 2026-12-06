@@ -50,7 +50,7 @@ function crearEncabezado() {
 
   // textContent para que el nombre se muestre como texto y no como HTML.
   document.getElementById("nombreEncabezado").textContent = nombre;
-  document.getElementById("rolEncabezado").textContent = rol;
+  document.getElementById("rolEncabezado").textContent = t(rol);
 
   let foto = document.createElement("img");
   foto.src = "../img/" + imagen + ".png";

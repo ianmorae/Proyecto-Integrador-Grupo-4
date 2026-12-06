@@ -128,7 +128,7 @@ function crearCeldaEstado(estado) {
     let badge = document.createElement("span");
 
     badge.className = claseEstado(estado);
-    badge.textContent = estado || "—";
+    badge.textContent = estado ? t(estado) : "—";
 
     celda.appendChild(badge);
 
@@ -140,7 +140,7 @@ function agregarOpcionFiltro(id, valor, texto) {
   let opcion = document.createElement("option");
 
   opcion.value = valor;
-  opcion.textContent = texto;
+  opcion.textContent = t(texto);
   document.getElementById(id).appendChild(opcion);
 }
 
@@ -280,8 +280,8 @@ function dibujarTablaCursos() {
     fila.appendChild(crearCelda(nombreDeCatalogo(tematicasApi, cursos[i].tematica)));
     fila.appendChild(crearCelda(nombreDeCatalogo(nivelesApi, cursos[i].nivel)));
     fila.appendChild(crearCelda(String(cursos[i].creditos || "")));
-    fila.appendChild(crearCelda(cursos[i].modalidad));
-    fila.appendChild(crearCelda(cursos[i].moneda || ""));
+    fila.appendChild(crearCelda(t(cursos[i].modalidad || "")));
+    fila.appendChild(crearCelda(t(cursos[i].moneda || "")));
     fila.appendChild(crearCeldaEstado(cursos[i].estado));
     cuerpo.appendChild(fila);
   }

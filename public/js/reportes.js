@@ -29,7 +29,7 @@ function agregarOpcionReporte(id, valor, texto) {
   let opcion = document.createElement("option");
 
   opcion.value = valor;
-  opcion.textContent = texto;
+  opcion.textContent = t(texto);
   document.getElementById(id).appendChild(opcion);
 }
 
@@ -74,7 +74,7 @@ function dibujarConteos(idTabla, filas, campoNombre) {
     let cantidad = crearCeldaReporte(String(filas[i].cantidad));
 
     cantidad.className = "text-end";
-    fila.appendChild(crearCeldaReporte(filas[i][campoNombre]));
+    fila.appendChild(crearCeldaReporte(t(filas[i][campoNombre])));
     fila.appendChild(cantidad);
     cuerpo.appendChild(fila);
   }
@@ -131,7 +131,7 @@ function crearCeldaEstadoReporte(estado) {
   let badge = document.createElement("span");
 
   badge.className = claseEstadoReporte(estado);
-  badge.textContent = estado || "—";
+  badge.textContent = estado ? t(estado) : "—";
   celda.appendChild(badge);
   return celda;
 }
@@ -157,7 +157,7 @@ function dibujarResumen() {
     nombre.className = "mb-0";
 
     cantidad.textContent = estados[i].cantidad;
-    nombre.textContent = estados[i].estado;
+    nombre.textContent = t(estados[i].estado);
 
     cuerpo.appendChild(cantidad);
     cuerpo.appendChild(nombre);
@@ -214,7 +214,7 @@ async function dibujarReporte() {
     fila.appendChild(crearCeldaReporte(textoCodigoReporte(filtrados[i])));
     fila.appendChild(crearCeldaReporte(filtrados[i].nombreOficial));
     fila.appendChild(crearCeldaReporte(nombreEscuelaReporte(filtrados[i].escuela)));
-    fila.appendChild(crearCeldaReporte(filtrados[i].periodo));
+    fila.appendChild(crearCeldaReporte(t(filtrados[i].periodo || "")));
     fila.appendChild(crearCeldaEstadoReporte(filtrados[i].estado));
     fila.appendChild(crearCeldaReporte(filtrados[i].fechaModificacion));
     cuerpo.appendChild(fila);
