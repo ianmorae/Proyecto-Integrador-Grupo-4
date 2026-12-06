@@ -1,6 +1,7 @@
 // usuarios.controller.js: recibe las peticiones de /api/v1/usuarios y /api/v1/perfil y responde.
 const bcrypt = require('bcryptjs');
 const Usuario = require('../models/Usuario');
+const Rol = require('../models/Rol');
 
 // Roles que solo puede tener un usuario (RF-15).
 const ROLES_UNICOS = ['Administrador', 'Rectoría', 'Vicerrectoría'];
@@ -18,6 +19,11 @@ async function rolOcupado(rol, id) {
   }
   const otro = await Usuario.findOne({ rol });
   return otro !== null && String(otro._id) !== String(id);
+}
+
+// El rol tiene que existir en la colección roles (RF-14, documento de diseño).
+async function rolNoExiste(rol) {
+  return !(await Rol.exists({ nombre: String(rol) }));
 }
 
 // Datos del usuario que se guardan en la sesión (los mismos que usa sesiones.controller.js).
@@ -76,6 +82,10 @@ async function crear(req, res) {
     });
   }
 
+  if (await rolNoExiste(usuario.rol)) {
+    return res.status(400).json({ mensaje: 'Rol no válido' });
+  }
+
   if (await rolOcupado(usuario.rol, null)) {
     return res.status(409).json({ mensaje: `Ya existe un usuario con el rol ${usuario.rol}` });
   }
@@ -94,6 +104,10 @@ async function actualizar(req, res) {
     identificacion = '', nombre = '', primerApellido = '', segundoApellido = '', fechaNacimiento = '',
     sexo = '', correoInstitucional = '', correoPersonal = '', celular = '', rol = '', imagen = ''
   } = req.body || {};
+
+  if (rol !== '' && await rolNoExiste(rol)) {
+    return res.status(400).json({ mensaje: 'Rol no válido' });
+  }
 
   if (await rolOcupado(rol, req.params.id)) {
     return res.status(409).json({ mensaje: `Ya existe un usuario con el rol ${rol}` });

@@ -24,6 +24,7 @@ const importacionesRoutes = require('./routes/importaciones.routes');
 const reportesRoutes = require('./routes/reportes.routes');
 const notificacionesRoutes = require('./routes/notificaciones.routes');
 const eventosRoutes = require('./routes/eventos.routes');
+const rolesRoutes = require('./routes/roles.routes');
 const rutaNoEncontrada = require('./middlewares/rutaNoEncontrada');
 const manejarErrores = require('./middlewares/manejarErrores');
 
@@ -81,6 +82,7 @@ app.use('/api/v1/importaciones', importacionesRoutes);
 app.use('/api/v1/reportes', reportesRoutes);
 app.use('/api/v1/notificaciones', notificacionesRoutes);
 app.use('/api/v1/eventos', eventosRoutes);
+app.use('/api/v1/roles', rolesRoutes);
 
 // 5. Responde las URL que no existen y los errores. Van al final.
 app.use(rutaNoEncontrada);

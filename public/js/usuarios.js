@@ -129,31 +129,31 @@ function dibujarUsuarios() {
 }
 
 // ===== RF-14: Catálogo de roles =====
-function obtenerRoles() {
-  return ["Administrador", "Rectoría", "Vicerrectoría", "Director de Escuela", "Desarrollo Curricular"];
-}
+// Nombres de los roles que respondió la API (colección roles de MongoDB).
+let rolesApi = [];
 
-function cargarRoles() {
-  let roles = obtenerRoles();
+// Pide los roles a la API y llena la lista del formulario.
+async function cargarRoles() {
+  try {
+    let roles = await pedirApi("GET", "/roles");
+    rolesApi = roles.map(function (rol) { return rol.nombre; });
+  } catch (error) {
+    mostrarMensaje("mensajeUsuario", error.message, "error");
+    return;
+  }
+
   let lista = document.getElementById("rolUsuario");
 
-  for (let i = 0; i < roles.length; i++) {
+  for (let i = 0; i < rolesApi.length; i++) {
     let opcion = document.createElement("option");
-    opcion.value = roles[i];
-    opcion.textContent = t(roles[i]);
+    opcion.value = rolesApi[i];
+    opcion.textContent = t(rolesApi[i]);
     lista.appendChild(opcion);
   }
 }
 
 function esRolValido(rol) {
-  let roles = obtenerRoles();
-
-  for (let i = 0; i < roles.length; i++) {
-    if (roles[i] === rol) {
-      return true;
-    }
-  }
-  return false;
+  return rolesApi.includes(rol);
 }
 
 /* ===== RF-06: Registro de información del usuario ===== */
