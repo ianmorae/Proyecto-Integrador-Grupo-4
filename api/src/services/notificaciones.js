@@ -25,7 +25,7 @@ async function guardar(correos, mensaje, curso) {
   eventos.avisar(destinatarios, 'notificacion', { mensaje, curso: String(curso._id) });
 
   // Lab 18: también se envía por correo. No se espera para no hacer lenta la respuesta.
-  enviarCorreo(mensaje, curso).catch((error) => {
+  enviarCorreo(destinatarios, mensaje, curso).catch((error) => {
     console.error('No se pudo enviar el correo:', error.message);
   });
 }
@@ -57,6 +57,9 @@ async function notificarCambioEstado(curso) {
 
     if (curso.estado === 'Aprobado') {
       await notificarDirector('El curso ' + nombre + ' fue aprobado por Desarrollo Curricular.', curso);
+
+      // RF-18 y RF-63: Vicerrectoría recibe el aviso para trasladar el curso a Power Campus.
+      await notificarRol('Vicerrectoría', 'El curso ' + nombre + ' fue aprobado y está listo para trasladarlo a Power Campus.', curso);
     }
 
     if (curso.estado === 'En producción') {

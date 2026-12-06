@@ -6,14 +6,11 @@ const nodemailer = require('nodemailer');
 // Logo de la universidad que se adjunta dentro del correo.
 const LOGO = path.join(__dirname, '..', '..', '..', 'public', 'img', 'logo.png');
 
-// Mientras el proyecto use usuarios de prueba, los correos solo se envían a CORREO_PRUEBAS,
+// El correo se envía si el .env tiene la cuenta de Gmail.
+// Si además tiene CORREO_PRUEBAS, todos los correos van a esa dirección (modo de prueba),
 // para no escribirle a personas reales con las direcciones de los datos de ejemplo.
 function correoConfigurado() {
-  return Boolean(
-    process.env.CORREO_USUARIO &&
-    process.env.CORREO_CONTRASENA &&
-    process.env.CORREO_PRUEBAS
-  );
+  return Boolean(process.env.CORREO_USUARIO && process.env.CORREO_CONTRASENA);
 }
 
 // El transporte se crea solo la primera vez que se necesita.
@@ -42,7 +39,8 @@ function escaparHtml(texto) {
 }
 
 // Arma el correo con los colores institucionales y un botón para abrir el curso.
-function plantilla(mensaje, enlace) {
+// En modo de prueba muestra a quiénes iba dirigido.
+function plantilla(mensaje, enlace, aviso) {
   return `
 <div style="background-color:#F4F6F8;padding:24px;font-family:Arial,Helvetica,sans-serif;">
   <table role="presentation" width="100%" style="max-width:560px;margin:0 auto;background-color:#FFFFFF;border-radius:8px;border-collapse:collapse;">
@@ -55,6 +53,7 @@ function plantilla(mensaje, enlace) {
       <td style="padding:24px;color:#333333;font-size:15px;line-height:1.5;">
         <h1 style="color:#01469A;font-size:20px;margin:0 0 12px;">Sistema de Gestión Curricular</h1>
         <p style="margin:0 0 20px;">${escaparHtml(mensaje)}</p>
+        ${aviso ? `<p style="margin:0 0 20px;color:#666666;font-size:13px;">${escaparHtml(aviso)}</p>` : ''}
         <a href="${enlace}" style="display:inline-block;background-color:#0169E9;color:#FFFFFF;text-decoration:none;padding:10px 20px;border-radius:6px;">Ver el curso</a>
       </td>
     </tr>
@@ -67,21 +66,25 @@ function plantilla(mensaje, enlace) {
 </div>`;
 }
 
-// Envía la notificación por correo. Si no hay configuración, no hace nada.
-async function enviarCorreo(mensaje, curso) {
-  if (!correoConfigurado()) {
+// Envía la notificación por correo a sus destinatarios. Si no hay configuración, no hace nada.
+async function enviarCorreo(destinatarios, mensaje, curso) {
+  if (!correoConfigurado() || destinatarios.length === 0) {
     return;
   }
 
   const origen = process.env.ORIGEN_FRONTEND || 'http://localhost:3000';
   const enlace = origen + '/pages/curso-detalle.html?id=' + encodeURIComponent(String(curso._id));
 
+  // Modo de prueba: el correo llega a CORREO_PRUEBAS y dice a quiénes iba dirigido.
+  const prueba = process.env.CORREO_PRUEBAS;
+  const aviso = prueba ? 'Correo de prueba. Destinatarios: ' + destinatarios.join(', ') : '';
+
   await obtenerTransporte().sendMail({
     from: '"Sistema de Gestión Curricular" <' + process.env.CORREO_USUARIO + '>',
-    to: process.env.CORREO_PRUEBAS,
+    to: prueba || destinatarios.join(', '),
     subject: 'Notificación: ' + curso.nombreOficial,
-    text: mensaje + '\n\nVer el curso: ' + enlace,
-    html: plantilla(mensaje, enlace),
+    text: mensaje + (aviso ? '\n\n' + aviso : '') + '\n\nVer el curso: ' + enlace,
+    html: plantilla(mensaje, enlace, aviso),
     attachments: [{ filename: 'logo.png', path: LOGO, cid: 'logo' }]
   });
 }

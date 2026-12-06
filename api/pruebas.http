@@ -2116,6 +2116,18 @@ Content-Type: application/json
 
 {}
 
+### RF-18: iniciar sesión como Vicerrectoría
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "vicerrectoria@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### RF-18 y RF-63: Vicerrectoría recibió el aviso del curso aprobado (para trasladarlo a Power Campus)
+GET {{api}}/notificaciones
+
 ### 269. Lab 19: iniciar sesión como Desarrollo Curricular. La respuesta trae los permisos de su rol
 POST {{api}}/sesiones/login
 Content-Type: application/json
