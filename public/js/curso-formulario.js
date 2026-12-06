@@ -9,7 +9,7 @@ let certificacionesCurso = [];
 
 let camposBorrador = ["escuela", "codigo", "nombreOficial"];
 let camposCurso = [
-  "escuela", "codigo", "nombreOficial", "nombrePowerCampus", "periodo", "estado", "tematica",
+  "escuela", "codigo", "nombreOficial", "nombrePowerCampus", "periodo", "tematica",
   "creditos", "horasClase", "horasExtraclase", "modalidad", "nivel", "metodologia",
   "requisitosIndispensables", "programa", "moneda", "certificacion",
   "competencia", "capacidades", "descripcionCorta", "metaDescripcion", "descripcionLarga",
@@ -246,12 +246,6 @@ function numeroCampo(id) {
 }
 
 async function crearCurso(estadoPorDefecto) {
-  let estado = valorCampo("estado");
-
-  if (estado === "") {
-    estado = estadoPorDefecto;
-  }
-
   return {
     escuela: valorCampo("escuela"),
     carrera: valorCampo("carrera"),
@@ -261,7 +255,6 @@ async function crearCurso(estadoPorDefecto) {
     nombrePowerCampus: valorCampo("nombrePowerCampus"),
     ecommerce: document.querySelector('input[name="ecommerce"]:checked').value,
     periodo: valorCampo("periodo"),
-    estado: estado,
     areaSfia: valorCampo("areaSfia"),
     areaCfia: valorCampo("areaCfia"),
     tematica: valorCampo("tematica"),
