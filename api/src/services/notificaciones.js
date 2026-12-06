@@ -3,6 +3,7 @@ const Notificacion = require('../models/Notificacion');
 const Usuario = require('../models/Usuario');
 const Escuela = require('../models/Escuela');
 const { enviarCorreo } = require('./correo');
+const eventos = require('./eventos');
 
 // Guarda una notificación para cada correo recibido.
 async function guardar(correos, mensaje, curso) {
@@ -20,7 +21,10 @@ async function guardar(correos, mensaje, curso) {
     }))
   );
 
-  // Lab 17/18: también se envía por correo. No se espera para no hacer lenta la respuesta.
+  // Lab 17: avisa al instante a las páginas abiertas de los destinatarios.
+  eventos.avisar(destinatarios, 'notificacion', { mensaje, curso: String(curso._id) });
+
+  // Lab 18: también se envía por correo. No se espera para no hacer lenta la respuesta.
   enviarCorreo(mensaje, curso).catch((error) => {
     console.error('No se pudo enviar el correo:', error.message);
   });

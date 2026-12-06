@@ -1,8 +1,7 @@
 // notificaciones.js: campana de notificaciones del encabezado (HU-17).
 // Muestra los avisos del usuario sobre sus cursos y permite marcarlos como leídos.
-
-// Cada cuánto se revisan las notificaciones nuevas (1 minuto).
-const INTERVALO_NOTIFICACIONES = 60000;
+// Lab 17: la API avisa al instante con Server-Sent Events (EventSource), y el aviso
+// también se muestra como notificación del sistema (Windows o macOS) si la persona lo permite.
 
 // Agrega la campana al encabezado, antes del nombre del usuario.
 function crearCampana() {
@@ -28,12 +27,15 @@ function crearCampana() {
     '<strong data-i18n="notificaciones.titulo">Notificaciones</strong>' +
     '<button type="button" class="btn btn-link btn-sm p-0" id="btnLeerTodas" data-i18n="notificaciones.marcar_todas">Marcar todas como leídas</button>' +
     '</div>' +
+    '<button type="button" class="dropdown-item text-primary oculto" id="btnActivarNotificaciones" data-i18n="notificaciones.activar">Activar notificaciones del sistema</button>' +
     '<div id="listaNotificaciones"></div>' +
     '</div>';
 
   usuario.parentNode.insertBefore(contenedor, usuario);
 
   document.getElementById("btnLeerTodas").addEventListener("click", marcarTodasLeidas);
+  document.getElementById("btnActivarNotificaciones").addEventListener("click", activarNotificaciones);
+  actualizarBotonActivar();
 }
 
 // Muestra la cantidad de notificaciones sin leer sobre la campana.
@@ -52,7 +54,6 @@ function dibujarNotificaciones(notificaciones) {
   if (notificaciones.length === 0) {
     const vacio = document.createElement("p");
     vacio.className = "texto-ayuda px-3 py-2 mb-0";
-    vacio.dataset.i18n = "notificaciones.sin_notificaciones";
     vacio.textContent = t("No tienes notificaciones.");
     lista.appendChild(vacio);
   }
@@ -71,7 +72,7 @@ function dibujarNotificaciones(notificaciones) {
 
     const fecha = document.createElement("small");
     fecha.className = "texto-ayuda";
-    fecha.textContent = new Date(notificacion.createdAt).toLocaleString("es-CR");
+    fecha.textContent = new Date(notificacion.createdAt).toLocaleString(obtenerIdioma() === "en" ? "en-US" : "es-CR");
 
     enlace.appendChild(mensaje);
     enlace.appendChild(fecha);
@@ -85,11 +86,6 @@ function dibujarNotificaciones(notificaciones) {
 
     lista.appendChild(enlace);
   }
-
-  // HU-24: traduce los textos nuevos si el usuario eligió inglés.
-  if (typeof cambiarTextos === "function") {
-    cambiarTextos();
-  }
 }
 
 // Pide a la API las notificaciones del usuario.
@@ -99,7 +95,7 @@ async function cargarNotificaciones() {
     mostrarContador(respuesta.noLeidas);
     dibujarNotificaciones(respuesta.notificaciones);
   } catch (error) {
-    // Si falla, la campana queda sin contador y se intenta de nuevo en el siguiente minuto.
+    // Si falla, la campana queda sin contador hasta el próximo aviso.
     mostrarContador(0);
   }
 }
@@ -127,9 +123,69 @@ async function marcarTodasLeidas() {
   }
 }
 
+// ===== Lab 17: notificaciones del sistema =====
+
+// ¿El navegador permite notificaciones y la persona ya dio permiso?
+function notificacionesActivas() {
+  return "Notification" in window && Notification.permission === "granted";
+}
+
+// Muestra una notificación del sistema. Sin permiso, no hace nada.
+function notificar(cuerpo, idCurso) {
+  if (!notificacionesActivas()) {
+    return;
+  }
+
+  const notificacion = new Notification(t("Sistema de Gestión Curricular"), {
+    body: cuerpo,
+    icon: "../img/logo.png"
+  });
+
+  // Al hacer clic se abre el detalle del curso.
+  notificacion.addEventListener("click", function () {
+    window.focus();
+    notificacion.close();
+
+    if (idCurso) {
+      window.location.href = "curso-detalle.html?id=" + encodeURIComponent(idCurso);
+    }
+  });
+}
+
+// La opción para activarlas solo se ve mientras falte pedir el permiso.
+function actualizarBotonActivar() {
+  const boton = document.getElementById("btnActivarNotificaciones");
+  const falta = "Notification" in window && Notification.permission === "default";
+
+  boton.classList.toggle("oculto", !falta);
+}
+
+// Pide el permiso. El navegador solo lo permite después de un clic.
+async function activarNotificaciones() {
+  const permiso = await Notification.requestPermission();
+
+  if (permiso === "granted") {
+    notificar(t("Así se verán los avisos de sus cursos."));
+  }
+
+  actualizarBotonActivar();
+}
+
+// Abre la conexión de avisos con la API. Si se corta, EventSource se vuelve a conectar solo.
+function escucharAvisos() {
+  const avisos = new EventSource(URL_API + "/eventos", { withCredentials: true });
+
+  avisos.addEventListener("notificacion", function (evento) {
+    const datos = JSON.parse(evento.data);
+
+    cargarNotificaciones();
+    notificar(datos.mensaje, datos.curso);
+  });
+}
+
 // Inicia la campana solo si hay una sesión abierta.
 if (obtenerSesion() !== null) {
   crearCampana();
   cargarNotificaciones();
-  setInterval(cargarNotificaciones, INTERVALO_NOTIFICACIONES);
+  escucharAvisos();
 }

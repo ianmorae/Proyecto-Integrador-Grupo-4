@@ -2051,31 +2051,85 @@ Content-Type: application/json
 }
 
 ### HU-18: Consultar cursos pendientes de revisión
+# @name pendientes
 GET {{api}}/cursos/pendientes/revision
 
-### HU-18: Consultar un curso para editarlo
-# Sustituir el identificador por uno existente.
-GET {{api}}/cursos/ID_DEL_CURSO
+### HU-18: Consultar un curso para editarlo (el primero de la bandeja)
+GET {{api}}/cursos/{{pendientes.response.body.$[0]._id}}
 
 ### HU-18: Actualizar un curso en revisión
-# Sustituir el identificador por uno existente.
-PUT {{api}}/cursos/ID_DEL_CURSO
+PUT {{api}}/cursos/{{pendientes.response.body.$[0]._id}}
 Content-Type: application/json
 
 {
   "nombreOficial": "Curso actualizado durante la revisión"
 }
 
-### HU-19: Aprobar un curso
-# Utilizar un curso En desarrollo que tenga un código asignado.
-PATCH {{api}}/cursos/ID_DEL_CURSO/aprobar
+### HU-19: Aprobar un curso (el mismo de la bandeja, que tiene código)
+PATCH {{api}}/cursos/{{pendientes.response.body.$[0]._id}}/aprobar
 Content-Type: application/json
 
 {}
 
-### HU-19: Publicar un curso aprobado
-# Utilizar el identificador de un curso Aprobado.
-PATCH {{api}}/cursos/ID_DEL_CURSO/publicar
+### HU-19: Publicar el curso aprobado
+PATCH {{api}}/cursos/{{pendientes.response.body.$[0]._id}}/publicar
 Content-Type: application/json
 
 {}
+
+### 269. Lab 19: iniciar sesión como Desarrollo Curricular. La respuesta trae los permisos de su rol
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "cvargas@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### 270. Lab 19: la sesión actual con sus permisos (config/permisos.js)
+GET {{api}}/sesiones/actual
+
+### 271. Lab 19: Desarrollo Curricular no tiene cursos:crear, debe responder 403
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "nombreOficial": "Sin permiso"
+}
+
+### 272. Lab 19: Desarrollo Curricular no tiene catalogos:editar, debe responder 403
+POST {{api}}/tematicas
+Content-Type: application/json
+
+{
+  "nombre": "Sin permiso",
+  "descripcion": "No se guarda"
+}
+
+### 273. Iniciar sesión como Rectoría
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "rectoria@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### 274. Lab 19: Rectoría no tiene usuarios:gestionar, debe responder 403
+GET {{api}}/usuarios
+
+### 275. Lab 19: Rectoría sí tiene reportes:ver, debe responder 200
+GET {{api}}/reportes
+
+### 276. Lab 17: avisos en tiempo real (SSE)
+# REST Client no deja abierta la conexión: se prueba en una terminal con curl -N y la cookie de sesión.
+# 1. curl -c cookie.txt -H "Content-Type: application/json" -d "{\"correo\":\"arojas@ucenfotec.ac.cr\",\"contrasena\":\"Cenfo2026A\"}" http://localhost:4000/api/v1/sesiones/login
+# 2. curl -N -b cookie.txt http://localhost:4000/api/v1/eventos      → muestra «: conectado» y queda esperando
+# 3. Desde aquí, como Administrador, aprobar un curso de ESC-01: la terminal recibe «event: notificacion».
+
+### 277. Cerrar la sesión
+DELETE {{api}}/sesiones/actual
+
+### 278. Lab 17: los avisos piden sesión, debe responder 401
+GET {{api}}/eventos

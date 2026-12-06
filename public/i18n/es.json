@@ -272,5 +272,6 @@
   "usuarios.selecciona_el_avatar_que_identificara": "Selecciona el avatar que identificará tu cuenta.",
   "usuarios.sexo_obligatorio": "Sexo *",
   "usuarios.titulo_pagina": "Usuarios | Sistema de Gestión Curricular",
-  "usuarios.usuarios": "Usuarios"
+  "usuarios.usuarios": "Usuarios",
+  "notificaciones.activar": "Activar notificaciones del sistema"
 }

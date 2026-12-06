@@ -414,5 +414,8 @@
   "¿Desea eliminar la certificación ": "Do you want to delete the certification ",
   "¿Desea eliminar la escuela ": "Do you want to delete the school ",
   "¿Está seguro de que desea pasar este curso a Activo?": "Are you sure you want to change this course to Activo (active)?",
-  "¿Está seguro de que desea pasar este curso a Inactivo?": "Are you sure you want to change this course to Inactivo (inactive)?"
+  "¿Está seguro de que desea pasar este curso a Inactivo?": "Are you sure you want to change this course to Inactivo (inactive)?",
+  "notificaciones.activar": "Turn on system notifications",
+  "Sistema de Gestión Curricular": "Curriculum Management System",
+  "Así se verán los avisos de sus cursos.": "This is how your course alerts will look."
 }
