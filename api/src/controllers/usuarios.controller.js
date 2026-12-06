@@ -123,6 +123,29 @@ async function actualizar(req, res) {
 
 // PATCH /api/v1/usuarios/:id/estado
 // El usuario no se elimina: se activa o se desactiva (RF-22).
+// Cierra las sesiones abiertas de un usuario (RF-07: un usuario inactivo pierde el acceso).
+// express-session guarda las sesiones en su almacén (req.sessionStore): se buscan las de ese usuario
+// y se borran, así su próxima petición responde 401 y vuelve al inicio de sesión.
+function cerrarSesionesDe(almacen, idUsuario) {
+  return new Promise((resolve) => {
+    almacen.all((error, sesiones) => {
+      if (error || !sesiones) {
+        return resolve();
+      }
+
+      Object.keys(sesiones).forEach((id) => {
+        const usuarioSesion = sesiones[id].usuario;
+
+        if (usuarioSesion && String(usuarioSesion.id) === String(idUsuario)) {
+          almacen.destroy(id, () => {});
+        }
+      });
+
+      resolve();
+    });
+  });
+}
+
 async function cambiarEstado(req, res) {
   const { estado } = req.body || {};
 
@@ -142,6 +165,11 @@ async function cambiarEstado(req, res) {
 
   usuario.estado = estado;
   await usuario.save();
+
+  // Al inactivarlo, si tenía la sesión abierta, se le cierra en ese momento.
+  if (estado === 'Inactivo') {
+    await cerrarSesionesDe(req.sessionStore, usuario._id);
+  }
 
   res.json({
     mensaje: `El usuario ${usuario.nombre} ahora está ${estado.toLowerCase()}`,
