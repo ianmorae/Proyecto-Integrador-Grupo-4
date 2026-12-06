@@ -1797,6 +1797,15 @@ Content-Type: application/json
   "estado": "Inactivo"
 }
 
+### 231c. Cursos: reactivar el curso Inactivo; vuelve al estado que tenía (Borrador) (HU-20)
+PATCH {{api}}/cursos/{{cursoActivo.response.body.curso._id}}/reactivar
+
+### 231d. Cursos: reactivar un curso que no está Inactivo, debe responder 400
+PATCH {{api}}/cursos/{{cursoActivo.response.body.curso._id}}/reactivar
+
+### 231e. Cursos: reactivar uno que no existe, debe responder 404
+PATCH {{api}}/cursos/000000000000000000000000/reactivar
+
 ### 231b. Cursos: "Activo" ya no es un estado de curso, debe responder 400
 POST {{api}}/cursos
 Content-Type: application/json
@@ -1868,6 +1877,21 @@ GET {{api}}/reportes?periodo=I%20cuatrimestre&escuela=ESC-01
 ### 243. Reportes: una escuela que no existe, debe responder 400
 GET {{api}}/reportes?escuela=ESC-99
 
+### 243b. Reporte histórico (RF-69): cursos por año, mes y carrera, comparando 2025 con 2024
+GET {{api}}/reportes/historico?anio=2025&comparar=2024
+
+### 243c. Reporte histórico: sin años, usa el año actual y el anterior
+GET {{api}}/reportes/historico
+
+### 243d. Reporte histórico: una carrera y una escuela
+GET {{api}}/reportes/historico?anio=2026&comparar=2025&escuela=ESC-01&carrera=CAR-01
+
+### 243e. Reporte histórico: un año que no tiene cuatro dígitos, debe responder 400
+GET {{api}}/reportes/historico?anio=25
+
+### 243f. Reporte histórico: una carrera que no existe, debe responder 400
+GET {{api}}/reportes/historico?carrera=CAR-99
+
 ### 244. Iniciar sesión como Director de Escuela
 POST {{api}}/sesiones/login
 Content-Type: application/json
@@ -1882,6 +1906,12 @@ GET {{api}}/reportes
 
 ### 246. Reportes: el Director pide una escuela que no dirige, debe responder 403
 GET {{api}}/reportes?escuela=ESC-02
+
+### 246b. Reporte histórico: el Director solo ve las carreras de sus escuelas
+GET {{api}}/reportes/historico?anio=2025&comparar=2024
+
+### 246c. Reporte histórico: el Director pide una carrera de otra escuela, debe responder 403
+GET {{api}}/reportes/historico?carrera=CAR-02
 
 ### 247. Iniciar sesión como Administrador
 POST {{api}}/sesiones/login

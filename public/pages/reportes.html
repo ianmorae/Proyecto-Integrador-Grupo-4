@@ -15,7 +15,7 @@
 
     <main class="contenido">
       <h1 data-i18n="reportes.reportes">Reportes</h1>
-      <p class="texto-ayuda" data-i18n="reportes.cursos_por_estado_periodo_y">Cursos por estado, periodo y escuela</p>
+      <p class="texto-ayuda" data-i18n="reportes.cursos_por_estado_periodo_y">Cursos por estado, periodo, escuela, año, mes y carrera</p>
       <p id="mensajeReporte" class="mensaje-general oculto"></p>
 
       <form id="formReporte" class="card card-body mb-4" novalidate autocomplete="off">
@@ -50,7 +50,7 @@
       </form>
 
       <h2 data-i18n="reportes.resumen_por_estado">Resumen por estado</h2>
-      <div id="resumenReporte" class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4"></div>
+      <div id="resumenReporte" class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4"></div>
 
       <div class="row g-4 mb-4">
         <div class="col-lg-6">
@@ -79,6 +79,86 @@
           </table>
         </div>
       </div>
+
+      <!-- Reporte histórico (RF-69): por año, mes y carrera, con comparación entre años. -->
+      <section id="seccionHistorico" class="mb-5">
+        <h2 data-i18n="reportes.reporte_historico">Reporte histórico</h2>
+        <p class="texto-ayuda" data-i18n="reportes.historico_ayuda">Cursos registrados por año, mes y carrera. Elija dos años para compararlos; la escuela se elige en los filtros de arriba.</p>
+        <p id="mensajeHistorico" class="mensaje-general oculto"></p>
+
+        <form id="formHistorico" class="card card-body mb-3" novalidate autocomplete="off">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="anioHistorico" class="form-label" data-i18n="reportes.anio">Año</label>
+              <select id="anioHistorico" class="form-select"></select>
+            </div>
+
+            <div class="col-md-4">
+              <label for="compararHistorico" class="form-label" data-i18n="reportes.comparar_con">Comparar con</label>
+              <select id="compararHistorico" class="form-select"></select>
+            </div>
+
+            <div class="col-md-4">
+              <label for="carreraHistorico" class="form-label" data-i18n="comun.carrera">Carrera</label>
+              <select id="carreraHistorico" class="form-select">
+                <option value="" data-i18n="comun.todas">Todas</option>
+              </select>
+            </div>
+          </div>
+        </form>
+
+        <p id="totalesHistorico" class="fw-semibold" role="status" aria-live="polite"></p>
+
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <h3 class="h5" data-i18n="reportes.por_mes">Por mes</h3>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th scope="col" data-i18n="reportes.mes">Mes</th>
+                    <th scope="col" class="text-end anio-elegido"></th>
+                    <th scope="col" class="text-end anio-comparar"></th>
+                    <th scope="col" class="text-end" data-i18n="reportes.diferencia">Diferencia</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaMesHistorico"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <h3 class="h5" data-i18n="reportes.por_carrera">Por carrera</h3>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th scope="col" data-i18n="comun.carrera">Carrera</th>
+                    <th scope="col" class="text-end anio-elegido"></th>
+                    <th scope="col" class="text-end anio-comparar"></th>
+                    <th scope="col" class="text-end" data-i18n="reportes.diferencia">Diferencia</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaCarreraHistorico"></tbody>
+              </table>
+            </div>
+
+            <h3 class="h5 mt-4" data-i18n="reportes.por_anio">Por año</h3>
+            <div class="table-responsive">
+              <table class="table align-middle">
+                <thead>
+                  <tr>
+                    <th scope="col" data-i18n="reportes.anio">Año</th>
+                    <th scope="col" class="w-50"><span class="visually-hidden" data-i18n="reportes.proporcion">Proporción</span></th>
+                    <th scope="col" class="text-end" data-i18n="comun.cursos">Cursos</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaAnioHistorico"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <h2 data-i18n="comun.cursos">Cursos</h2>
       <p id="totalReporte" class="texto-ayuda" role="status" aria-live="polite"></p>
@@ -114,5 +194,6 @@
   <script src="../js/notificaciones.js"></script>
   <script src="../js/validaciones.js"></script>
   <script src="../js/reportes.js"></script>
+  <script src="../js/reportes-historico.js"></script>
 </body>
 </html>

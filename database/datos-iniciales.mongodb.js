@@ -176,6 +176,7 @@ db.cursos.insertMany([
     areaCfia: '',
     tematica: '1',
     fechaModificacion: '2026-11-20',
+    createdAt: new Date('2026-11-20T12:00:00'),
     creditos: 3,
     horasClase: 20,
     horasExtraclase: 10,
@@ -214,6 +215,7 @@ db.cursos.insertMany([
     areaCfia: '',
     tematica: '1',
     fechaModificacion: '2026-11-20',
+    createdAt: new Date('2026-11-20T12:00:00'),
     creditos: 3,
     horasClase: 20,
     horasExtraclase: 10,
@@ -252,6 +254,7 @@ db.cursos.insertMany([
     areaCfia: '',
     tematica: '2',
     fechaModificacion: '2026-11-20',
+    createdAt: new Date('2026-11-20T12:00:00'),
     creditos: 3,
     horasClase: 20,
     horasExtraclase: 10,
@@ -276,6 +279,58 @@ db.cursos.insertMany([
     metadata: '',
     fechaMetadata: '',
   }
+]);
+
+// Cursos de años anteriores, para el reporte histórico (RF-69).
+// createdAt es la fecha en que se registró cada curso: el reporte cuenta por año y por mes con ella.
+function cursoHistorico(codigo, nombreOficial, escuela, carrera, periodo, estado, fecha) {
+  const curso = {
+    escuela,
+    carrera,
+    codigo,
+    codigoDc: false,
+    nombreOficial,
+    nombrePowerCampus: nombreOficial.slice(0, 40),
+    ecommerce: 'No',
+    periodo,
+    estado,
+    modalidad: 'Presencial',
+    moneda: 'Colones',
+    certificacion: 'No tiene',
+    creditos: 3,
+    horasClase: 20,
+    horasExtraclase: 10,
+    totalHoras: 30,
+    fechaModificacion: fecha,
+    createdAt: new Date(fecha + 'T12:00:00'),
+    updatedAt: new Date(fecha + 'T12:00:00')
+  };
+
+  // Un curso inactivo recuerda el estado que tenía, para poder reactivarlo.
+  if (estado === 'Inactivo') {
+    curso.estadoAnterior = 'En producción';
+  }
+
+  return curso;
+}
+
+db.cursos.insertMany([
+  cursoHistorico('SOFT-10', 'Introducción a la ingeniería del software', 'ESC-01', 'CAR-01', 'I cuatrimestre', 'En producción', '2024-02-12'),
+  cursoHistorico('SOFT-11', 'Estructuras de datos', 'ESC-01', 'CAR-01', 'II cuatrimestre', 'En producción', '2024-05-20'),
+  cursoHistorico('TI-10', 'Fundamentos de redes', 'ESC-02', 'CAR-02', 'II cuatrimestre', 'En producción', '2024-06-03'),
+  cursoHistorico('CIB-10', 'Introducción a la ciberseguridad', 'ESC-03', 'CAR-03', 'III cuatrimestre', 'Inactivo', '2024-09-16'),
+  cursoHistorico('SOFT-12', 'Bases de datos I', 'ESC-01', 'CAR-01', 'I cuatrimestre', 'En producción', '2025-01-22'),
+  cursoHistorico('SOFT-13', 'Programación web', 'ESC-01', 'CAR-01', 'I cuatrimestre', 'En producción', '2025-02-10'),
+  cursoHistorico('TI-11', 'Administración de servidores', 'ESC-02', 'CAR-02', 'I cuatrimestre', 'En producción', '2025-03-05'),
+  cursoHistorico('CIB-11', 'Seguridad en redes', 'ESC-03', 'CAR-03', 'II cuatrimestre', 'En producción', '2025-05-14'),
+  cursoHistorico('SOFT-14', 'Pruebas de software', 'ESC-01', 'CAR-01', 'II cuatrimestre', 'Aprobado', '2025-06-25'),
+  cursoHistorico('TI-12', 'Computación en la nube', 'ESC-02', 'CAR-02', 'III cuatrimestre', 'En producción', '2025-09-08'),
+  cursoHistorico('CIB-12', 'Hacking ético', 'ESC-03', 'CAR-03', 'III cuatrimestre', 'Inactivo', '2025-10-13'),
+  cursoHistorico('SOFT-15', 'Arquitectura de software', 'ESC-01', 'CAR-01', 'I cuatrimestre', 'En producción', '2026-01-19'),
+  cursoHistorico('SOFT-16', 'Desarrollo móvil', 'ESC-01', 'CAR-01', 'I cuatrimestre', 'En producción', '2026-02-09'),
+  cursoHistorico('TI-13', 'Gestión de servicios de TI', 'ESC-02', 'CAR-02', 'II cuatrimestre', 'Aprobado', '2026-05-18'),
+  cursoHistorico('CIB-13', 'Análisis forense digital', 'ESC-03', 'CAR-03', 'II cuatrimestre', 'En producción', '2026-06-01'),
+  cursoHistorico('SOFT-17', 'Inteligencia artificial aplicada', 'ESC-01', 'CAR-01', 'III cuatrimestre', 'En desarrollo', '2026-09-07')
 ]);
 
 // Muestra cuántos documentos quedaron en cada colección.

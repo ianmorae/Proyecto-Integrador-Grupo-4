@@ -12,4 +12,11 @@ router.get(
   controlador.generarReporte
 );
 
+// RF-69: reporte histórico por año, mes y carrera, con comparación entre años.
+router.get(
+  '/historico',
+  requierePermiso('reportes:ver'),
+  controlador.generarHistorico
+);
+
 module.exports = router;
