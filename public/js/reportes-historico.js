@@ -44,7 +44,7 @@ function cargarAniosHistorico() {
 
     lista.innerHTML = "";
     for (let j = 0; j < anios.length; j++) {
-      agregarOpcionReporte(listas[i][0], anios[j], anios[j]);
+      agregarOpcion(listas[i][0], anios[j], anios[j]);
     }
     lista.value = listas[i][1];
   }
@@ -56,14 +56,14 @@ function cargarCarrerasHistorico() {
 
   lista.innerHTML = '<option value="">' + t("Todas") + "</option>";
   for (let i = 0; i < historicoApi.porCarrera.length; i++) {
-    agregarOpcionReporte("carreraHistorico", historicoApi.porCarrera[i].codigo, historicoApi.porCarrera[i].nombre);
+    agregarOpcion("carreraHistorico", historicoApi.porCarrera[i].codigo, historicoApi.porCarrera[i].nombre);
   }
 }
 
 // Celda con la diferencia entre los dos años: verde si subió, roja si bajó.
 function crearCeldaDiferencia(actual, anterior) {
   let diferencia = actual - anterior;
-  let celda = crearCeldaReporte(diferencia > 0 ? "+" + diferencia : String(diferencia));
+  let celda = crearCelda(diferencia > 0 ? "+" + diferencia : String(diferencia));
 
   celda.className = "text-end";
   if (diferencia > 0) celda.classList.add("text-success");
@@ -78,12 +78,12 @@ function dibujarComparacion(idTabla, filas, nombreDeFila) {
   cuerpo.innerHTML = "";
   for (let i = 0; i < filas.length; i++) {
     let fila = document.createElement("tr");
-    let actual = crearCeldaReporte(String(filas[i].cantidad));
-    let anterior = crearCeldaReporte(String(filas[i].comparacion));
+    let actual = crearCelda(String(filas[i].cantidad));
+    let anterior = crearCelda(String(filas[i].comparacion));
 
     actual.className = "text-end";
     anterior.className = "text-end";
-    fila.appendChild(crearCeldaReporte(nombreDeFila(filas[i])));
+    fila.appendChild(crearCelda(nombreDeFila(filas[i])));
     fila.appendChild(actual);
     fila.appendChild(anterior);
     fila.appendChild(crearCeldaDiferencia(filas[i].cantidad, filas[i].comparacion));
@@ -103,7 +103,7 @@ function dibujarPorAnio() {
     let celdaBarra = document.createElement("td");
     let barra = document.createElement("div");
     let relleno = document.createElement("div");
-    let cantidad = crearCeldaReporte(String(filas[i].cantidad));
+    let cantidad = crearCelda(String(filas[i].cantidad));
     let porcentaje = Math.round(filas[i].cantidad * 100 / mayor);
 
     barra.className = "progress";
@@ -118,7 +118,7 @@ function dibujarPorAnio() {
     celdaBarra.appendChild(barra);
     cantidad.className = "text-end";
 
-    fila.appendChild(crearCeldaReporte(filas[i].anio));
+    fila.appendChild(crearCelda(filas[i].anio));
     fila.appendChild(celdaBarra);
     fila.appendChild(cantidad);
     cuerpo.appendChild(fila);

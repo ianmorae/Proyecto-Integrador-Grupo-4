@@ -9,43 +9,26 @@ let reporteApi = { total: 0, porEstado: [], porPeriodo: [], porEscuela: [] };
 // Cursos que respondió la API. Al Director de Escuela la API solo le envía los de su escuela.
 let cursosApi = [];
 
-function nombreEscuelaReporte(codigo) {
-  let escuelas = escuelasApi;
-
-  for (let i = 0; i < escuelas.length; i++) {
-    if (escuelas[i].codigo === codigo) {
-      return escuelas[i].nombre;
-    }
-  }
-  return codigo;
-}
 
 // Devuelve los cursos que se muestran en el reporte.
 function cursosDelReporte() {
   return cursosApi;
 }
 
-function agregarOpcionReporte(id, valor, texto) {
-  let opcion = document.createElement("option");
-
-  opcion.value = valor;
-  opcion.textContent = t(texto);
-  document.getElementById(id).appendChild(opcion);
-}
 
 // Las opciones salen del primer reporte: el Director solo recibe sus escuelas.
 function cargarFiltrosReporte() {
   for (let i = 0; i < reporteApi.porEstado.length; i++) {
     let estado = reporteApi.porEstado[i].estado;
-    agregarOpcionReporte("filtroEstadoReporte", estado, estado);
+    agregarOpcion("filtroEstadoReporte", estado, estado);
   }
 
   for (let i = 0; i < periodosReporte.length; i++) {
-    agregarOpcionReporte("filtroPeriodoReporte", periodosReporte[i], periodosReporte[i]);
+    agregarOpcion("filtroPeriodoReporte", periodosReporte[i], periodosReporte[i]);
   }
 
   for (let i = 0; i < reporteApi.porEscuela.length; i++) {
-    agregarOpcionReporte("filtroEscuelaReporte", reporteApi.porEscuela[i].codigo, reporteApi.porEscuela[i].nombre);
+    agregarOpcion("filtroEscuelaReporte", reporteApi.porEscuela[i].codigo, reporteApi.porEscuela[i].nombre);
   }
 }
 
@@ -71,10 +54,10 @@ function dibujarConteos(idTabla, filas, campoNombre) {
 
   for (let i = 0; i < filas.length; i++) {
     let fila = document.createElement("tr");
-    let cantidad = crearCeldaReporte(String(filas[i].cantidad));
+    let cantidad = crearCelda(String(filas[i].cantidad));
 
     cantidad.className = "text-end";
-    fila.appendChild(crearCeldaReporte(t(filas[i][campoNombre])));
+    fila.appendChild(crearCelda(t(filas[i][campoNombre])));
     fila.appendChild(cantidad);
     cuerpo.appendChild(fila);
   }
@@ -97,44 +80,8 @@ function cumpleFiltrosReporte(curso) {
   return true;
 }
 
-function claseEstadoReporte(estado) {
-  if (estado === "Borrador") {
-    return "badge-estado borrador";
-  }
-  if (estado === "En desarrollo") {
-    return "badge-estado en-desarrollo";
-  }
-  if (estado === "Aprobado") {
-    return "badge-estado aprobado";
-  }
-  if (estado === "En producción") {
-    return "badge-estado en-produccion";
-  }
-  if (estado === "Inactivo") {
-    return "badge-estado inactivo";
-  }
-  return "badge text-bg-secondary";
-}
 
-function crearCeldaReporte(texto) {
-  let celda = document.createElement("td");
 
-  if (texto === undefined || texto === null || texto === "") {
-    texto = "—";
-  }
-  celda.textContent = texto;
-  return celda;
-}
-
-function crearCeldaEstadoReporte(estado) {
-  let celda = document.createElement("td");
-  let badge = document.createElement("span");
-
-  badge.className = claseEstadoReporte(estado);
-  badge.textContent = estado ? t(estado) : "—";
-  celda.appendChild(badge);
-  return celda;
-}
 
 // Dibuja una tarjeta por estado con la cantidad que calculó la API.
 function dibujarResumen() {
@@ -167,19 +114,7 @@ function dibujarResumen() {
   }
 }
 
-function textoTotalReporte(total) {
-  if (total === 1) {
-    return t("1 curso encontrado");
-  }
-  return total + t(" cursos encontrados");
-}
 
-function textoCodigoReporte(curso) {
-  if (curso.codigoDc) {
-    return t("Lo genera DC");
-  }
-  return curso.codigo;
-}
 
 // Pide a la API los conteos con los filtros elegidos y actualiza la página.
 async function dibujarReporte() {
@@ -211,16 +146,16 @@ async function dibujarReporte() {
   for (let i = 0; i < filtrados.length; i++) {
     let fila = document.createElement("tr");
 
-    fila.appendChild(crearCeldaReporte(textoCodigoReporte(filtrados[i])));
-    fila.appendChild(crearCeldaReporte(filtrados[i].nombreOficial));
-    fila.appendChild(crearCeldaReporte(nombreEscuelaReporte(filtrados[i].escuela)));
-    fila.appendChild(crearCeldaReporte(t(filtrados[i].periodo || "")));
-    fila.appendChild(crearCeldaEstadoReporte(filtrados[i].estado));
-    fila.appendChild(crearCeldaReporte(filtrados[i].fechaModificacion));
+    fila.appendChild(crearCelda(textoCodigo(filtrados[i])));
+    fila.appendChild(crearCelda(filtrados[i].nombreOficial));
+    fila.appendChild(crearCelda(nombreDeCodigo(escuelasApi, filtrados[i].escuela)));
+    fila.appendChild(crearCelda(t(filtrados[i].periodo || "")));
+    fila.appendChild(crearCeldaEstado(filtrados[i].estado));
+    fila.appendChild(crearCelda(filtrados[i].fechaModificacion));
     cuerpo.appendChild(fila);
   }
 
-  document.getElementById("totalReporte").textContent = textoTotalReporte(filtrados.length);
+  document.getElementById("totalReporte").textContent = textoTotal(filtrados.length);
 
   if (filtrados.length > 0) {
     document.getElementById("contenedorReporte").classList.remove("oculto");

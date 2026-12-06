@@ -22,16 +22,6 @@ async function cargarCursosPendientes() {
   }
 }
 
-// Busca el nombre de una escuela a partir de su código.
-function nombreEscuelaRevision(codigo) {
-  for (let i = 0; i < escuelasRevision.length; i++) {
-    if (String(escuelasRevision[i].codigo) === String(codigo)) {
-      return escuelasRevision[i].nombre;
-    }
-  }
-
-  return codigo;
-}
 
 // Construye la tabla de cursos pendientes.
 function dibujarTablaRevision() {
@@ -61,12 +51,13 @@ function dibujarTablaRevision() {
     fila.appendChild(nombre);
 
     const escuela = document.createElement("td");
-    const nombreEscuela = nombreEscuelaRevision(curso.escuela);
+    const nombreEscuela = nombreDeCodigo(escuelasRevision, curso.escuela);
     escuela.textContent = nombreEscuela;
     fila.appendChild(escuela);
 
     const enviado = document.createElement("td");
-    enviado.textContent = nombreEscuela;
+    // Quién registró el curso (registradoPor); los cursos viejos no lo tienen.
+    enviado.textContent = curso.registradoPor || "—";
     fila.appendChild(enviado);
 
     const fecha = document.createElement("td");

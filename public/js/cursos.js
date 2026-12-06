@@ -15,17 +15,7 @@ let modalidadesFiltro = ["Virtual", "En vivo", "Presencial", "Híbrida"];
 
 // Devuelve el nombre de la escuela a partir de su código.
 function nombreEscuela(codigo) {
-  let escuelas = escuelasApi;
-
-  // Recorre la lista de escuelas para encontrar el código recibido.
-  for (let i = 0; i < escuelas.length; i++) {
-    if (escuelas[i].codigo === codigo) {
-      return escuelas[i].nombre;
-    }
-  }
-
-  // Si no encuentra la escuela, devuelve el código recibido.
-  return codigo;
+  return nombreDeCodigo(escuelasApi, codigo);
 }
 
 // El Director de Escuela solo ve los cursos de sus escuelas (RF-19).
@@ -68,81 +58,11 @@ function nombreDeCatalogo(registros, codigo) {
   return "";
 }
 
-// Devuelve el texto que se mostrará en la columna del código.
-function textoCodigo(curso) {
-  if (curso.codigoDc) {
-    return t("Lo genera DC");
-  }
-  return curso.codigo;
-}
 
-// Genera el texto según la cantidad de cursos encontrados.
-function textoTotal(total) {
-  if (total === 1) {
-    return t("1 curso encontrado");
-  }
-  return total + t(" cursos encontrados");
-}
 
-// Crea una celda de la tabla con el texto recibido.
-function crearCelda(texto) {
-    let celda = document.createElement("td");
 
-    // Si el contenido está vacío, muestra un guion.
-    if (texto === "") {
-        texto = "—";
-    }
 
-    celda.textContent = texto;
-    return celda;
-}
 
-// Devuelve la clase de Bootstrap correspondiente al estado del curso.
-function claseEstado(estado) {
-    if (estado === "Borrador") {
-        return "badge-estado borrador";
-    }
-
-    if (estado === "En desarrollo") {
-        return "badge-estado en-desarrollo";
-    }
-
-    if (estado === "Aprobado") {
-        return "badge-estado aprobado";
-    }
-
-    if (estado === "En producción") {
-        return "badge-estado en-produccion";
-    }
-
-    if (estado === "Inactivo") {
-        return "badge-estado inactivo";
-    }
-
-    return "badge text-bg-secondary";
-}
-
-// Crea la celda del estado con su badge correspondiente.
-function crearCeldaEstado(estado) {
-    let celda = document.createElement("td");
-    let badge = document.createElement("span");
-
-    badge.className = claseEstado(estado);
-    badge.textContent = estado ? t(estado) : "—";
-
-    celda.appendChild(badge);
-
-    return celda;
-}
-
-// Agrega una opción a una lista desplegable.
-function agregarOpcionFiltro(id, valor, texto) {
-  let opcion = document.createElement("option");
-
-  opcion.value = valor;
-  opcion.textContent = t(texto);
-  document.getElementById(id).appendChild(opcion);
-}
 
 // Muestra en el filtro las carreras de la escuela elegida, o todas si no hay escuela.
 function cargarFiltroCarreras() {
@@ -150,11 +70,11 @@ function cargarFiltroCarreras() {
   let lista = document.getElementById("filtroCarrera");
 
   lista.innerHTML = "";
-  agregarOpcionFiltro("filtroCarrera", "", t("Todas"));
+  agregarOpcion("filtroCarrera", "", t("Todas"));
 
   for (let i = 0; i < carrerasApi.length; i++) {
     if (escuela === "" || carrerasApi[i].escuela === escuela) {
-      agregarOpcionFiltro("filtroCarrera", carrerasApi[i].codigo, carrerasApi[i].nombre);
+      agregarOpcion("filtroCarrera", carrerasApi[i].codigo, carrerasApi[i].nombre);
     }
   }
 }
@@ -165,7 +85,7 @@ function cargarFiltros() {
 
   // Agrega las escuelas registradas al filtro.
   for (let i = 0; i < escuelas.length; i++) {
-    agregarOpcionFiltro("filtroEscuela", escuelas[i].codigo, escuelas[i].nombre);
+    agregarOpcion("filtroEscuela", escuelas[i].codigo, escuelas[i].nombre);
   }
 
   // Agrega las carreras registradas al filtro.
@@ -173,19 +93,19 @@ function cargarFiltros() {
 
   // Agrega los estados disponibles al filtro.
   for (let i = 0; i < estadosFiltro.length; i++) {
-    agregarOpcionFiltro("filtroEstado", estadosFiltro[i], estadosFiltro[i]);
+    agregarOpcion("filtroEstado", estadosFiltro[i], estadosFiltro[i]);
   }
 
   // Agrega las temáticas registradas al filtro.
   let tematicas = tematicasApi;
 
   for (let i = 0; i < tematicas.length; i++) {
-    agregarOpcionFiltro("filtroTematica", tematicas[i].codigo, tematicas[i].nombre);
+    agregarOpcion("filtroTematica", tematicas[i].codigo, tematicas[i].nombre);
   }
 
   // Agrega las modalidades disponibles al filtro.
   for (let i = 0; i < modalidadesFiltro.length; i++) {
-    agregarOpcionFiltro("filtroModalidad", modalidadesFiltro[i], modalidadesFiltro[i]);
+    agregarOpcion("filtroModalidad", modalidadesFiltro[i], modalidadesFiltro[i]);
   }
 }
 
