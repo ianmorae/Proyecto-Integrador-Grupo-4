@@ -6,7 +6,7 @@ const { enviarCorreo } = require('./correo');
 const eventos = require('./eventos');
 
 // Guarda una notificación para cada correo recibido.
-async function guardar(correos, mensaje, curso) {
+async function guardar(correos, tipo, mensaje, curso) {
   const destinatarios = [...new Set(correos.filter(Boolean))];
 
   if (destinatarios.length === 0) {
@@ -16,6 +16,7 @@ async function guardar(correos, mensaje, curso) {
   await Notificacion.insertMany(
     destinatarios.map((correo) => ({
       destinatario: correo,
+      tipo,
       mensaje,
       curso: String(curso._id)
     }))
@@ -31,17 +32,17 @@ async function guardar(correos, mensaje, curso) {
 }
 
 // Notifica a todos los usuarios activos que tienen el rol indicado.
-async function notificarRol(rol, mensaje, curso) {
+async function notificarRol(rol, tipo, mensaje, curso) {
   const usuarios = await Usuario.find({ rol, estado: 'Activo' });
-  await guardar(usuarios.map((usuario) => usuario.correoInstitucional), mensaje, curso);
+  await guardar(usuarios.map((usuario) => usuario.correoInstitucional), tipo, mensaje, curso);
 }
 
 // Notifica al Director de la escuela del curso.
-async function notificarDirector(mensaje, curso) {
+async function notificarDirector(tipo, mensaje, curso) {
   const escuela = await Escuela.findOne({ codigo: curso.escuela });
 
   if (escuela) {
-    await guardar([escuela.director], mensaje, curso);
+    await guardar([escuela.director], tipo, mensaje, curso);
   }
 }
 
@@ -52,18 +53,18 @@ async function notificarCambioEstado(curso) {
     const nombre = '«' + curso.nombreOficial + '»';
 
     if (curso.estado === 'En desarrollo') {
-      await notificarRol('Desarrollo Curricular', 'El curso ' + nombre + ' fue enviado a revisión.', curso);
+      await notificarRol('Desarrollo Curricular', 'Envío a revisión', 'El curso ' + nombre + ' fue enviado a revisión.', curso);
     }
 
     if (curso.estado === 'Aprobado') {
-      await notificarDirector('El curso ' + nombre + ' fue aprobado por Desarrollo Curricular.', curso);
+      await notificarDirector('Aprobación', 'El curso ' + nombre + ' fue aprobado por Desarrollo Curricular.', curso);
 
       // RF-18 y RF-63: Vicerrectoría recibe el aviso para trasladar el curso a Power Campus.
-      await notificarRol('Vicerrectoría', 'El curso ' + nombre + ' fue aprobado y está listo para trasladarlo a Power Campus.', curso);
+      await notificarRol('Vicerrectoría', 'Aprobación', 'El curso ' + nombre + ' fue aprobado y está listo para trasladarlo a Power Campus.', curso);
     }
 
     if (curso.estado === 'En producción') {
-      await notificarDirector('El curso ' + nombre + ' fue publicado y está en producción.', curso);
+      await notificarDirector('Publicación', 'El curso ' + nombre + ' fue publicado y está en producción.', curso);
     }
   } catch (error) {
     console.error('No se pudo crear la notificación:', error.message);

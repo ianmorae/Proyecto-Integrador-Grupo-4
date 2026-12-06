@@ -10,6 +10,11 @@ const notificacionSchema = new mongoose.Schema(
       trim: true,
       lowercase: true
     },
+    // Qué pasó con el curso: Envío a revisión, Aprobación o Publicación.
+    tipo: {
+      type: String,
+      default: ''
+    },
     mensaje: {
       type: String,
       required: [true, 'Falta el mensaje'],
