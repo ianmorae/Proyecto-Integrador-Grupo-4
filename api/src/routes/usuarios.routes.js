@@ -1,12 +1,12 @@
 // usuarios.routes.js: conecta las URL de usuarios con su controlador.
 const express = require('express');
 const controlador = require('../controllers/usuarios.controller');
-const { requiereRol } = require('../middlewares/autenticacion');
+const { requierePermiso } = require('../middlewares/autenticacion');
 
 const router = express.Router();
 
 // HU-07: solamente el Administrador administra usuarios.
-router.use(requiereRol('Administrador'));
+router.use(requierePermiso('usuarios:gestionar'));
 
 router.get('/', controlador.listar);
 router.get('/:id', controlador.obtener);

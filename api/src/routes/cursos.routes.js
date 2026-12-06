@@ -1,7 +1,7 @@
 // cursos.routes.js: conecta las URL de cursos con su controlador.
 const express = require('express');
 const controlador = require('../controllers/cursos.controller');
-const { requiereRol } = require('../middlewares/autenticacion');
+const { requierePermiso } = require('../middlewares/autenticacion');
 
 const router = express.Router();
 
@@ -12,7 +12,7 @@ router.get('/', controlador.listar);
 // Esta ruta debe ir antes de /:id.
 router.get(
   '/pendientes/revision',
-  requiereRol('Desarrollo Curricular', 'Administrador'),
+  requierePermiso('cursos:revisar'),
   controlador.listarPendientes
 );
 
@@ -22,42 +22,42 @@ router.get('/:id', controlador.obtener);
 // Registro de cursos.
 router.post(
   '/',
-  requiereRol('Administrador', 'Director de Escuela'),
+  requierePermiso('cursos:crear'),
   controlador.crear
 );
 
 // HU-16: edición de cursos.
 router.put(
   '/:id',
-  requiereRol('Administrador', 'Director de Escuela', 'Desarrollo Curricular'),
+  requierePermiso('cursos:editar'),
   controlador.actualizar
 );
 
 // HU-16: enviar un curso a revisión.
 router.patch(
   '/:id/enviar-revision',
-  requiereRol('Administrador', 'Director de Escuela'),
+  requierePermiso('cursos:enviar'),
   controlador.enviarRevision
 );
 
 // HU-19: aprobar un curso.
 router.patch(
   '/:id/aprobar',
-  requiereRol('Administrador', 'Desarrollo Curricular'),
+  requierePermiso('cursos:aprobar'),
   controlador.aprobar
 );
 
 // HU-19: publicar un curso aprobado.
 router.patch(
   '/:id/publicar',
-  requiereRol('Administrador', 'Desarrollo Curricular'),
+  requierePermiso('cursos:publicar'),
   controlador.publicar
 );
 
 // HU-20: cambiar entre Activo e Inactivo.
 router.patch(
   '/:id/estado',
-  requiereRol('Administrador', 'Director de Escuela'),
+  requierePermiso('cursos:activar'),
   controlador.cambiarEstado
 );
 

@@ -1,65 +1,35 @@
 // Menú lateral y control de acceso según el rol del usuario.
 
-function opcionesDelRol(rol) {
-  if (rol === "Administrador") {
-    return [
-      "inicio.html",
-      "cursos.html",
-      "curso-formulario.html",
-      "revision.html",
-      "curso-detalle.html",
-      "catalogos.html",
-      "usuarios.html",
-      "reportes.html",
-      "perfil.html"
-    ];
+// Permiso que pide cada página (Lab 19). Las que no están aquí solo piden haber iniciado sesión.
+const PERMISO_PAGINA = {
+  "curso-formulario.html": "cursos:crear",
+  "revision.html": "cursos:revisar",
+  "catalogos.html": "catalogos:editar",
+  "usuarios.html": "usuarios:gestionar",
+  "reportes.html": "reportes:ver"
+};
+
+// ¿El usuario puede abrir esta página? Editar un curso existente pide cursos:editar.
+function tieneOpcion(pagina, buscar) {
+  let permiso = PERMISO_PAGINA[pagina];
+
+  if (pagina === "curso-formulario.html" && buscar && buscar.includes("id=")) {
+    permiso = "cursos:editar";
   }
 
-  if (rol === "Director de Escuela") {
-    return [
-      "inicio.html",
-      "cursos.html",
-      "curso-formulario.html",
-      "curso-detalle.html",
-      "reportes.html",
-      "perfil.html"
-    ];
-  }
-
-  if (rol === "Desarrollo Curricular") {
-    return [
-      "inicio.html",
-      "cursos.html",
-      "revision.html",
-      "curso-formulario.html",
-      "curso-detalle.html",
-      "perfil.html"
-    ];
-  }
-
-  // Rectoría y Vicerrectoría.
-  return [
-    "inicio.html",
-    "cursos.html",
-    "curso-detalle.html",
-    "reportes.html",
-    "perfil.html"
-  ];
+  return !permiso || puede(permiso);
 }
 
-function tieneOpcion(rol, opcion) {
-  let opciones = opcionesDelRol(rol);
+// Muestra u oculta los elementos marcados con data-permiso.
+function aplicarPermisos() {
+  let elementos = document.querySelectorAll("[data-permiso]");
 
-  for (let i = 0; i < opciones.length; i++) {
-    if (opciones[i] === opcion) {
-      return true;
-    }
+  for (let i = 0; i < elementos.length; i++) {
+    elementos[i].classList.toggle("oculto", !puede(elementos[i].dataset.permiso));
   }
-
-  return false;
 }
 
-function armarMenu(rol) {
+function armarMenu() {
   let elementos = document.querySelectorAll(
     ".menu-lateral .list-group-item"
   );
@@ -71,8 +41,8 @@ function armarMenu(rol) {
       opcion = elementos[i].getAttribute("href");
     }
 
-    if (opcion !== "" && !tieneOpcion(rol, opcion)) {
-      elementos[i].classList.add("oculto");
+    if (opcion !== "") {
+      elementos[i].classList.toggle("oculto", !tieneOpcion(opcion));
     }
   }
 }
@@ -91,19 +61,18 @@ async function verificarSesion() {
       throw new Error(t("No hay una sesión activa."));
     }
 
-    // Actualiza la información local del usuario.
+    // Actualiza la información local del usuario y sus permisos.
     guardarSesion(respuesta.usuario);
+    guardarPermisos(respuesta.permisos);
 
-    let sesionMenu = respuesta.usuario;
-    let paginaMenu = paginaActual();
-
-    // Comprueba si el rol puede entrar a la página.
-    if (!tieneOpcion(sesionMenu.rol, paginaMenu)) {
+    // Comprueba si el usuario tiene el permiso de la página.
+    if (!tieneOpcion(paginaActual(), window.location.search)) {
       window.location.href = "inicio.html?sinPermiso=1";
       return;
     }
 
-    armarMenu(sesionMenu.rol);
+    armarMenu();
+    aplicarPermisos();
 
   } catch (error) {
     // Si no existe una sesión, elimina los datos locales.
@@ -113,4 +82,7 @@ async function verificarSesion() {
   }
 }
 
+// Con los permisos guardados se arma la página de una vez; verificarSesion los confirma con la API.
+armarMenu();
+aplicarPermisos();
 verificarSesion();

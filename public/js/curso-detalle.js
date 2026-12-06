@@ -49,6 +49,13 @@ async function configurarEdicionCurso() {
 
   let puedeEditar = false;
 
+  // Sin el permiso de editar no se muestra el botón (Lab 19).
+  // Con el permiso, cada rol edita los cursos en el estado que le corresponde.
+  if (!puede("cursos:editar")) {
+    botonEditar.classList.add("oculto");
+    return;
+  }
+
   if (sesion && sesion.rol === "Administrador") {
     puedeEditar = true;
   }
@@ -223,8 +230,6 @@ function mostrarEstadoCurso() {
 
 // Configura el botón para cambiar el estado.
 function configurarCambioEstado() {
-  const sesion = obtenerSesion();
-
   const botonCambiar = document.querySelector(
     '[data-bs-target="#modalInactivar"]'
   );
@@ -233,11 +238,7 @@ function configurarCambioEstado() {
     "btnConfirmarInactivar"
   );
 
-  const autorizado = sesion &&
-    (
-      sesion.rol === "Administrador" ||
-      sesion.rol === "Director de Escuela"
-    );
+  const autorizado = puede("cursos:activar");
 
   // Solo permite cambiar entre Activo e Inactivo.
   const estadoValido = ["Activo", "Inactivo"].includes(
@@ -326,19 +327,11 @@ function configurarMensajeCambioEstado() {
 
 // HU-19: configura los botones según el rol y el estado del curso.
 function configurarAccionesRevision() {
-  const sesion = obtenerSesion();
-
-  const autorizado = sesion &&
-    (
-      sesion.rol === "Desarrollo Curricular" ||
-      sesion.rol === "Administrador"
-    );
-
   const botonAprobar = document.getElementById("btnAprobarCurso");
   const botonPublicar = document.getElementById("btnPublicarCurso");
 
   // Solo se puede aprobar un curso En desarrollo.
-  if (!autorizado || cursoActual.estado !== "En desarrollo") {
+  if (!puede("cursos:aprobar") || cursoActual.estado !== "En desarrollo") {
     botonAprobar.classList.add("oculto");
   } else {
     botonAprobar.classList.remove("oculto");
@@ -348,7 +341,7 @@ function configurarAccionesRevision() {
   }
 
   // Solo se puede publicar un curso Aprobado.
-  if (!autorizado || cursoActual.estado !== "Aprobado") {
+  if (!puede("cursos:publicar") || cursoActual.estado !== "Aprobado") {
     botonPublicar.classList.add("oculto");
   } else {
     botonPublicar.classList.remove("oculto");

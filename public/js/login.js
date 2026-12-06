@@ -2,9 +2,10 @@
 
 let camposLogin = ["correoLogin", "contrasenaLogin"];
 
-// Guarda los datos públicos del usuario y abre el inicio.
-function iniciarSesion(usuario) {
-  guardarSesion(usuario);
+// Guarda los datos públicos del usuario y sus permisos, y abre el inicio.
+function iniciarSesion(respuesta) {
+  guardarSesion(respuesta.usuario);
+  guardarPermisos(respuesta.permisos);
   window.location.href = "pages/inicio.html";
 }
 
@@ -26,7 +27,7 @@ async function ingresar(evento) {
       contrasena
     });
 
-    iniciarSesion(respuesta.usuario);
+    iniciarSesion(respuesta);
 
   } catch (error) {
     mostrarMensaje("mensajeLogin", error.message, "error");
@@ -42,7 +43,7 @@ async function ingresarConGoogle(respuestaGoogle) {
       credential: respuestaGoogle.credential
     });
 
-    iniciarSesion(respuesta.usuario);
+    iniciarSesion(respuesta);
 
   } catch (error) {
     mostrarMensaje("mensajeLogin", error.message, "error");

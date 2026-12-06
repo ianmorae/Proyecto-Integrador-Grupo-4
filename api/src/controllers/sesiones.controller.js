@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const { OAuth2Client } = require('google-auth-library');
 const Usuario = require('../models/Usuario');
 const { datosSesion } = require('./usuarios.controller');
+const { permisosDe } = require('../config/permisos');
 
 const clienteGoogle = new OAuth2Client();
 
@@ -54,7 +55,8 @@ async function iniciarSesion(req, res) {
 
   res.json({
     mensaje: 'Inicio de sesión exitoso.',
-    usuario: req.session.usuario
+    usuario: req.session.usuario,
+    permisos: permisosDe(req.session.usuario.rol)
   });
 }
 
@@ -106,7 +108,8 @@ async function iniciarSesionGoogle(req, res) {
 
     res.json({
       mensaje: 'Inicio de sesión exitoso.',
-      usuario: req.session.usuario
+      usuario: req.session.usuario,
+      permisos: permisosDe(req.session.usuario.rol)
     });
 
   } catch (error) {
@@ -116,10 +119,13 @@ async function iniciarSesionGoogle(req, res) {
   }
 }
 
-// Consultar la sesión actual.
+// Consultar la sesión actual, con los permisos de su rol (Lab 19).
 function obtenerSesion(req, res) {
+  const usuario = req.session.usuario;
+
   res.json({
-    usuario: req.session.usuario
+    usuario,
+    permisos: usuario ? permisosDe(usuario.rol) : []
   });
 }
 

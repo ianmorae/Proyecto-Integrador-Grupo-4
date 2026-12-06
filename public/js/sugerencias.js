@@ -92,5 +92,7 @@ document.getElementById("modalSugerencia").addEventListener("hidden.bs.modal", f
 
 document.getElementById("btnAceptarSugerencia").addEventListener("click", aceptarSugerencia);
 
-// Inicio: activa todos los campos que tienen data-sugerir.
-document.querySelectorAll("[data-sugerir]").forEach(agregarSugerencia);
+// Inicio: activa todos los campos que tienen data-sugerir, si el usuario puede usar Gemini (Lab 19).
+if (puede("sugerencias:usar")) {
+  document.querySelectorAll("[data-sugerir]").forEach(agregarSugerencia);
+}

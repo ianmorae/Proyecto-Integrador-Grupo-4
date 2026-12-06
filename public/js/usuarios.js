@@ -2,9 +2,7 @@
 
 // ===== RF-05: Permisos para registrar usuarios =====
 function verificarPermisoRegistro() {
-  let usuarioActivo = obtenerSesion();
-
-  return Boolean(usuarioActivo && usuarioActivo.rol === "Administrador");
+  return puede("usuarios:gestionar");
 }
 
 
@@ -473,9 +471,7 @@ function limpiarEdicionUsuario() {
 
 // Carga en el formulario los datos del usuario que responde la API.
 async function editarUsuario(id) {
-  let sesion = obtenerSesion();
-
-  if (sesion === null || sesion.rol !== "Administrador") {
+  if (!puede("usuarios:gestionar")) {
     mostrarMensaje("mensajeListaUsuarios", t("Solo el administrador puede editar usuarios."), "error");
     return;
   }

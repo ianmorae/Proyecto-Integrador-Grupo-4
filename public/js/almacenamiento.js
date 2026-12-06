@@ -54,9 +54,22 @@ function guardarSesion(sesion) {
   localStorage.setItem("usuarioActivo", JSON.stringify(sesion));
 }
 
+// Permisos del rol (Lab 19). La API los envía al iniciar sesión y en cada página.
+function guardarPermisos(permisos) {
+  localStorage.setItem("permisos", JSON.stringify(permisos || []));
+}
+
+// ¿El usuario tiene este permiso? Por ejemplo puede("cursos:aprobar").
+// Solo muestra u oculta opciones: quien de verdad revisa el permiso es la API.
+function puede(permiso) {
+  let permisos = JSON.parse(localStorage.getItem("permisos") || "[]");
+  return permisos.includes(permiso);
+}
+
 // Cierra la sesión borrando el usuario activo.
 function cerrarSesion() {
   localStorage.removeItem("usuarioActivo");
+  localStorage.removeItem("permisos");
 }
 
 // ===== Casas certificadoras =====

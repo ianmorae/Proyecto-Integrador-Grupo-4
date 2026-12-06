@@ -13,19 +13,10 @@ if (sesion === null) {
     document.getElementById("mensajeInicio").classList.remove("oculto");
   }
 
-  // Los accesos rápidos solo se muestran si el rol tiene esa página.
-  let accesos = document.querySelectorAll(".contenido .acciones a");
-  let visibles = 0;
+  // Los accesos rápidos tienen data-permiso: menu.js oculta los que el usuario no puede usar.
+  let visibles = document.querySelectorAll(".contenido .acciones a:not(.oculto)").length;
 
-  for (let i = 0; i < accesos.length; i++) {
-    if (tieneOpcion(sesion.rol, accesos[i].getAttribute("href"))) {
-      visibles++;
-    } else {
-      accesos[i].classList.add("oculto");
-    }
-  }
-
-  // Si el rol no tiene ningún acceso rápido, se oculta la sección.
+  // Si no tiene ningún acceso rápido, se oculta la sección.
   if (visibles === 0) {
     document.getElementById("accesosRapidos").classList.add("oculto");
   }
