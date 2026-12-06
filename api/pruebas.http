@@ -843,8 +843,12 @@ Content-Type: application/json
   "nombre": "Seguridad de la información"
 }
 
-### 107. Áreas SFIA: eliminar la de la prueba 80 (código 1, la usan los cursos), debe responder 409
-DELETE {{api}}/areasSfia/{{areaNueva.response.body.areaSfia._id}}
+### Áreas SFIA: lista para la prueba 107
+# @name listaAreasSfia
+GET {{api}}/areasSfia
+
+### 107. Áreas SFIA: eliminar la de código 1 (la usan los cursos de los datos iniciales), debe responder 409
+DELETE {{api}}/areasSfia/{{listaAreasSfia.response.body.$[0]._id}}
 
 ### 108. Áreas SFIA: eliminar una que ningún curso usa
 DELETE {{api}}/areasSfia/{{areaOtra.response.body.areaSfia._id}}
@@ -2060,10 +2064,11 @@ Content-Type: application/json
 }
 
 ### 265. Notificaciones: lista del usuario con la sesión abierta y cantidad sin leer
+# @name listaNotificaciones
 GET {{api}}/notificaciones
 
-### 266. Notificaciones: marcar una como leída (cambiar el id por uno de la prueba 265)
-PATCH {{api}}/notificaciones/000000000000000000000000/leida
+### 266. Notificaciones: marcar como leída la primera de la prueba 265
+PATCH {{api}}/notificaciones/{{listaNotificaciones.response.body.$.notificaciones[0]._id}}/leida
 Content-Type: application/json
 
 {}
