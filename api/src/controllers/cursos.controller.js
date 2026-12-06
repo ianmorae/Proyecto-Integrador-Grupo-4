@@ -278,16 +278,16 @@ async function listarPendientes(req, res) {
 async function actualizar(req, res) {
   const datos = req.body || {};
 
-  if (!Object.keys(datos).length) {
-    return res.status(400).json({
-      mensaje: 'Debes enviar los datos del curso.'
-    });
-  }
+    if (codigo !== '') {
+    const repetido = await Curso.findOne({
+      codigo
+    }).collation(SIN_MAYUSCULAS);
 
-  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-    return res.status(400).json({
-      mensaje: 'El identificador del curso no es válido.'
-    });
+    if (repetido && String(repetido._id) !== String(curso._id)) {
+      return res.status(409).json({
+        mensaje: 'El código ya existe en otro curso.'
+      });
+    }
   }
 
   const curso = await Curso.findById(req.params.id);
@@ -358,8 +358,17 @@ async function actualizar(req, res) {
     }
   }
 
-  // Actualiza únicamente los datos recibidos.
+    // Actualiza únicamente los datos recibidos.
   curso.set(datosActualizados);
+
+  // HU-14: la casa certificadora se obtiene de la certificación.
+  const certificacionElegida = await buscarCertificacion(
+    combinado.certificacion
+  );
+
+  curso.casaCertificadora = certificacionElegida
+    ? String(certificacionElegida.casa)
+    : '';
 
   curso.codigo = codigo;
   curso.fechaModificacion = fechaDeHoy();
@@ -463,11 +472,10 @@ async function aprobar(req, res) {
   }
 
   const repetido = await Curso.findOne({
-    codigo: curso.codigo,
-    _id: { $ne: curso._id }
+    codigo: curso.codigo
   }).collation(SIN_MAYUSCULAS);
 
-  if (repetido) {
+  if (repetido && String(repetido._id) !== String(curso._id)) {
     return res.status(409).json({
       mensaje: 'El código ya existe en otro curso.'
     });
@@ -547,7 +555,7 @@ async function crear(req, res) {
   // Solo se toman los campos del esquema de la colección cursos.
   const {
     escuela, carrera, codigo, codigoDc, nombreOficial, nombrePowerCampus, ecommerce,
-    periodo, estado, areaSfia, areaCfia, tematica, creditos, horasClase,
+    periodo, areaSfia, areaCfia, tematica, creditos, horasClase,
     horasExtraclase, modalidad, nivel, metodologia,
     requisitosIndispensables, requisitosDeseables, programa, moneda,
     certificacion, casaCertificadora, competencia, capacidades, descripcionCorta,
