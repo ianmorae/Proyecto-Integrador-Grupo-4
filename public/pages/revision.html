@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title data-i18n="revision.titulo_pagina">Revisión | Sistema de Gestión Curricular</title>
+  <title>Revisión | Sistema de Gestión Curricular</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="../css/styles.css">
 </head>
@@ -14,8 +14,8 @@
     <nav class="menu-lateral" id="menu"></nav>
     
     <main class="contenido">
-      <h1 data-i18n="revision.cursos_pendientes_de_revision">Cursos pendientes de revisión</h1>
-      <p class="texto-ayuda" data-i18n="revision.bandeja_de_desarrollo_curricular">Bandeja de Desarrollo Curricular</p>
+      <h1>Cursos pendientes de revisión</h1>
+      <p class="texto-ayuda">Bandeja de Desarrollo Curricular</p>
 
       <!-- Tabla de cursos pendientes de revisión. -->
       <div class="card shadow-sm">
@@ -24,12 +24,12 @@
             <table class="table table-hover align-middle mb-0">
               <thead class="table-light">
                 <tr>
-                  <th scope="col" data-i18n="comun.codigo">Código</th>
-                  <th scope="col" data-i18n="comun.nombre">Nombre</th>
-                  <th scope="col" data-i18n="comun.escuela">Escuela</th>
-                  <th scope="col" data-i18n="revision.enviado_por">Enviado por</th>
-                  <th scope="col" data-i18n="revision.fecha_de_envio">Fecha de envío</th>
-                  <th scope="col" data-i18n="revision.accion">Acción</th>
+                  <th scope="col">Código</th>
+                  <th scope="col">Nombre</th>
+                  <th scope="col">Escuela</th>
+                  <th scope="col">Enviado por</th>
+                  <th scope="col">Fecha de envío</th>
+                  <th scope="col">Acción</th>
                 </tr>
               </thead>
               <tbody id="tablaRevision">
@@ -39,7 +39,7 @@
           </div>
 
           <!-- Mensaje para cuando no hay cursos pendientes. -->
-          <p id="sinCursosRevision" class="texto-ayuda mt-3 mb-0" data-i18n="revision.no_hay_cursos_pendientes_de">
+          <p id="sinCursosRevision" class="texto-ayuda mt-3 mb-0">
             No hay cursos pendientes de revisión.
           </p>
         </div>
@@ -54,8 +54,10 @@
   <script src="../js/api.js"></script>
   <script src="../js/almacenamiento.js"></script>
   <script src="../js/componentes.js"></script>
+  <script src="../js/validaciones.js"></script>
   <script src="../js/menu.js"></script>
   <script src="../js/notificaciones.js"></script>
   <script src="../js/idioma.js"></script>
+  <script src="../js/revision.js"></script>
 </body>
 </html>
