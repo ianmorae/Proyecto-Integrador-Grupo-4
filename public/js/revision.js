@@ -1,6 +1,7 @@
 // revision.js: bandeja de cursos pendientes de revisión (HU-18).
 
 let cursosPendientes = [];
+let escuelasRevision = [];
 
 // Consulta los cursos que están En desarrollo.
 async function cargarCursosPendientes() {
@@ -8,7 +9,10 @@ async function cargarCursosPendientes() {
   const mensaje = document.getElementById("sinCursosRevision");
 
   try {
-    cursosPendientes = await pedirApi( "GET", "/cursos/pendientes/revision");
+    escuelasRevision = await pedirApi("GET", "/escuelas");
+
+    cursosPendientes = await pedirApi("GET", "/cursos/pendientes/revision");
+
     dibujarTablaRevision();
 
   } catch (error) {
@@ -16,6 +20,17 @@ async function cargarCursosPendientes() {
     mensaje.textContent = error.message;
     mensaje.classList.remove("oculto");
   }
+}
+
+// Busca el nombre de una escuela a partir de su código.
+function nombreEscuelaRevision(codigo) {
+  for (let i = 0; i < escuelasRevision.length; i++) {
+    if (String(escuelasRevision[i].codigo) === String(codigo)) {
+      return escuelasRevision[i].nombre;
+    }
+  }
+
+  return codigo;
 }
 
 // Construye la tabla de cursos pendientes.
@@ -46,11 +61,12 @@ function dibujarTablaRevision() {
     fila.appendChild(nombre);
 
     const escuela = document.createElement("td");
-    escuela.textContent = curso.escuela;
+    const nombreEscuela = nombreEscuelaRevision(curso.escuela);
+    escuela.textContent = nombreEscuela;
     fila.appendChild(escuela);
 
     const enviado = document.createElement("td");
-    enviado.textContent = "Director de Escuela";
+    enviado.textContent = nombreEscuela;
     fila.appendChild(enviado);
 
     const fecha = document.createElement("td");
