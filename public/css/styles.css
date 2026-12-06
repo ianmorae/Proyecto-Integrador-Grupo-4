@@ -402,12 +402,6 @@ img {
     color: var(--blanco);
 }
 
-/* Estado: Activo. */
-.badge-estado.activo {
-    background-color: var(--valido);
-    color: var(--blanco);
-}
-
 /* Estado: Inactivo. */
 .badge-estado.inactivo {
     background-color: var(--gris-deshabilitado);

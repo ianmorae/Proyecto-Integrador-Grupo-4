@@ -6,11 +6,11 @@
 const PERMISOS = {
   'Administrador': [
     'cursos:crear', 'cursos:editar', 'cursos:enviar', 'cursos:revisar',
-    'cursos:aprobar', 'cursos:publicar', 'cursos:activar',
+    'cursos:aprobar', 'cursos:publicar', 'cursos:inactivar',
     'catalogos:editar', 'usuarios:gestionar', 'reportes:ver', 'sugerencias:usar'
   ],
   'Director de Escuela': [
-    'cursos:crear', 'cursos:editar', 'cursos:enviar', 'cursos:activar',
+    'cursos:crear', 'cursos:editar', 'cursos:enviar', 'cursos:inactivar',
     'reportes:ver', 'sugerencias:usar'
   ],
   'Desarrollo Curricular': [

@@ -1751,7 +1751,7 @@ Content-Type: application/json
   "contrasena": "Cenfo2026A"
 }
 
-### 226. Cursos: registrar uno Activo
+### 226. Cursos: registrar uno para desactivarlo (queda en Borrador)
 # @name cursoActivo
 POST {{api}}/cursos
 Content-Type: application/json
@@ -1759,11 +1759,10 @@ Content-Type: application/json
 {
   "escuela": "ESC-01",
   "codigo": "EST-01",
-  "nombreOficial": "Curso para cambiar el estado",
-  "estado": "Activo"
+  "nombreOficial": "Curso para cambiar el estado"
 }
 
-### 227. Cursos: pasar el curso a Inactivo
+### 227. Cursos: pasar el curso a Inactivo desde cualquier estado (HU-20)
 PATCH {{api}}/cursos/{{cursoActivo.response.body.curso._id}}/estado
 Content-Type: application/json
 
@@ -1774,7 +1773,7 @@ Content-Type: application/json
 ### 228. Cursos: el cambio de estado quedó guardado
 GET {{api}}/cursos/{{cursoActivo.response.body.curso._id}}
 
-### 229. Cursos: un estado que no es Activo ni Inactivo, debe responder 400
+### 229. Cursos: pedir un estado que no es Inactivo, debe responder 400
 PATCH {{api}}/cursos/{{cursoActivo.response.body.curso._id}}/estado
 Content-Type: application/json
 
@@ -1782,8 +1781,8 @@ Content-Type: application/json
   "estado": "Aprobado"
 }
 
-### 230. Cursos: cambiar el estado de un curso en Borrador, debe responder 400
-PATCH {{api}}/cursos/{{listaCursos.response.body.$[0]._id}}/estado
+### 230. Cursos: desactivar un curso que ya está Inactivo, debe responder 400
+PATCH {{api}}/cursos/{{cursoActivo.response.body.curso._id}}/estado
 Content-Type: application/json
 
 {
@@ -1795,6 +1794,16 @@ PATCH {{api}}/cursos/000000000000000000000000/estado
 Content-Type: application/json
 
 {
+  "estado": "Inactivo"
+}
+
+### 231b. Cursos: "Activo" ya no es un estado de curso, debe responder 400
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "nombreOficial": "Curso con estado inventado",
   "estado": "Activo"
 }
 

@@ -413,9 +413,9 @@
   "¿Desea eliminar la casa certificadora ": "Do you want to delete the certifying body ",
   "¿Desea eliminar la certificación ": "Do you want to delete the certification ",
   "¿Desea eliminar la escuela ": "Do you want to delete the school ",
-  "¿Está seguro de que desea pasar este curso a Activo?": "Are you sure you want to change this course to Activo (active)?",
-  "¿Está seguro de que desea pasar este curso a Inactivo?": "Are you sure you want to change this course to Inactivo (inactive)?",
+  "¿Está seguro de que desea pasar este curso a Inactivo?": "Are you sure you want to change this course to Inactivo (inactive)? It will not be deleted.",
   "notificaciones.activar": "Turn on system notifications",
   "Sistema de Gestión Curricular": "Curriculum Management System",
-  "Así se verán los avisos de sus cursos.": "This is how your course alerts will look."
+  "Así se verán los avisos de sus cursos.": "This is how your course alerts will look.",
+  "El curso ya está Inactivo.": "The course is already Inactivo (inactive)."
 }

@@ -57,7 +57,7 @@ router.patch(
 // HU-20: cambiar entre Activo e Inactivo.
 router.patch(
   '/:id/estado',
-  requierePermiso('cursos:activar'),
+  requierePermiso('cursos:inactivar'),
   controlador.cambiarEstado
 );
 

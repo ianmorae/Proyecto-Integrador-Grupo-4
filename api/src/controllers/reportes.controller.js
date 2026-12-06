@@ -4,7 +4,7 @@ const Curso = require('../models/Curso');
 const Escuela = require('../models/Escuela');
 
 // Estados y periodos que se cuentan en el reporte.
-const ESTADOS = ['Borrador', 'En desarrollo', 'Aprobado', 'En producción', 'Activo', 'Inactivo'];
+const ESTADOS = ['Borrador', 'En desarrollo', 'Aprobado', 'En producción', 'Inactivo'];
 const PERIODOS = ['I cuatrimestre', 'II cuatrimestre', 'III cuatrimestre'];
 
 // Cuenta los cursos que cumplen el filtro, más una condición extra.

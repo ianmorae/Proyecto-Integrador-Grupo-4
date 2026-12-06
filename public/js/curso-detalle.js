@@ -213,9 +213,7 @@ function mostrarEstadoCurso() {
 
   elementoEstado.className = "badge-estado";
 
-  if (cursoActual.estado === "Activo") {
-    elementoEstado.classList.add("activo");
-  } else if (cursoActual.estado === "Inactivo") {
+  if (cursoActual.estado === "Inactivo") {
     elementoEstado.classList.add("inactivo");
   } else if (cursoActual.estado === "Aprobado") {
     elementoEstado.classList.add("aprobado");
@@ -228,7 +226,8 @@ function mostrarEstadoCurso() {
   }
 }
 
-// Configura el botón para cambiar el estado.
+// Configura el botón para desactivar el curso (HU-20).
+// Cualquier curso que no esté Inactivo se puede pasar a Inactivo, sin eliminarlo.
 function configurarCambioEstado() {
   const botonCambiar = document.querySelector(
     '[data-bs-target="#modalInactivar"]'
@@ -238,32 +237,15 @@ function configurarCambioEstado() {
     "btnConfirmarInactivar"
   );
 
-  const autorizado = puede("cursos:activar");
-
-  // Solo permite cambiar entre Activo e Inactivo.
-  const estadoValido = ["Activo", "Inactivo"].includes(
-    cursoActual.estado
-  );
-
-  if (!autorizado || !estadoValido) {
+  if (!puede("cursos:inactivar") || cursoActual.estado === "Inactivo") {
     botonCambiar.classList.add("oculto");
     return;
   }
 
   botonCambiar.classList.remove("oculto");
 
-  // Cambia el mensaje según el estado actual.
-  const mensaje = document.getElementById(
-    "mensajeCambioEstado"
-  );
-
-  if (cursoActual.estado === "Activo") {
-    mensaje.textContent =
-      t("¿Está seguro de que desea pasar este curso a Inactivo?");
-  } else {
-    mensaje.textContent =
-      t("¿Está seguro de que desea pasar este curso a Activo?");
-  }
+  document.getElementById("mensajeCambioEstado").textContent =
+    t("¿Está seguro de que desea pasar este curso a Inactivo?");
 
   botonConfirmar.addEventListener(
     "click",
@@ -271,7 +253,7 @@ function configurarCambioEstado() {
   );
 }
 
-// Envía la solicitud para cambiar el estado.
+// Envía la solicitud para pasar el curso a Inactivo.
 async function cambiarEstadoCurso() {
   // Cierra el modal; el resultado se muestra en la página.
   const modal = bootstrap.Modal.getInstance(
@@ -283,44 +265,23 @@ async function cambiarEstadoCurso() {
   }
 
   try {
-    // Determina el nuevo estado según el estado actual.
-    const nuevoEstado = cursoActual.estado === "Activo"
-      ? "Inactivo"
-      : "Activo";
-
     await pedirApi(
       "PATCH",
       "/cursos/" + encodeURIComponent(cursoActual._id) + "/estado",
-      {estado: nuevoEstado}
+      { estado: "Inactivo" }
     );
 
-    // Actualiza el curso mostrado.
-    cursoActual.estado = nuevoEstado;
+    // Actualiza el curso mostrado y quita los botones que ya no aplican.
+    cursoActual.estado = "Inactivo";
 
     mostrarEstadoCurso();
+    configurarCambioEstado();
+    configurarAccionesRevision();
 
-    // Actualiza el mensaje para el siguiente cambio.
-    configurarMensajeCambioEstado();
-
-    mostrarMensaje("mensajeDetalle", t("El estado del curso se cambió a ") + nuevoEstado + ".", "valido");
+    mostrarMensaje("mensajeDetalle", t("El estado del curso se cambió a ") + "Inactivo.", "valido");
 
   } catch (error) {
     mostrarMensaje("mensajeDetalle", error.message, "error");
-  }
-}
-
-// Actualiza el mensaje de confirmación.
-function configurarMensajeCambioEstado() {
-  const mensaje = document.getElementById(
-    "mensajeCambioEstado"
-  );
-
-  if (cursoActual.estado === "Activo") {
-    mensaje.textContent =
-      t("¿Está seguro de que desea pasar este curso a Inactivo?");
-  } else {
-    mensaje.textContent =
-      t("¿Está seguro de que desea pasar este curso a Activo?");
   }
 }
 

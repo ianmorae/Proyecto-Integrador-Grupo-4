@@ -7,7 +7,8 @@ const Certificacion = require('../models/Certificacion');
 const { notificarCambioEstado } = require('../services/notificaciones');
 
 // Estados que puede tener un curso.
-const ESTADOS = ['Borrador', 'En desarrollo', 'Aprobado', 'En producción', 'Activo', 'Inactivo'];
+// Estados de un curso (rúbrica y documento de diseño): un solo campo, sin estados de más.
+const ESTADOS = ['Borrador', 'En desarrollo', 'Aprobado', 'En producción', 'Inactivo'];
 
 // HU-14: modalidades en las que se imparte un curso.
 const MODALIDADES = ['Virtual', 'En vivo', 'Presencial', 'Híbrida'];
@@ -626,7 +627,7 @@ async function crear(req, res) {
 }
 
 // PATCH /api/v1/cursos/:id/estado
-// Permite cambiar un curso entre Activo e Inactivo.
+// HU-20: pasa un curso a Inactivo (desactivarlo sin eliminarlo).
 async function cambiarEstado(req, res) {
   const curso = await Curso.findById(req.params.id);
 
@@ -638,17 +639,17 @@ async function cambiarEstado(req, res) {
 
   const { estado } = req.body || {};
 
-  // Solamente permite los estados Activo e Inactivo.
-  if (!['Activo', 'Inactivo'].includes(estado)) {
+  // HU-20: un curso se desactiva pasándolo a Inactivo, sin eliminarlo.
+  if (estado !== 'Inactivo') {
     return res.status(400).json({
       mensaje: 'El estado solicitado no es válido.'
     });
   }
 
-  // El curso solamente puede alternar entre ambos estados.
-  if (!['Activo', 'Inactivo'].includes(curso.estado)) {
+  // Desde cualquier estado se puede pasar a Inactivo (documento de diseño).
+  if (curso.estado === 'Inactivo') {
     return res.status(400).json({
-      mensaje: 'El curso debe estar Activo o Inactivo para cambiar su estado.'
+      mensaje: 'El curso ya está Inactivo.'
     });
   }
 
@@ -666,6 +667,7 @@ async function cambiarEstado(req, res) {
   }
 
   curso.estado = estado;
+  curso.fechaModificacion = fechaDeHoy();
   await curso.save();
 
   res.json({
