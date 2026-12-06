@@ -875,31 +875,32 @@ async function eliminarCertificacion(id) {
   }
 }
 
+// La certificación coincide con la búsqueda por código, nombre o casa certificadora.
+function coincideCertificacion(certificacion, texto) {
+  let codigo = String(certificacion.codigo).toLowerCase();
+  let nombre = certificacion.nombre.toLowerCase();
+  let casa = String(nombreCasa(certificacion.casa)).toLowerCase();
+
+  return codigo.includes(texto) || nombre.includes(texto) || casa.includes(texto);
+}
+
 function dibujarTablaCertificaciones() {
   let certificaciones = certificacionesApi;
   let cuerpo = document.getElementById("tablaCertificaciones");
+  let texto = document.getElementById("buscarCertificacion").value.trim().toLowerCase();
 
   cuerpo.innerHTML = "";
 
-  let filaFija = document.createElement("tr");
-  let codigoFijo = document.createElement("td");
-  let nombreFijo = document.createElement("td");
-  let casaFija = document.createElement("td");
-  let accionesFijo = document.createElement("td");
-
-  codigoFijo.textContent = "—";
-  nombreFijo.textContent = "No tiene";
-  casaFija.textContent = "—";
-  accionesFijo.textContent = t("Opción fija");
-  accionesFijo.className = "texto-ayuda";
-
-  filaFija.appendChild(codigoFijo);
-  filaFija.appendChild(nombreFijo);
-  filaFija.appendChild(casaFija);
-  filaFija.appendChild(accionesFijo);
-  cuerpo.appendChild(filaFija);
+  // La opción fija «No tiene» se muestra si no hay búsqueda o si coincide con ella.
+  if (texto === "" || "no tiene".includes(texto) || t("No tiene").toLowerCase().includes(texto)) {
+    agregarFilaNoTiene(cuerpo);
+  }
 
   for (let i = 0; i < certificaciones.length; i++) {
+    if (!coincideCertificacion(certificaciones[i], texto)) {
+      continue;
+    }
+
     let fila = document.createElement("tr");
     let celdaCodigo = document.createElement("td");
     let celdaNombre = document.createElement("td");
@@ -938,6 +939,27 @@ function dibujarTablaCertificaciones() {
     fila.appendChild(celdaAcciones);
     cuerpo.appendChild(fila);
   }
+}
+
+// Fila de la opción fija «No tiene», que no se puede editar ni eliminar.
+function agregarFilaNoTiene(cuerpo) {
+  let filaFija = document.createElement("tr");
+  let codigoFijo = document.createElement("td");
+  let nombreFijo = document.createElement("td");
+  let casaFija = document.createElement("td");
+  let accionesFijo = document.createElement("td");
+
+  codigoFijo.textContent = "—";
+  nombreFijo.textContent = t("No tiene");
+  casaFija.textContent = "—";
+  accionesFijo.textContent = t("Opción fija");
+  accionesFijo.className = "texto-ayuda";
+
+  filaFija.appendChild(codigoFijo);
+  filaFija.appendChild(nombreFijo);
+  filaFija.appendChild(casaFija);
+  filaFija.appendChild(accionesFijo);
+  cuerpo.appendChild(filaFija);
 }
 
 async function guardarCertificacion(evento) {
@@ -992,6 +1014,7 @@ async function guardarCertificacion(evento) {
 agregarEventosBlur(camposCertificacion);
 document.getElementById("formCertificacion").addEventListener("submit", guardarCertificacion);
 document.getElementById("btnCancelarCertificacion").addEventListener("click", limpiarFormularioCertificacion);
+document.getElementById("buscarCertificacion").addEventListener("input", dibujarTablaCertificaciones);
 cargarCertificaciones();
 
 // ===== RF-30: Nivel de complejidad =====
