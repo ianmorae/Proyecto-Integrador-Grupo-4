@@ -49,7 +49,7 @@ async function cargarUsuarios() {
     usuariosApi = await pedirApi("GET", "/usuarios");
   } catch (error) {
     usuariosApi = [];
-    mostrarMensaje("mensajeListaUsuarios", "No se pudieron cargar los usuarios.", "error");
+    mostrarMensaje("mensajeListaUsuarios", t("No se pudieron cargar los usuarios."), "error");
   }
   dibujarUsuarios();
 }
@@ -81,7 +81,7 @@ function dibujarUsuarios() {
     let acciones = document.createElement("td");
 
     avatar.src = "../img/" + (usuario.imagen || "A1") + ".png";
-    avatar.alt = "Avatar de " + usuario.nombre;
+    avatar.alt = t("Avatar de ") + usuario.nombre;
     avatar.className = "avatar-tabla";
     celdaAvatar.appendChild(avatar);
     fila.appendChild(celdaAvatar);
@@ -99,7 +99,7 @@ function dibujarUsuarios() {
     let editar = document.createElement("button");
     editar.type = "button";
     editar.className = "btn btn-sm btn-outline-primary d-block w-100 mb-1 btn-accion";
-    editar.textContent = "Editar";
+    editar.textContent = t("Editar");
 
     editar.addEventListener("click", function () {
       editarUsuario(usuario._id);
@@ -108,7 +108,7 @@ function dibujarUsuarios() {
     let cambiarEstado = document.createElement("button");
     cambiarEstado.type = "button";
     cambiarEstado.className = "btn btn-sm btn-outline-primary d-block w-100 text-nowrap btn-accion";
-    cambiarEstado.textContent = "Cambiar estado";
+    cambiarEstado.textContent = t("Cambiar estado");
 
     cambiarEstado.addEventListener("click", function () {
       cambiarEstadoUsuario(usuario._id);
@@ -302,13 +302,13 @@ if (formularioUsuario !== null) {
       const avataresPermitidos = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8","A9", "A10"];
 
       if (!avataresPermitidos.includes(imagen)) {
-        mostrarErrorUsuario("Selecciona una imagen de perfil válida.");
+        mostrarErrorUsuario(t("Selecciona una imagen de perfil válida."));
         return;
       }
 
       // RF-14: El rol debe ser uno del catálogo de roles.
       if (!esRolValido(rol)) {
-        mostrarErrorUsuario("Selecciona un rol válido.");
+        mostrarErrorUsuario(t("Selecciona un rol válido."));
         return;
       }
 
@@ -327,14 +327,14 @@ if (formularioUsuario !== null) {
       });
 
       if (duplicado) {
-        mostrarErrorUsuario("Ya existe un usuario con esa identificación o correo institucional.");
+        mostrarErrorUsuario(t("Ya existe un usuario con esa identificación o correo institucional."));
         return;
       }
 
       // RF-15: Rectoría, Vicerrectoría y Administrador solo los puede tener un usuario.
       if (rolOcupado(rol)) {
-        mostrarError(document.getElementById("rolUsuario"), "Ya existe un usuario con el rol " + rol + ".");
-        mostrarErrorUsuario("Ya existe un usuario con el rol " + rol + ".");
+        mostrarError(document.getElementById("rolUsuario"), t("Ya existe un usuario con el rol ") + rol + ".");
+        mostrarErrorUsuario(t("Ya existe un usuario con el rol ") + rol + ".");
         return;
       }
 
@@ -425,7 +425,7 @@ async function cambiarEstadoUsuario(id) {
   let usuario = buscarUsuarioApi(id);
 
   if (usuario.correoInstitucional.toLowerCase() === sesion.correo.toLowerCase()) {
-    mostrarMensaje("mensajeListaUsuarios", "No puedes cambiar el estado de tu propio usuario.", "error");
+    mostrarMensaje("mensajeListaUsuarios", t("No puedes cambiar el estado de tu propio usuario."), "error");
     return;
   }
 
@@ -476,7 +476,7 @@ async function editarUsuario(id) {
   let sesion = obtenerSesion();
 
   if (sesion === null || sesion.rol !== "Administrador") {
-    mostrarMensaje("mensajeListaUsuarios", "Solo el administrador puede editar usuarios.", "error");
+    mostrarMensaje("mensajeListaUsuarios", t("Solo el administrador puede editar usuarios."), "error");
     return;
   }
 

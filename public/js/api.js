@@ -23,7 +23,7 @@ async function pedirApi(metodo, ruta, datos) {
   try {
     respuesta = await fetch(URL_API + ruta, opciones);
   } catch (error) {
-    throw new Error('No se pudo conectar con la API');
+    throw new Error(t('No se pudo conectar con la API'));
   }
 
   // 3. Convierte el cuerpo de la respuesta en un objeto.
@@ -37,7 +37,7 @@ async function pedirApi(metodo, ruta, datos) {
 
   // 5. Si la API respondió con un error, lo lanza con su mensaje.
   if (!respuesta.ok) {
-    const error = new Error(contenido.mensaje || 'Ocurrió un error');
+    const error = new Error(contenido.mensaje || t('Ocurrió un error'));
     error.estado = respuesta.status;
     throw error;
   }

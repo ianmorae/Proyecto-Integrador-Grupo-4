@@ -27,7 +27,7 @@ if (sesionPerfil === null) {
     // Crear el elemento de imagen.
     const foto = document.createElement("img");
     foto.src = "../img/" + avatar + ".png";
-    foto.alt = "Imagen de perfil";
+    foto.alt = t("Imagen de perfil");
 
     // Limpiar el contenido anterior y agregar la imagen.
     contenedor.innerHTML = "";
@@ -38,13 +38,13 @@ if (sesionPerfil === null) {
   function calcularEdad(fechaNacimiento) {
 
     if (!fechaNacimiento) {
-      return "No disponible";
+      return t("No disponible");
     }
 
     const fecha = new Date(fechaNacimiento + "T00:00:00");
 
     if (isNaN(fecha.getTime())) {
-      return "No disponible";
+      return t("No disponible");
     }
 
     const hoy = new Date();
@@ -58,7 +58,7 @@ if (sesionPerfil === null) {
       edad--;
     }
 
-    return edad + " años";
+    return edad + t(" años");
   }
 
   // Mostrar los datos y la imagen del usuario.
@@ -79,31 +79,31 @@ if (sesionPerfil === null) {
       nombreCompleto;
 
     document.getElementById("rolPerfil").textContent =
-      usuarioPerfil.rol || "Sin rol asignado";
+      usuarioPerfil.rol || t("Sin rol asignado");
 
     document.getElementById("escuelaPerfil").textContent =
       usuarioPerfil.escuela || "";
 
     document.getElementById("identificacionPerfil").textContent =
-      usuarioPerfil.identificacion || "No disponible";
+      usuarioPerfil.identificacion || t("No disponible");
 
     document.getElementById("correoPerfil").textContent =
-      usuarioPerfil.correoInstitucional || "No disponible";
+      usuarioPerfil.correoInstitucional || t("No disponible");
 
     document.getElementById("correoPersonalPerfil").textContent =
-      usuarioPerfil.correoPersonal || "No disponible";
+      usuarioPerfil.correoPersonal || t("No disponible");
 
     document.getElementById("celularPerfil").textContent =
-      usuarioPerfil.celular || "No disponible";
+      usuarioPerfil.celular || t("No disponible");
 
     document.getElementById("fechaNacimientoPerfil").textContent =
-      usuarioPerfil.fechaNacimiento || "No disponible";
+      usuarioPerfil.fechaNacimiento || t("No disponible");
 
     document.getElementById("edadPerfil").textContent =
       calcularEdad(usuarioPerfil.fechaNacimiento);
 
     document.getElementById("sexoPerfil").textContent =
-      usuarioPerfil.sexo || "No disponible";
+      usuarioPerfil.sexo || t("No disponible");
 
     // Mostrar la imagen en el perfil y en el encabezado.
     mostrarImagenAvatar("avatarActual", imagen);
@@ -153,7 +153,7 @@ if (sesionPerfil === null) {
     );
 
     if (seleccion === null) {
-      mensaje.textContent = "Selecciona una imagen de perfil.";
+      mensaje.textContent = t("Selecciona una imagen de perfil.");
       return;
     }
 

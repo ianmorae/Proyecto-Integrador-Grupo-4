@@ -54,7 +54,7 @@ function crearEncabezado() {
 
   let foto = document.createElement("img");
   foto.src = "../img/" + imagen + ".png";
-  foto.alt = "Imagen de perfil";
+  foto.alt = t("Imagen de perfil");
   document.getElementById("avatarEncabezado").appendChild(foto);
 }
 
@@ -139,7 +139,7 @@ document.getElementById("btnCerrarSesion").addEventListener(
 
     } catch (error) {
       mensaje.textContent =
-        "No se pudo cerrar la sesión. Intenta nuevamente.";
+        t("No se pudo cerrar la sesión. Intenta nuevamente.");
     }
   }
 );

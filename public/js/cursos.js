@@ -71,7 +71,7 @@ function nombreDeCatalogo(registros, codigo) {
 // Devuelve el texto que se mostrará en la columna del código.
 function textoCodigo(curso) {
   if (curso.codigoDc) {
-    return "Lo genera DC";
+    return t("Lo genera DC");
   }
   return curso.codigo;
 }
@@ -79,9 +79,9 @@ function textoCodigo(curso) {
 // Genera el texto según la cantidad de cursos encontrados.
 function textoTotal(total) {
   if (total === 1) {
-    return "1 curso encontrado";
+    return t("1 curso encontrado");
   }
-  return total + " cursos encontrados";
+  return total + t(" cursos encontrados");
 }
 
 // Crea una celda de la tabla con el texto recibido.
@@ -154,7 +154,7 @@ function cargarFiltroCarreras() {
   let lista = document.getElementById("filtroCarrera");
 
   lista.innerHTML = "";
-  agregarOpcionFiltro("filtroCarrera", "", "Todas");
+  agregarOpcionFiltro("filtroCarrera", "", t("Todas"));
 
   for (let i = 0; i < carrerasApi.length; i++) {
     if (escuela === "" || carrerasApi[i].escuela === escuela) {
@@ -303,9 +303,9 @@ function dibujarTablaCursos() {
 
     // Muestra un mensaje diferente según existan cursos registrados o no.
     if (cursos.length === 0) {
-      document.getElementById("sinCursos").textContent = "Todavía no hay cursos registrados.";
+      document.getElementById("sinCursos").textContent = t("Todavía no hay cursos registrados.");
     } else {
-      document.getElementById("sinCursos").textContent = "No hay cursos que coincidan con los filtros.";
+      document.getElementById("sinCursos").textContent = t("No hay cursos que coincidan con los filtros.");
     }
   }
 }

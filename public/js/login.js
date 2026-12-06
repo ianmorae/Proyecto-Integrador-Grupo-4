@@ -70,7 +70,7 @@ function esperarScriptGoogle() {
         resolver();
       } else if (intentos >= 50) {
         clearInterval(revision);
-        rechazar(new Error("No se pudo cargar Google."));
+        rechazar(new Error(t("No se pudo cargar Google.")));
       }
     }, 100);
   });
@@ -112,12 +112,12 @@ async function configurarGoogle() {
     ocultarGoogle();
 
     // Si la API no responde, se muestra ese mensaje y no el de Google.
-    if (error.message === "No se pudo conectar con la API") {
+    if (error.message === t("No se pudo conectar con la API")) {
       mostrarMensaje("mensajeLogin", error.message, "error");
     } else {
       mostrarMensaje(
         "mensajeLogin",
-        "No se pudo configurar el inicio de sesión con Google.",
+        t("No se pudo configurar el inicio de sesión con Google."),
         "error"
       );
     }

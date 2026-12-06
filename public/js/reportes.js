@@ -169,14 +169,14 @@ function dibujarResumen() {
 
 function textoTotalReporte(total) {
   if (total === 1) {
-    return "1 curso encontrado";
+    return t("1 curso encontrado");
   }
-  return total + " cursos encontrados";
+  return total + t(" cursos encontrados");
 }
 
 function textoCodigoReporte(curso) {
   if (curso.codigoDc) {
-    return "Lo genera DC";
+    return t("Lo genera DC");
   }
   return curso.codigo;
 }
@@ -230,9 +230,9 @@ async function dibujarReporte() {
     sinReporte.classList.remove("oculto");
 
     if (cursos.length === 0) {
-      sinReporte.textContent = "Todavía no hay cursos registrados.";
+      sinReporte.textContent = t("Todavía no hay cursos registrados.");
     } else {
-      sinReporte.textContent = "No hay cursos que coincidan con los filtros.";
+      sinReporte.textContent = t("No hay cursos que coincidan con los filtros.");
     }
   }
 }
@@ -246,7 +246,7 @@ function restablecerReporte() {
 async function iniciarReporte() {
   let sinReporte = document.getElementById("sinReporte");
 
-  sinReporte.textContent = "Cargando reporte...";
+  sinReporte.textContent = t("Cargando reporte...");
   sinReporte.classList.remove("oculto");
   document.getElementById("contenedorReporte").classList.add("oculto");
 

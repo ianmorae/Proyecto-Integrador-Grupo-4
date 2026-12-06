@@ -553,11 +553,6 @@ input[type="search"].form-control {
   font-weight: normal;
 }
 
-/* Mientras llegan los textos en inglés, la página no se muestra (HU-24). */
-.cargando-idioma body {
-  visibility: hidden;
-}
-
 /* ===== Campana de notificaciones · Paulo Solano (HU-17) ===== */
 /* La crea notificaciones.js dentro del encabezado. */
 .lista-notificaciones {

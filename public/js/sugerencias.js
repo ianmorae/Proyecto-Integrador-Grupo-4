@@ -22,7 +22,7 @@ function agregarSugerencia(campo) {
 
   boton.type = "button";
   boton.className = "btn btn-outline-primary btn-sm";
-  boton.textContent = "Proponer con IA";
+  boton.textContent = t("Proponer con IA");
 
   mensaje.id = "mensajeSugerencia-" + campo.id;
   mensaje.className = "mensaje-general oculto";
@@ -42,14 +42,14 @@ async function pedirSugerencia(campo, boton, idMensaje) {
   ocultarMensaje(idMensaje);
 
   if (campo.value.trim() === "") {
-    mostrarMensaje(idMensaje, "Escriba un texto antes de pedir una propuesta.", "error");
+    mostrarMensaje(idMensaje, t("Escriba un texto antes de pedir una propuesta."), "error");
     campo.focus();
     return;
   }
 
   // Desactiva el botón mientras espera, para no pedir dos veces.
   boton.disabled = true;
-  boton.textContent = "Pidiendo propuesta…";
+  boton.textContent = t("Pidiendo propuesta…");
 
   try {
     let resultado = await pedirApi("POST", "/sugerencias", {
@@ -61,13 +61,13 @@ async function pedirSugerencia(campo, boton, idMensaje) {
     campoSugerencia = campo;
     document.getElementById("textoSugerencia").textContent = resultado.sugerencia;
     document.getElementById("contadorSugerencia").textContent =
-      resultado.sugerencia.length + " / " + campo.dataset.maximo + " caracteres";
+      resultado.sugerencia.length + " / " + campo.dataset.maximo + t(" caracteres");
     ventanaSugerencia().show();
   } catch (error) {
     mostrarMensaje(idMensaje, error.message, "error");
   } finally {
     boton.disabled = false;
-    boton.textContent = "Proponer con IA";
+    boton.textContent = t("Proponer con IA");
   }
 }
 

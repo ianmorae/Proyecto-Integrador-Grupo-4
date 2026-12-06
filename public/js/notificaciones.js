@@ -53,7 +53,7 @@ function dibujarNotificaciones(notificaciones) {
     const vacio = document.createElement("p");
     vacio.className = "texto-ayuda px-3 py-2 mb-0";
     vacio.dataset.i18n = "notificaciones.sin_notificaciones";
-    vacio.textContent = "No tienes notificaciones.";
+    vacio.textContent = t("No tienes notificaciones.");
     lista.appendChild(vacio);
   }
 

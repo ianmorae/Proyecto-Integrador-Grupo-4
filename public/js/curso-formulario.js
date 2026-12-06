@@ -56,7 +56,7 @@ async function cargarListasCurso() {
     certificacionesCurso = await pedirApi("GET", "/certificaciones");
     dibujarCertificacionesCurso();
   } catch (error) {
-    mostrarMensaje("mensajeCurso", "No se pudieron cargar las listas del formulario.", "error");
+    mostrarMensaje("mensajeCurso", t("No se pudieron cargar las listas del formulario."), "error");
   }
 }
 
@@ -68,7 +68,7 @@ async function cargarCarrerasCurso() {
   let opcion = document.createElement("option");
 
   opcion.value = "";
-  opcion.textContent = escuela === "" ? "Seleccione primero la escuela" : "Seleccione...";
+  opcion.textContent = escuela === "" ? t("Seleccione primero la escuela") : "Seleccione...";
   lista.innerHTML = "";
   lista.appendChild(opcion);
 
@@ -80,7 +80,7 @@ async function cargarCarrerasCurso() {
     let carreras = await pedirApi("GET", "/carreras?escuela=" + encodeURIComponent(escuela));
     agregarOpciones("carrera", carreras, "codigo", "nombre");
   } catch (error) {
-    mostrarMensaje("mensajeCurso", "No se pudieron cargar las carreras.", "error");
+    mostrarMensaje("mensajeCurso", t("No se pudieron cargar las carreras."), "error");
   }
 }
 
@@ -148,7 +148,7 @@ function dibujarCertificacionesCurso() {
     }
   }
 
-  lista.innerHTML = '<option value="">Seleccione...</option>';
+  lista.innerHTML = '<option value="">' + t("Seleccione...") + '</option>';
   agregarOpcionesFijas("certificacion", ["No tiene"]);
   agregarOpciones("certificacion", deLaCasa, "codigo", "nombre");
 
@@ -202,7 +202,7 @@ function leerArchivo(id) {
       resolver({ nombre: archivos[0].name, contenido: lector.result });
     };
     lector.onerror = function () {
-      rechazar(new Error("No se pudo leer el archivo " + archivos[0].name + "."));
+      rechazar(new Error(t("No se pudo leer el archivo ") + archivos[0].name + "."));
     };
     lector.readAsDataURL(archivos[0]);
   });
@@ -362,7 +362,7 @@ async function cargarCursoParaEditar(id) {
     actualizarContadores();
 
     document.getElementById("nombreCursoTitulo").textContent =
-      "Editar curso";
+      t("Editar curso");
 
     document.getElementById("fechaModificacion").value =
       curso.fechaModificacion || fechaDeHoy();
@@ -379,7 +379,7 @@ async function cargarCursoParaEditar(id) {
 
     if (sesion && sesion.rol === "Desarrollo Curricular") {
       document.getElementById("btnBorrador").textContent =
-       "Guardar cambios";
+       t("Guardar cambios");
       document.querySelector('#formCurso button[type="submit"]').classList.add("oculto");
     }
 
@@ -454,7 +454,7 @@ async function registrarCurso(campos, modo) {
     if (await codigoRepetido(codigo)) {
       const campoCodigo = document.getElementById("codigo");
 
-      mostrarError(campoCodigo, "El código ya existe en otro curso.");
+      mostrarError(campoCodigo, t("El código ya existe en otro curso."));
       campoCodigo.focus();
       return;
     }
@@ -496,7 +496,7 @@ async function registrarCurso(campos, modo) {
 
       mostrarMensaje(
         "mensajeCurso",
-        "El curso fue enviado a revisión correctamente.",
+        t("El curso fue enviado a revisión correctamente."),
         "valido"
       );
 
@@ -505,7 +505,7 @@ async function registrarCurso(campos, modo) {
 
     mostrarMensaje(
       "mensajeCurso",
-      "Borrador guardado correctamente.",
+      t("Borrador guardado correctamente."),
       "valido"
     );
 

@@ -43,7 +43,7 @@ function leerTextoCsv(archivo) {
       resolver(lector.result);
     };
     lector.onerror = function () {
-      rechazar(new Error("No se pudo leer el archivo " + archivo.name + "."));
+      rechazar(new Error(t("No se pudo leer el archivo ") + archivo.name + "."));
     };
     lector.readAsText(archivo, "UTF-8");
   });
@@ -90,20 +90,20 @@ async function importarCsv(evento) {
   quitarEstadoCampo(campoArchivo);
 
   if (campoArchivo.files.length === 0) {
-    mostrarError(campoArchivo, "Elija un archivo CSV.");
+    mostrarError(campoArchivo, t("Elija un archivo CSV."));
     return;
   }
 
   let archivo = campoArchivo.files[0];
 
   if (!archivo.name.toLowerCase().endsWith(".csv")) {
-    mostrarError(campoArchivo, "El archivo debe ser .csv.");
+    mostrarError(campoArchivo, t("El archivo debe ser .csv."));
     return;
   }
 
   // Desactiva el botón mientras la API revisa el archivo.
   boton.disabled = true;
-  boton.textContent = "Importando…";
+  boton.textContent = t("Importando…");
 
   try {
     let contenido = await leerTextoCsv(archivo);
@@ -117,7 +117,7 @@ async function importarCsv(evento) {
     mostrarMensaje("mensajeCsv", error.message, "error");
   } finally {
     boton.disabled = false;
-    boton.textContent = "Importar";
+    boton.textContent = t("Importar");
   }
 }
 

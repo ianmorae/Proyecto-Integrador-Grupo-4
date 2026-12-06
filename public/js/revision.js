@@ -41,7 +41,7 @@ function dibujarTablaRevision() {
   tabla.innerHTML = "";
 
   if (cursosPendientes.length === 0) {
-    mensaje.textContent = "No hay cursos pendientes de revisión.";
+    mensaje.textContent = t("No hay cursos pendientes de revisión.");
     mensaje.classList.remove("oculto");
     return;
   }
@@ -53,7 +53,7 @@ function dibujarTablaRevision() {
     const fila = document.createElement("tr");
 
     const codigo = document.createElement("td");
-    codigo.textContent = curso.codigo || "Pendiente de asignar";
+    codigo.textContent = curso.codigo || t("Pendiente de asignar");
     fila.appendChild(codigo);
 
     const nombre = document.createElement("td");
@@ -81,7 +81,7 @@ function dibujarTablaRevision() {
     enlace.href =
       "curso-formulario.html?id=" + encodeURIComponent(curso._id);
     enlace.className = "btn btn-sm btn-outline-primary";
-    enlace.textContent = "Revisar y editar";
+    enlace.textContent = t("Revisar y editar");
 
     accion.appendChild(enlace);
     fila.appendChild(accion);

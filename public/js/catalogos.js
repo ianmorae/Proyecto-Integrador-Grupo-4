@@ -46,7 +46,7 @@ function limpiarFormularioCasa() {
   codigo.readOnly = false;
   quitarEstadoCampo(codigo);
   quitarEstadoCampo(nombre);
-  document.getElementById("tituloFormCasa").textContent = "Nueva casa certificadora";
+  document.getElementById("tituloFormCasa").textContent = t("Nueva casa certificadora");
   document.getElementById("btnCancelarCasa").classList.add("oculto");
 }
 
@@ -55,7 +55,7 @@ async function cargarCasas() {
     casasApi = await pedirApi("GET", "/casasCertificadoras");
   } catch (error) {
     casasApi = [];
-    mostrarMensaje("mensajeCasa", "No se pudieron cargar las casas certificadoras.", "error");
+    mostrarMensaje("mensajeCasa", t("No se pudieron cargar las casas certificadoras."), "error");
   }
   dibujarTablaCasas();
 
@@ -85,7 +85,7 @@ async function editarCasa(id) {
   campoCodigo.value = casa.codigo;
   campoCodigo.readOnly = true;
   campoNombre.value = casa.nombre;
-  document.getElementById("tituloFormCasa").textContent = "Editar casa certificadora";
+  document.getElementById("tituloFormCasa").textContent = t("Editar casa certificadora");
   document.getElementById("btnCancelarCasa").classList.remove("oculto");
   campoNombre.focus();
 }
@@ -135,7 +135,7 @@ function dibujarTablaCasas() {
 
     botonEditar.type = "button";
     botonEditar.className = "btn-enlace";
-    botonEditar.textContent = "Editar";
+    botonEditar.textContent = t("Editar");
     botonEditar.addEventListener("click", function () {
       editarCasa(casas[i]._id);
     });
@@ -143,9 +143,9 @@ function dibujarTablaCasas() {
     // Crea el botón para eliminar, que pide confirmación.
     botonEliminar.type = "button";
     botonEliminar.className = "btn-enlace ms-3";
-    botonEliminar.textContent = "Eliminar";
+    botonEliminar.textContent = t("Eliminar");
     botonEliminar.addEventListener("click", function () {
-      confirmarEliminar("¿Desea eliminar la casa certificadora " + casas[i].nombre + "?", function () {
+      confirmarEliminar(t("¿Desea eliminar la casa certificadora ") + casas[i].nombre + "?", function () {
         eliminarCasa(casas[i]._id);
       });
     });
@@ -197,7 +197,7 @@ async function guardarCasa(evento) {
   }
 
   if (buscarCasaPorCodigo(codigo, casas) !== null) {
-    mostrarError(campoCodigo, "Ya existe una casa certificadora con ese código.");
+    mostrarError(campoCodigo, t("Ya existe una casa certificadora con ese código."));
     campoCodigo.focus();
     return;
   }
@@ -285,7 +285,7 @@ async function cargarAreasSfia() {
     areasSfiaApi = await pedirApi("GET", "/areasSfia");
   } catch (error) {
     areasSfiaApi = [];
-    mostrarMensaje("mensajeSfia", "No se pudieron cargar las áreas SFIA.", "error");
+    mostrarMensaje("mensajeSfia", t("No se pudieron cargar las áreas SFIA."), "error");
   }
 
   mostrarCodigoSfia();
@@ -334,7 +334,7 @@ function limpiarFormularioSfia() {
 
   // Sale del modo edición.
   idSfiaEditando = "";
-  document.getElementById("tituloFormSfia").textContent = "Nueva área SFIA";
+  document.getElementById("tituloFormSfia").textContent = t("Nueva área SFIA");
   document.getElementById("btnCancelarSfia").classList.add("oculto");
   mostrarCodigoSfia();
 }
@@ -368,7 +368,7 @@ async function editarAreaSfia(id) {
   document.getElementById("codigoSfia").value = area.codigo;
   document.getElementById("nombreSfia").value = area.nombre;
   document.getElementById("descripcionSfia").value = area.descripcion || "";
-  document.getElementById("tituloFormSfia").textContent = "Editar área SFIA";
+  document.getElementById("tituloFormSfia").textContent = t("Editar área SFIA");
   document.getElementById("btnCancelarSfia").classList.remove("oculto");
   document.getElementById("nombreSfia").focus();
 }
@@ -411,7 +411,7 @@ function dibujarTablaSfia() {
     // Crea el botón para editar.
     botonEditar.type = "button";
     botonEditar.className = "btn-enlace";
-    botonEditar.textContent = "Editar";
+    botonEditar.textContent = t("Editar");
     botonEditar.addEventListener("click", function () {
       editarAreaSfia(areas[i]._id);
     });
@@ -421,9 +421,9 @@ function dibujarTablaSfia() {
     let botonEliminar = document.createElement("button");
     botonEliminar.type = "button";
     botonEliminar.className = "btn-enlace ms-3";
-    botonEliminar.textContent = "Eliminar";
+    botonEliminar.textContent = t("Eliminar");
     botonEliminar.addEventListener("click", function () {
-      confirmarEliminar("¿Desea eliminar el área SFIA " + areas[i].nombre + "?", function () {
+      confirmarEliminar(t("¿Desea eliminar el área SFIA ") + areas[i].nombre + "?", function () {
         eliminarAreaSfia(areas[i]._id);
       });
     });
@@ -469,7 +469,7 @@ async function guardarAreaSfia(evento) {
   let repetida = buscarAreaSfia(campoNombre.value.trim(), areas);
 
   if (repetida !== null && repetida._id !== idSfiaEditando) {
-    mostrarError(campoNombre, "Ya existe un área SFIA con ese nombre.");
+    mostrarError(campoNombre, t("Ya existe un área SFIA con ese nombre."));
     campoNombre.focus();
     return;
   }
@@ -533,7 +533,7 @@ async function cargarAreasCfia() {
     areasCfiaApi = await pedirApi("GET", "/areasCfia");
   } catch (error) {
     areasCfiaApi = [];
-    mostrarMensaje("mensajeCfia", "No se pudieron cargar las áreas CFIA.", "error");
+    mostrarMensaje("mensajeCfia", t("No se pudieron cargar las áreas CFIA."), "error");
   }
 
   mostrarCodigoCfia();
@@ -582,7 +582,7 @@ function limpiarFormularioCfia() {
 
   // Sale del modo edición.
   idCfiaEditando = "";
-  document.getElementById("tituloFormCfia").textContent = "Nueva área CFIA";
+  document.getElementById("tituloFormCfia").textContent = t("Nueva área CFIA");
   document.getElementById("btnCancelarCfia").classList.add("oculto");
   mostrarCodigoCfia();
 }
@@ -616,7 +616,7 @@ async function editarAreaCfia(id) {
   document.getElementById("codigoCfia").value = area.codigo;
   document.getElementById("nombreCfia").value = area.nombre;
   document.getElementById("descripcionCfia").value = area.descripcion || "";
-  document.getElementById("tituloFormCfia").textContent = "Editar área CFIA";
+  document.getElementById("tituloFormCfia").textContent = t("Editar área CFIA");
   document.getElementById("btnCancelarCfia").classList.remove("oculto");
   document.getElementById("nombreCfia").focus();
 }
@@ -659,7 +659,7 @@ function dibujarTablaCfia() {
     // Crea el botón para editar.
     botonEditar.type = "button";
     botonEditar.className = "btn-enlace";
-    botonEditar.textContent = "Editar";
+    botonEditar.textContent = t("Editar");
     botonEditar.addEventListener("click", function () {
       editarAreaCfia(areas[i]._id);
     });
@@ -669,9 +669,9 @@ function dibujarTablaCfia() {
     let botonEliminar = document.createElement("button");
     botonEliminar.type = "button";
     botonEliminar.className = "btn-enlace ms-3";
-    botonEliminar.textContent = "Eliminar";
+    botonEliminar.textContent = t("Eliminar");
     botonEliminar.addEventListener("click", function () {
-      confirmarEliminar("¿Desea eliminar el área CFIA " + areas[i].nombre + "?", function () {
+      confirmarEliminar(t("¿Desea eliminar el área CFIA ") + areas[i].nombre + "?", function () {
         eliminarAreaCfia(areas[i]._id);
       });
     });
@@ -717,7 +717,7 @@ async function guardarAreaCfia(evento) {
   let repetida = buscarAreaCfia(campoNombre.value.trim(), areas);
 
   if (repetida !== null && repetida._id !== idCfiaEditando) {
-    mostrarError(campoNombre, "Ya existe un área CFIA con ese nombre.");
+    mostrarError(campoNombre, t("Ya existe un área CFIA con ese nombre."));
     campoNombre.focus();
     return;
   }
@@ -789,7 +789,7 @@ function llenarCasasCertificacion() {
 
   let opcion = document.createElement("option");
   opcion.value = "";
-  opcion.textContent = "Seleccione...";
+  opcion.textContent = t("Seleccione...");
   lista.appendChild(opcion);
 
   for (let i = 0; i < casasApi.length; i++) {
@@ -817,7 +817,7 @@ function limpiarFormularioCertificacion() {
   codigoCertificacionEditando = "";
   idCertificacionEditando = "";
   document.getElementById("codigoCertificacion").readOnly = false;
-  document.getElementById("tituloFormCertificacion").textContent = "Nueva certificación";
+  document.getElementById("tituloFormCertificacion").textContent = t("Nueva certificación");
   document.getElementById("btnCancelarCertificacion").classList.add("oculto");
 
   for (let i = 0; i < camposCertificacion.length; i++) {
@@ -831,7 +831,7 @@ async function cargarCertificaciones() {
     certificacionesApi = await pedirApi("GET", "/certificaciones");
   } catch (error) {
     certificacionesApi = [];
-    mostrarMensaje("mensajeCertificacion", "No se pudieron cargar las certificaciones.", "error");
+    mostrarMensaje("mensajeCertificacion", t("No se pudieron cargar las certificaciones."), "error");
   }
   dibujarTablaCertificaciones();
 }
@@ -858,7 +858,7 @@ async function editarCertificacion(id) {
   campoCodigo.readOnly = true;
   campoNombre.value = certificacion.nombre;
   document.getElementById("casaCertificacion").value = String(certificacion.casa);
-  document.getElementById("tituloFormCertificacion").textContent = "Editar certificación";
+  document.getElementById("tituloFormCertificacion").textContent = t("Editar certificación");
   document.getElementById("btnCancelarCertificacion").classList.remove("oculto");
   campoNombre.focus();
 }
@@ -890,7 +890,7 @@ function dibujarTablaCertificaciones() {
   codigoFijo.textContent = "—";
   nombreFijo.textContent = "No tiene";
   casaFija.textContent = "—";
-  accionesFijo.textContent = "Opción fija";
+  accionesFijo.textContent = t("Opción fija");
   accionesFijo.className = "texto-ayuda";
 
   filaFija.appendChild(codigoFijo);
@@ -914,7 +914,7 @@ function dibujarTablaCertificaciones() {
 
     botonEditar.type = "button";
     botonEditar.className = "btn-enlace";
-    botonEditar.textContent = "Editar";
+    botonEditar.textContent = t("Editar");
     botonEditar.addEventListener("click", function () {
       editarCertificacion(certificaciones[i]._id);
     });
@@ -922,9 +922,9 @@ function dibujarTablaCertificaciones() {
     // Crea el botón para eliminar, que pide confirmación.
     botonEliminar.type = "button";
     botonEliminar.className = "btn-enlace ms-3";
-    botonEliminar.textContent = "Eliminar";
+    botonEliminar.textContent = t("Eliminar");
     botonEliminar.addEventListener("click", function () {
-      confirmarEliminar("¿Desea eliminar la certificación " + certificaciones[i].nombre + "?", function () {
+      confirmarEliminar(t("¿Desea eliminar la certificación ") + certificaciones[i].nombre + "?", function () {
         eliminarCertificacion(certificaciones[i]._id);
       });
     });
@@ -956,7 +956,7 @@ async function guardarCertificacion(evento) {
   let certificaciones = certificacionesApi;
 
   if (nombre.toLowerCase() === "no tiene") {
-    mostrarError(campoNombre, "La opción «No tiene» ya está incluida.");
+    mostrarError(campoNombre, t("La opción «No tiene» ya está incluida."));
     campoNombre.focus();
     return;
   }
@@ -974,7 +974,7 @@ async function guardarCertificacion(evento) {
   }
 
   if (buscarCertificacion(codigo, certificaciones) !== null) {
-    mostrarError(campoCodigo, "Ya existe una certificación con ese código.");
+    mostrarError(campoCodigo, t("Ya existe una certificación con ese código."));
     campoCodigo.focus();
     return;
   }
@@ -1010,7 +1010,7 @@ async function cargarNiveles() {
     nivelesApi = await pedirApi("GET", "/nivelesComplejidad");
   } catch (error) {
     nivelesApi = [];
-    mostrarMensaje("mensajeNivel", "No se pudieron cargar los niveles de complejidad.", "error");
+    mostrarMensaje("mensajeNivel", t("No se pudieron cargar los niveles de complejidad."), "error");
   }
   mostrarCodigoNivel();
   dibujarNiveles();
@@ -1062,7 +1062,7 @@ function limpiarFormularioNivel() {
 
   // Sale del modo edición.
   idNivelEditando = "";
-  document.getElementById("tituloFormNivel").textContent = "Nuevo nivel de complejidad";
+  document.getElementById("tituloFormNivel").textContent = t("Nuevo nivel de complejidad");
   document.getElementById("btnCancelarNivel").classList.add("oculto");
   mostrarCodigoNivel();
 }
@@ -1088,7 +1088,7 @@ async function editarNivel(id) {
   document.getElementById("nombreNivel").value = nivel.nombre;
   document.getElementById("tipoNivel").value = nivel.nivel;
   document.getElementById("descripcionNivel").value = nivel.descripcion;
-  document.getElementById("tituloFormNivel").textContent = "Editar nivel de complejidad";
+  document.getElementById("tituloFormNivel").textContent = t("Editar nivel de complejidad");
   document.getElementById("btnCancelarNivel").classList.remove("oculto");
   document.getElementById("nombreNivel").focus();
 }
@@ -1143,7 +1143,7 @@ function dibujarNiveles() {
     let botonEditar = document.createElement("button");
     botonEditar.type = "button";
     botonEditar.className = "btn-enlace";
-    botonEditar.textContent = "Editar";
+    botonEditar.textContent = t("Editar");
     botonEditar.addEventListener("click", function () {
       editarNivel(niveles[i]._id);
     });
@@ -1153,9 +1153,9 @@ function dibujarNiveles() {
     let botonEliminar = document.createElement("button");
     botonEliminar.type = "button";
     botonEliminar.className = "btn-enlace ms-3";
-    botonEliminar.textContent = "Eliminar";
+    botonEliminar.textContent = t("Eliminar");
     botonEliminar.addEventListener("click", function () {
-      confirmarEliminar("¿Desea eliminar el nivel de complejidad " + niveles[i].nombre + "?", function () {
+      confirmarEliminar(t("¿Desea eliminar el nivel de complejidad ") + niveles[i].nombre + "?", function () {
         eliminarNivel(niveles[i]._id);
       });
     });
@@ -1198,7 +1198,7 @@ async function guardarNivel(evento) {
 
   // El nombre no puede ser de otro nivel; al editar se permite el suyo.
   if (repetido !== null && repetido._id !== idNivelEditando) {
-    mostrarError(campoNombre, "Ya existe un nivel de complejidad con ese nombre.");
+    mostrarError(campoNombre, t("Ya existe un nivel de complejidad con ese nombre."));
     campoNombre.focus();
     return;
   }
@@ -1293,7 +1293,7 @@ function configurarCatalogo({
       registrosApi = await pedirApi("GET", ruta);
     } catch (error) {
       registrosApi = [];
-      mostrarMensaje(mensaje.id, "No se pudieron cargar los registros.", "error");
+      mostrarMensaje(mensaje.id, t("No se pudieron cargar los registros."), "error");
     }
     mostrarCodigo();
     dibujar();
@@ -1359,7 +1359,7 @@ function configurarCatalogo({
       let botonEditar = document.createElement("button");
       botonEditar.type = "button";
       botonEditar.className = "btn-enlace";
-      botonEditar.textContent = "Editar";
+      botonEditar.textContent = t("Editar");
 
       botonEditar.addEventListener("click", function () {
         // Carga los datos del registro seleccionado.
@@ -1376,10 +1376,10 @@ function configurarCatalogo({
       let botonEliminar = document.createElement("button");
       botonEliminar.type = "button";
       botonEliminar.className = "btn-enlace ms-3";
-      botonEliminar.textContent = "Eliminar";
+      botonEliminar.textContent = t("Eliminar");
 
       botonEliminar.addEventListener("click", function () {
-        confirmarEliminar("¿Desea eliminar " + registros[i].nombre + "?", function () {
+        confirmarEliminar(t("¿Desea eliminar ") + registros[i].nombre + "?", function () {
           eliminar(registros[i]._id);
         });
       });
@@ -1424,7 +1424,7 @@ function configurarCatalogo({
     });
 
     if (duplicado) {
-      mostrarError(campoNombre, "Ya existe un registro con ese nombre.");
+      mostrarError(campoNombre, t("Ya existe un registro con ese nombre."));
       campoNombre.focus();
       return;
     }
@@ -1508,7 +1508,7 @@ async function cargarEscuelas() {
     escuelasApi = await pedirApi("GET", "/escuelas");
   } catch (error) {
     escuelasApi = [];
-    mostrarMensaje("mensajeEscuela", "No se pudieron cargar las escuelas.", "error");
+    mostrarMensaje("mensajeEscuela", t("No se pudieron cargar las escuelas."), "error");
   }
   dibujarTablaEscuelas();
   cargarEscuelasCarrera();
@@ -1523,7 +1523,7 @@ async function cargarDirectores() {
   try {
     directoresApi = await pedirApi("GET", "/usuarios?rol=Director de Escuela");
   } catch (error) {
-    mostrarMensaje("mensajeEscuela", "No se pudieron cargar los directores.", "error");
+    mostrarMensaje("mensajeEscuela", t("No se pudieron cargar los directores."), "error");
     return;
   }
 
@@ -1619,7 +1619,7 @@ function dibujarTablaEscuelas() {
     // Crea el botón para editar.
     botonEditar.type = "button";
     botonEditar.className = "btn-enlace";
-    botonEditar.textContent = "Editar";
+    botonEditar.textContent = t("Editar");
     botonEditar.addEventListener("click", function () {
       editarEscuela(escuelas[i]);
     });
@@ -1627,9 +1627,9 @@ function dibujarTablaEscuelas() {
     // Crea el botón para eliminar, que pide confirmación.
     botonEliminar.type = "button";
     botonEliminar.className = "btn-enlace ms-3";
-    botonEliminar.textContent = "Eliminar";
+    botonEliminar.textContent = t("Eliminar");
     botonEliminar.addEventListener("click", function () {
-      confirmarEliminar("¿Desea eliminar la escuela " + escuelas[i].nombre + "?", function () {
+      confirmarEliminar(t("¿Desea eliminar la escuela ") + escuelas[i].nombre + "?", function () {
         eliminarEscuela(escuelas[i]._id);
       });
     });
@@ -1666,7 +1666,7 @@ function limpiarFormularioEscuela() {
   document.getElementById("formEscuela").reset();
   idEscuelaEditando = "";
   document.getElementById("codigoEscuela").readOnly = false;
-  document.getElementById("tituloFormEscuela").textContent = "Nueva escuela";
+  document.getElementById("tituloFormEscuela").textContent = t("Nueva escuela");
   document.getElementById("btnCancelarEscuela").classList.add("oculto");
 
   // Quita los estados de los campos.
@@ -1685,7 +1685,7 @@ function editarEscuela(escuela) {
   document.getElementById("codigoEscuela").readOnly = true;
   document.getElementById("nombreEscuela").value = escuela.nombre;
   document.getElementById("directorEscuela").value = escuela.director;
-  document.getElementById("tituloFormEscuela").textContent = "Editar escuela";
+  document.getElementById("tituloFormEscuela").textContent = t("Editar escuela");
   document.getElementById("btnCancelarEscuela").classList.remove("oculto");
   document.getElementById("nombreEscuela").focus();
 }
@@ -1721,7 +1721,7 @@ async function guardarEscuela(evento) {
 
   // Al registrar, verifica que no exista otra escuela con el mismo código.
   if (idEscuelaEditando === "" && buscarEscuelaPorCodigo(campoCodigo.value.trim(), escuelas) !== null) {
-    mostrarError(campoCodigo, "Ya existe una escuela con ese código.");
+    mostrarError(campoCodigo, t("Ya existe una escuela con ese código."));
     campoCodigo.focus();
     return;
   }
@@ -1780,7 +1780,7 @@ async function cargarCarreras() {
     carrerasApi = await pedirApi("GET", "/carreras");
   } catch (error) {
     carrerasApi = [];
-    mostrarMensaje("mensajeCarrera", "No se pudieron cargar las carreras.", "error");
+    mostrarMensaje("mensajeCarrera", t("No se pudieron cargar las carreras."), "error");
   }
   dibujarTablaCarreras();
 }
@@ -1792,7 +1792,7 @@ function cargarEscuelasCarrera() {
 
   lista.innerHTML = "";
   primera.value = "";
-  primera.textContent = "Seleccione...";
+  primera.textContent = t("Seleccione...");
   lista.appendChild(primera);
 
   for (let i = 0; i < escuelas.length; i++) {
@@ -1863,16 +1863,16 @@ function dibujarTablaCarreras() {
 
     botonEditar.type = "button";
     botonEditar.className = "btn-enlace";
-    botonEditar.textContent = "Editar";
+    botonEditar.textContent = t("Editar");
     botonEditar.addEventListener("click", function () {
       editarCarrera(carreras[i]);
     });
 
     botonEliminar.type = "button";
     botonEliminar.className = "btn-enlace ms-3";
-    botonEliminar.textContent = "Eliminar";
+    botonEliminar.textContent = t("Eliminar");
     botonEliminar.addEventListener("click", function () {
-      confirmarEliminar("¿Desea eliminar la carrera " + carreras[i].nombre + "?", function () {
+      confirmarEliminar(t("¿Desea eliminar la carrera ") + carreras[i].nombre + "?", function () {
         eliminarCarrera(carreras[i]._id);
       });
     });
@@ -1903,7 +1903,7 @@ function limpiarFormularioCarrera() {
   document.getElementById("formCarrera").reset();
   idCarreraEditando = "";
   document.getElementById("codigoCarrera").readOnly = false;
-  document.getElementById("tituloFormCarrera").textContent = "Nueva carrera";
+  document.getElementById("tituloFormCarrera").textContent = t("Nueva carrera");
   document.getElementById("btnCancelarCarrera").classList.add("oculto");
 
   for (let i = 0; i < camposCarrera.length; i++) {
@@ -1922,7 +1922,7 @@ function editarCarrera(carrera) {
   document.getElementById("codigoCarrera").readOnly = true;
   document.getElementById("nombreCarrera").value = carrera.nombre;
   document.getElementById("escuelaCarrera").value = carrera.escuela;
-  document.getElementById("tituloFormCarrera").textContent = "Editar carrera";
+  document.getElementById("tituloFormCarrera").textContent = t("Editar carrera");
   document.getElementById("btnCancelarCarrera").classList.remove("oculto");
   document.getElementById("nombreCarrera").focus();
 }
@@ -1952,7 +1952,7 @@ async function guardarCarrera(evento) {
   let carreras = carrerasApi;
 
   if (idCarreraEditando === "" && buscarCarreraPorCodigo(campoCodigo.value.trim(), carreras) !== null) {
-    mostrarError(campoCodigo, "Ya existe una carrera con ese código.");
+    mostrarError(campoCodigo, t("Ya existe una carrera con ese código."));
     campoCodigo.focus();
     return;
   }

@@ -97,176 +97,176 @@ function esCelular(valor) {
 
 function obtenerMensaje(id, valor) {
   if (id === "correoLogin" && !esCorreo(valor)) {
-    return "Ingresa un correo válido.";
+    return t("Ingresa un correo válido.");
   }
   if (id === "contrasenaLogin" && valor === "") {
-    return "Ingresa tu contraseña.";
+    return t("Ingresa tu contraseña.");
   }
   if (id === "contrasena" && !cumplePolitica(valor)) {
-    return "La contraseña debe tener entre 8 y 15 caracteres, con mayúscula, minúscula y número.";
+    return t("La contraseña debe tener entre 8 y 15 caracteres, con mayúscula, minúscula y número.");
   }
   if (id === "codigoCasa" && valor === "") {
-    return "El código es obligatorio.";
+    return t("El código es obligatorio.");
   }
   if (id === "codigoCasa" && !esNumeroEntero(valor)) {
-    return "El código debe ser un número entero mayor o igual a 1.";
+    return t("El código debe ser un número entero mayor o igual a 1.");
   }
   if (id === "nombreCasa" && valor === "") {
-    return "El nombre es obligatorio.";
+    return t("El nombre es obligatorio.");
   }
 
 // Verifica que el código de la escuela no esté vacío.
   if (id === "codigoEscuela" && valor === "") {
-    return "El código es obligatorio.";
+    return t("El código es obligatorio.");
   }
 
   // Verifica que el nombre de la escuela no esté vacío.
   if (id === "nombreEscuela" && valor === "") {
-    return "El nombre es obligatorio.";
+    return t("El nombre es obligatorio.");
   }
 
   // Verifica que se haya seleccionado un director.
   if (id === "directorEscuela" && valor === "") {
-    return "Selecciona un director.";
+    return t("Selecciona un director.");
   }
   if (id === "escuela" && valor === "") {
-    return "Selecciona una escuela.";
+    return t("Selecciona una escuela.");
   }
   if (id === "codigo" && valor === "" && !document.getElementById("codigoDc").checked) {
-    return "El código es obligatorio.";
+    return t("El código es obligatorio.");
   }
   if (id === "nombreOficial" && valor === "") {
-    return "El nombre oficial es obligatorio.";
+    return t("El nombre oficial es obligatorio.");
   }
   if (id === "nombrePowerCampus" && valor === "") {
-    return "El nombre en Power Campus es obligatorio.";
+    return t("El nombre en Power Campus es obligatorio.");
   }
   if (id === "nombrePowerCampus" && valor.length > 40) {
-    return "El nombre no puede superar 40 caracteres.";
+    return t("El nombre no puede superar 40 caracteres.");
   }
   if ((id === "periodo" || id === "estado" || id === "tematica" || id === "modalidad" || id === "nivel" || id === "metodologia" || id === "moneda" || id === "certificacion") && valor === "") {
-    return "Selecciona una opción.";
+    return t("Selecciona una opción.");
   }
   if ((id === "creditos" || id === "horasClase") && !esNumeroEntero(valor)) {
-    return "Debe ser un número entero mayor o igual a 1.";
+    return t("Debe ser un número entero mayor o igual a 1.");
   }
   if (id === "horasExtraclase" && !esEnteroNoNegativo(valor)) {
-    return "Debe ser un número entero mayor o igual a 0.";
+    return t("Debe ser un número entero mayor o igual a 0.");
   }
   if ((id === "requisitosIndispensables" || id === "programa" || id === "competencia" || id === "capacidades" || id === "descripcionLarga" || id === "perfilIngreso" || id === "perfilSalida" || id === "palabrasClave" || id === "metadata") && valor === "") {
-    return "Este campo es obligatorio.";
+    return t("Este campo es obligatorio.");
   }
   if (id === "descripcionCorta" && valor === "") {
-    return "La descripción corta es obligatoria.";
+    return t("La descripción corta es obligatoria.");
   }
   if (id === "descripcionCorta" && valor.length > 250) {
-    return "El texto supera el límite de 250 caracteres.";
+    return t("El texto supera el límite de 250 caracteres.");
   }
   if (id === "metaDescripcion" && valor === "") {
-    return "La meta-descripción es obligatoria.";
+    return t("La meta-descripción es obligatoria.");
   }
   if (id === "metaDescripcion" && valor.length > 155) {
-    return "El texto supera el límite de 155 caracteres.";
+    return t("El texto supera el límite de 155 caracteres.");
   }
   if (id === "documentoWord" && valor === "") {
-    return "Adjunta el programa en Word.";
+    return t("Adjunta el programa en Word.");
   }
   if (id === "documentoWord" && !tieneExtension(valor, [".doc", ".docx"])) {
-    return "El archivo debe ser .doc o .docx.";
+    return t("El archivo debe ser .doc o .docx.");
   }
   if (id === "documentoPdf" && valor === "") {
-    return "Adjunta el programa en PDF.";
+    return t("Adjunta el programa en PDF.");
   }
   if (id === "documentoPdf" && !tieneExtension(valor, [".pdf"])) {
-    return "El archivo debe ser .pdf.";
+    return t("El archivo debe ser .pdf.");
   }
   if (id === "codigoCarrera" && valor === "") {
-    return "El código es obligatorio.";
+    return t("El código es obligatorio.");
   }
   if (id === "nombreCarrera" && valor === "") {
-    return "El nombre es obligatorio.";
+    return t("El nombre es obligatorio.");
   }
   if (id === "escuelaCarrera" && valor === "") {
-    return "Selecciona una escuela.";
+    return t("Selecciona una escuela.");
   }
 
   if (id === "nombreTematica" && valor === "") {
-    return "El nombre es obligatorio.";
+    return t("El nombre es obligatorio.");
   }
   if (id === "nombreMetodologia" && valor === "") {
-    return "El nombre es obligatorio.";
+    return t("El nombre es obligatorio.");
   }
   if (id === "descripcionMetodologia" && valor === "") {
-    return "La descripción es obligatoria.";
+    return t("La descripción es obligatoria.");
   }
   if (id === "nombreSfia" && valor === "") {
-    return "El nombre es obligatorio.";
+    return t("El nombre es obligatorio.");
   }
   if (id === "nombreCfia" && valor === "") {
-    return "El nombre es obligatorio.";
+    return t("El nombre es obligatorio.");
   }
   if (id === "nombreNivel" && valor === "") {
-    return "El nombre es obligatorio.";
+    return t("El nombre es obligatorio.");
   }
   if (id === "tipoNivel" && valor === "") {
-    return "Selecciona un nivel.";
+    return t("Selecciona un nivel.");
   }
   if (id === "descripcionNivel" && valor === "") {
-    return "La descripción es obligatoria.";
+    return t("La descripción es obligatoria.");
   }
   if (id === "codigoCertificacion" && valor === "") {
-    return "El código es obligatorio.";
+    return t("El código es obligatorio.");
   }
   if (id === "nombreCertificacion" && valor === "") {
-    return "El nombre es obligatorio.";
+    return t("El nombre es obligatorio.");
   }
   if (id === "casaCertificacion" && valor === "") {
-    return "Selecciona una casa certificadora.";
+    return t("Selecciona una casa certificadora.");
   }
   if (id === "nombreUsuario" && valor === "") {
-    return "El nombre es obligatorio.";
+    return t("El nombre es obligatorio.");
   }
   if (id === "primerApellidoUsuario" && valor === "") {
-    return "El primer apellido es obligatorio.";
+    return t("El primer apellido es obligatorio.");
   }
   if (id === "segundoApellidoUsuario" && valor === "") {
-    return "El segundo apellido es obligatorio.";
+    return t("El segundo apellido es obligatorio.");
   }
   if (id === "identificacionUsuario" && valor === "") {
-    return "La identificación es obligatoria.";
+    return t("La identificación es obligatoria.");
   }
   if (id === "identificacionUsuario" && !esIdentificacion(valor)) {
-    return "La identificación debe tener el formato 1-1111-1111.";
+    return t("La identificación debe tener el formato 1-1111-1111.");
   }
   if (id === "correoInstitucional" && !esCorreo(valor)) {
-    return "Ingresa un correo institucional válido.";
+    return t("Ingresa un correo institucional válido.");
   }
   if (id === "correoInstitucional" && !esCorreoInstitucional(valor)) {
-    return "El correo institucional debe terminar en @ucenfotec.ac.cr.";
+    return t("El correo institucional debe terminar en @ucenfotec.ac.cr.");
   }
   if (id === "celularUsuario" && !esCelular(valor)) {
-    return "El celular debe tener 8 dígitos.";
+    return t("El celular debe tener 8 dígitos.");
   }
   if (id === "correoPersonal" && !esCorreo(valor)) {
-    return "Ingresa un correo personal válido.";
+    return t("Ingresa un correo personal válido.");
   }
   if (id === "fechaNacimiento" && (valor === "" || new Date(valor + "T00:00:00") > new Date())) {
-    return "La fecha de nacimiento no es válida.";
+    return t("La fecha de nacimiento no es válida.");
   }
   if (id === "sexoUsuario" && valor === "") {
-    return "Selecciona una opción.";
+    return t("Selecciona una opción.");
   }
   if (id === "rolUsuario" && valor === "") {
-    return "Selecciona un rol.";
+    return t("Selecciona un rol.");
   }
   if (id === "contrasenaUsuario" && !cumplePolitica(valor)) {
-    return "La contraseña debe tener entre 8 y 15 caracteres, con mayúscula, minúscula y número.";
+    return t("La contraseña debe tener entre 8 y 15 caracteres, con mayúscula, minúscula y número.");
   }
   if (id === "confirmarContrasena" && valor === "") {
-    return "Confirma la contraseña.";
+    return t("Confirma la contraseña.");
   }
   if (id === "confirmarContrasena" && valor !== document.getElementById("contrasenaUsuario").value) {
-    return "Las contraseñas no coinciden.";
+    return t("Las contraseñas no coinciden.");
   }
   return "";
 }
@@ -294,7 +294,7 @@ let tamanoMaximoArchivo = 3 * 1024 * 1024;
 // Revisa que el archivo elegido no supere el tamaño máximo.
 function mensajeTamanoArchivo(campo) {
   if (campo.type === "file" && campo.files.length > 0 && campo.files[0].size > tamanoMaximoArchivo) {
-    return "El archivo no puede superar 3 MB.";
+    return t("El archivo no puede superar 3 MB.");
   }
   return "";
 }

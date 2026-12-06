@@ -1,9 +1,11 @@
 // idioma.js: muestra la interfaz en español o en inglés (RF-74, HU-24).
-// Los textos de cada idioma están en i18n/es.json e i18n/en.json.
-// Cada texto de la página tiene una clave en el atributo data-i18n.
-// La elección se guarda en localStorage para que se mantenga al cambiar de página o recargar.
+// Los textos en inglés están en i18n/en.json (i18n/es.json tiene la lista de claves en español).
+// - Los textos fijos del HTML tienen su clave en el atributo data-i18n.
+// - Los textos que escribe el JavaScript pasan por t("texto en español").
+// El idioma elegido y sus textos se guardan en localStorage para que se mantengan
+// al cambiar de página o recargar.
 
-// Textos del idioma que se está mostrando.
+// Textos del idioma que se está mostrando. En español queda vacío y se usa el texto original.
 let traducciones = {};
 
 // El idioma guardado. La primera vez no hay nada guardado y se usa español.
@@ -14,12 +16,29 @@ function obtenerIdioma() {
   return "es";
 }
 
+// Lee los textos guardados apenas carga la página, para que t() ya los tenga.
+if (obtenerIdioma() === "en") {
+  traducciones = JSON.parse(localStorage.getItem("traduccionesEn") || "{}");
+}
+
+// Devuelve el texto en el idioma elegido. Si no tiene traducción, deja el español.
+function t(texto) {
+  return traducciones[texto] || texto;
+}
+
 // El login está en la raíz y las demás páginas en /pages.
 function rutaIdioma(idioma) {
   if (window.location.pathname.includes("/pages/")) {
     return "../i18n/" + idioma + ".json";
   }
   return "i18n/" + idioma + ".json";
+}
+
+// Pide en.json y lo guarda en localStorage.
+async function guardarTextosEn() {
+  let respuesta = await fetch(rutaIdioma("en"));
+  let textos = await respuesta.json();
+  localStorage.setItem("traduccionesEn", JSON.stringify(textos));
 }
 
 // Marca el botón ES o EN del idioma que se está mostrando.
@@ -34,7 +53,7 @@ function marcarBotonesIdioma(idioma) {
   }
 }
 
-// Cambia los textos, los placeholders y las etiquetas de accesibilidad.
+// Cambia los textos fijos, los placeholders y las etiquetas de accesibilidad.
 function cambiarTextos() {
   let elementos = document.querySelectorAll("[data-i18n]");
   for (let i = 0; i < elementos.length; i++) {
@@ -61,38 +80,40 @@ function cambiarTextos() {
   }
 }
 
-// Pide el archivo del idioma y cambia la página. Si falla, la página queda en español.
-async function aplicarIdioma(idioma) {
-  try {
-    let respuesta = await fetch(rutaIdioma(idioma));
-    traducciones = await respuesta.json();
-    cambiarTextos();
-    document.documentElement.lang = idioma;
-    marcarBotonesIdioma(idioma);
-  } catch (error) {
-    marcarBotonesIdioma("es");
+// Guarda el idioma elegido y recarga la página para que todo salga en ese idioma.
+async function elegirIdioma(idioma) {
+  if (idioma === "en") {
+    try {
+      await guardarTextosEn();
+    } catch (error) {
+      return; // Sin el archivo de inglés la página se queda en español.
+    }
   }
-  document.documentElement.classList.remove("cargando-idioma");
-}
-
-// Guarda el idioma elegido y lo aplica.
-function elegirIdioma(idioma) {
   localStorage.setItem("idioma", idioma);
-  aplicarIdioma(idioma);
+  window.location.reload();
 }
 
-let botonesIdioma = document.querySelectorAll("[data-idioma]");
-for (let i = 0; i < botonesIdioma.length; i++) {
-  botonesIdioma[i].addEventListener("click", function () {
-    elegirIdioma(botonesIdioma[i].dataset.idioma);
-  });
-}
+// Cuando la página terminó de cargar: conecta los botones y cambia los textos fijos.
+document.addEventListener("DOMContentLoaded", function () {
+  let botones = document.querySelectorAll("[data-idioma]");
+  for (let i = 0; i < botones.length; i++) {
+    botones[i].addEventListener("click", function () {
+      elegirIdioma(botones[i].dataset.idioma);
+    });
+  }
 
-// El HTML ya está en español: solo hace falta cambiarlo si se eligió inglés.
-if (obtenerIdioma() === "en") {
-  // Oculta la página mientras llegan los textos para que no se vea el cambio.
-  document.documentElement.classList.add("cargando-idioma");
-  aplicarIdioma("en");
-} else {
-  marcarBotonesIdioma("es");
-}
+  let idioma = obtenerIdioma();
+  marcarBotonesIdioma(idioma);
+
+  if (idioma === "en") {
+    // Si se eligió inglés pero todavía no hay textos guardados, los pide y recarga una vez.
+    if (localStorage.getItem("traduccionesEn") === null) {
+      elegirIdioma("en");
+      return;
+    }
+    document.documentElement.lang = "en";
+    cambiarTextos();
+    // Actualiza los textos guardados por si en.json cambió.
+    guardarTextosEn().catch(function () {});
+  }
+});
