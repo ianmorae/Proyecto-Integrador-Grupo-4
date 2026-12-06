@@ -1,18 +1,8 @@
 // Menú lateral y control de acceso según el rol del usuario.
 
 function opcionesDelRol(rol) {
-  if (rol === "Administrador") {
-    return [
-      "inicio.html",
-      "cursos.html",
-      "curso-formulario.html",
-      "revision.html",
-      "curso-detalle.html",
-      "catalogos.html",
-      "usuarios.html",
-      "reportes.html",
-      "perfil.html"
-    ];
+  if (rol === "Desarrollo Curricular") {
+    return ["inicio.html", "cursos.html", "revision.html","curso-formulario.html","curso-detalle.html", "perfil.html"];
   }
 
   if (rol === "Director de Escuela") {
