@@ -12,7 +12,7 @@ async function cargarCursoDetalle() {
     const id = parametros.get("id");
 
     if (!id) {
-      throw new Error("No se indicó el curso.");
+      throw new Error(t("No se indicó el curso."));
     }
 
     cursoActual = await pedirApi("GET", "/cursos/" + encodeURIComponent(id));
@@ -122,8 +122,8 @@ function mostrarDatosCurso() {
 
   document.getElementById("nombreCursoDetalle").textContent = curso.nombreOficial;
   document.getElementById("codigoCursoDetalle").textContent = curso.codigoDc
-    ? "El código lo genera Desarrollo Curricular"
-    : "Código: " + curso.codigo;
+    ? t("El código lo genera Desarrollo Curricular")
+    : t("Código: ") + curso.codigo;
 
   escribirDato("detalleEscuela", nombreEnCatalogo("escuelas", curso.escuela));
   escribirDato("detalleCarrera", nombreEnCatalogo("carreras", curso.carrera));
@@ -160,11 +160,11 @@ function mostrarDatosCurso() {
   escribirDato("detallePalabrasClave", curso.palabrasClave);
   escribirDato("detalleMetadata", curso.metadata);
   escribirDato("detalleFechaMetadata", curso.fechaMetadata);
-}
 
-// HU-19: muestra quién aprobó el curso y la fecha de aprobación.
-escribirDato("detalleAprobadoPor", curso.aprobadoPor);
-escribirDato("detalleFechaAprobacion", curso.fechaAprobacion);
+  // HU-19: muestra quién aprobó el curso y la fecha de aprobación.
+  escribirDato("detalleAprobadoPor", curso.aprobadoPor);
+  escribirDato("detalleFechaAprobacion", curso.fechaAprobacion);
+}
 
 // RF-52: muestra los documentos del curso con un enlace para descargarlos.
 function mostrarDocumentos() {
@@ -182,7 +182,7 @@ function mostrarDocumentos() {
     const enlace = document.createElement("a");
     enlace.href = documentos[i].contenido;
     enlace.download = documentos[i].nombre;
-    enlace.textContent = "Descargar " + documentos[i].nombre;
+    enlace.textContent = t("Descargar ") + documentos[i].nombre;
     enlace.className = "d-block mb-2";
     contenedor.appendChild(enlace);
     cantidad++;
@@ -191,7 +191,7 @@ function mostrarDocumentos() {
   if (cantidad === 0) {
     const aviso = document.createElement("p");
     aviso.className = "texto-ayuda mb-0";
-    aviso.textContent = "No hay documentos disponibles.";
+    aviso.textContent = t("No hay documentos disponibles.");
     contenedor.appendChild(aviso);
   }
 }
@@ -258,10 +258,10 @@ function configurarCambioEstado() {
 
   if (cursoActual.estado === "Activo") {
     mensaje.textContent =
-      "¿Está seguro de que desea pasar este curso a Inactivo?";
+      t("¿Está seguro de que desea pasar este curso a Inactivo?");
   } else {
     mensaje.textContent =
-      "¿Está seguro de que desea pasar este curso a Activo?";
+      t("¿Está seguro de que desea pasar este curso a Activo?");
   }
 
   botonConfirmar.addEventListener(
@@ -301,7 +301,7 @@ async function cambiarEstadoCurso() {
     // Actualiza el mensaje para el siguiente cambio.
     configurarMensajeCambioEstado();
 
-    mostrarMensaje("mensajeDetalle", "El estado del curso se cambió a " + nuevoEstado + ".", "valido");
+    mostrarMensaje("mensajeDetalle", t("El estado del curso se cambió a ") + nuevoEstado + ".", "valido");
 
   } catch (error) {
     mostrarMensaje("mensajeDetalle", error.message, "error");
@@ -316,10 +316,10 @@ function configurarMensajeCambioEstado() {
 
   if (cursoActual.estado === "Activo") {
     mensaje.textContent =
-      "¿Está seguro de que desea pasar este curso a Inactivo?";
+      t("¿Está seguro de que desea pasar este curso a Inactivo?");
   } else {
     mensaje.textContent =
-      "¿Está seguro de que desea pasar este curso a Activo?";
+      t("¿Está seguro de que desea pasar este curso a Activo?");
   }
 }
 
@@ -382,7 +382,7 @@ async function aprobarCurso() {
 
     mostrarMensaje(
       "mensajeDetalle",
-      "El curso fue aprobado correctamente.",
+      t("El curso fue aprobado correctamente."),
       "valido"
     );
 
@@ -421,7 +421,7 @@ async function publicarCurso() {
 
     mostrarMensaje(
       "mensajeDetalle",
-      "El curso fue publicado correctamente.",
+      t("El curso fue publicado correctamente."),
       "valido"
     );
 

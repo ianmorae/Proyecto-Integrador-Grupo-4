@@ -1,8 +1,18 @@
 // Menú lateral y control de acceso según el rol del usuario.
 
 function opcionesDelRol(rol) {
-  if (rol === "Desarrollo Curricular") {
-    return ["inicio.html", "cursos.html", "revision.html","curso-formulario.html","curso-detalle.html", "perfil.html"];
+  if (rol === "Administrador") {
+    return [
+      "inicio.html",
+      "cursos.html",
+      "curso-formulario.html",
+      "revision.html",
+      "curso-detalle.html",
+      "catalogos.html",
+      "usuarios.html",
+      "reportes.html",
+      "perfil.html"
+    ];
   }
 
   if (rol === "Director de Escuela") {
@@ -21,6 +31,7 @@ function opcionesDelRol(rol) {
       "inicio.html",
       "cursos.html",
       "revision.html",
+      "curso-formulario.html",
       "curso-detalle.html",
       "perfil.html"
     ];
@@ -77,7 +88,7 @@ async function verificarSesion() {
     let respuesta = await pedirApi("GET", "/sesiones/actual");
 
     if (!respuesta.usuario) {
-      throw new Error("No hay una sesión activa.");
+      throw new Error(t("No hay una sesión activa."));
     }
 
     // Actualiza la información local del usuario.
