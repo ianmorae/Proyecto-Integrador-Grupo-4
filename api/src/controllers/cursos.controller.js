@@ -278,18 +278,6 @@ async function listarPendientes(req, res) {
 async function actualizar(req, res) {
   const datos = req.body || {};
 
-    if (codigo !== '') {
-    const repetido = await Curso.findOne({
-      codigo
-    }).collation(SIN_MAYUSCULAS);
-
-    if (repetido && String(repetido._id) !== String(curso._id)) {
-      return res.status(409).json({
-        mensaje: 'El código ya existe en otro curso.'
-      });
-    }
-  }
-
   const curso = await Curso.findById(req.params.id);
 
   if (!curso) {
@@ -345,20 +333,21 @@ async function actualizar(req, res) {
 
   const codigo = combinado.codigoDc ? '' : combinado.codigo.trim();
 
+  // El código repetido se busca entre los otros cursos: el id se compara aquí,
+  // porque sanitizeFilter no deja usar $ne en la consulta.
   if (codigo !== '') {
     const repetido = await Curso.findOne({
-      codigo,
-      _id: { $ne: curso._id }
+      codigo
     }).collation(SIN_MAYUSCULAS);
 
-    if (repetido) {
+    if (repetido && String(repetido._id) !== String(curso._id)) {
       return res.status(409).json({
         mensaje: 'El código ya existe en otro curso.'
       });
     }
   }
 
-    // Actualiza únicamente los datos recibidos.
+  // Actualiza únicamente los datos recibidos.
   curso.set(datosActualizados);
 
   // HU-14: la casa certificadora se obtiene de la certificación.
