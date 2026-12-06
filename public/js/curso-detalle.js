@@ -169,6 +169,8 @@ function mostrarDatosCurso() {
   escribirDato("detalleFechaMetadata", curso.fechaMetadata);
 
   // HU-19: muestra quién aprobó el curso y la fecha de aprobación.
+  escribirDato("detalleRegistradoPor", curso.registradoPor);
+  escribirDato("detalleFechaRegistro", curso.fechaRegistro ? String(curso.fechaRegistro).slice(0, 10) : "");
   escribirDato("detalleAprobadoPor", curso.aprobadoPor);
   escribirDato("detalleFechaAprobacion", curso.fechaAprobacion);
 }
@@ -211,19 +213,7 @@ function mostrarEstadoCurso() {
 
   elementoEstado.textContent = t(cursoActual.estado);
 
-  elementoEstado.className = "badge-estado";
-
-  if (cursoActual.estado === "Inactivo") {
-    elementoEstado.classList.add("inactivo");
-  } else if (cursoActual.estado === "Aprobado") {
-    elementoEstado.classList.add("aprobado");
-  } else if (cursoActual.estado === "En producción") {
-    elementoEstado.classList.add("en-produccion");
-  } else if (cursoActual.estado === "En desarrollo") {
-    elementoEstado.classList.add("en-desarrollo");
-  } else {
-    elementoEstado.classList.add("borrador");
-  }
+  elementoEstado.className = claseEstado(cursoActual.estado);
 }
 
 // Configura el botón para cambiar el estado del curso (HU-20).

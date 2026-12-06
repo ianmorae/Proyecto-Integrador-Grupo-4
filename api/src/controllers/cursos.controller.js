@@ -173,11 +173,37 @@ async function validar(datos) {
 
 // HU-16: revisa que el curso tenga todos los campos
 // obligatorios antes de enviarlo a revisión.
+// Campos obligatorios para enviar a revisión, con el nombre que ve el usuario en el formulario.
+const CAMPOS_REVISION = {
+  escuela: 'Escuela',
+  nombreOficial: 'Nombre oficial',
+  nombrePowerCampus: 'Nombre en Power Campus',
+  periodo: 'Periodo',
+  ecommerce: 'Apertura en e-commerce',
+  tematica: 'Temática',
+  creditos: 'Créditos',
+  horasClase: 'Horas de clase',
+  horasExtraclase: 'Horas extraclase',
+  modalidad: 'Modalidad',
+  nivel: 'Nivel de complejidad',
+  metodologia: 'Metodología de aprendizaje',
+  requisitosIndispensables: 'Requisitos indispensables',
+  programa: 'Programa',
+  moneda: 'Moneda',
+  certificacion: 'Certificación',
+  competencia: 'Competencia',
+  capacidades: 'Capacidades específicas',
+  descripcionCorta: 'Descripción corta',
+  metaDescripcion: 'Meta-descripción',
+  descripcionLarga: 'Descripción larga',
+  perfilIngreso: 'Perfil de ingreso',
+  perfilSalida: 'Perfil de salida',
+  palabrasClave: 'Palabras clave',
+  metadata: 'Metadata'
+};
+
 function validarCursoCompleto(datos) {
-  const camposObligatorios = ['escuela', 'nombreOficial', 'nombrePowerCampus', 'periodo', 'ecommerce', 'tematica', 'creditos',
-    'horasClase', 'horasExtraclase','modalidad', 'nivel', 'metodologia', 'requisitosIndispensables', 'programa', 'moneda',
-    'certificacion', 'competencia', 'capacidades', 'descripcionCorta', 'metaDescripcion', 'descripcionLarga', 'perfilIngreso',
-    'perfilSalida', 'palabrasClave', 'metadata'];
+  const camposObligatorios = Object.keys(CAMPOS_REVISION);
 
   if (!datos.codigoDc && (!datos.codigo || datos.codigo.trim() === '')) {
     return 'Falta el código del curso.';
@@ -187,7 +213,7 @@ function validarCursoCompleto(datos) {
     if (datos[campo] === undefined ||
         datos[campo] === null ||
         String(datos[campo]).trim() === '') {
-      return 'Falta completar el campo: ' + campo;
+      return 'Falta completar el campo: ' + CAMPOS_REVISION[campo] + '.';
     }
   }
 
@@ -582,6 +608,8 @@ async function crear(req, res) {
     ecommerce,
     periodo,
     estado: 'Borrador',
+    registradoPor: req.session.usuario.correo,
+    fechaRegistro: new Date(),
     areaSfia,
     areaCfia,
     tematica,

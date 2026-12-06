@@ -56,6 +56,11 @@ const cursoSchema = new mongoose.Schema(
     documentoWord: { type: documentoSchema, default: undefined },
     documentoPdf: { type: documentoSchema, default: undefined },
 
+    // Registro del curso (documento de diseño): quién lo registró y cuándo.
+    // fechaRegistro es la fecha que usa el reporte histórico (RF-69).
+    registradoPor: textoOpcional,
+    fechaRegistro: { type: Date, default: Date.now },
+
     // HU-19: información de la aprobación del curso.
     aprobadoPor: textoOpcional,
     fechaAprobacion: textoOpcional,

@@ -66,10 +66,10 @@ async function generarReporte(req, res) {
   res.json({ total, porEstado, porPeriodo, porEscuela });
 }
 
-// Fecha de registro de un curso. Los cursos guardan createdAt; en los que no lo tienen,
-// la fecha sale del _id, porque MongoDB guarda ahí el momento en que se creó el documento.
+// Fecha de registro de un curso (campo fechaRegistro). En cursos viejos que no la tienen
+// se usa createdAt o, si tampoco está, el _id: MongoDB guarda ahí el momento en que se creó el documento.
 function fechaRegistro(curso) {
-  return curso.createdAt || curso._id.getTimestamp();
+  return curso.fechaRegistro || curso.createdAt || curso._id.getTimestamp();
 }
 
 // Un año válido: cuatro dígitos.
@@ -122,7 +122,7 @@ async function generarHistorico(req, res) {
   if (carrera) {
     filtro.carrera = String(carrera);
   }
-  const cursos = await Curso.find(filtro).select('carrera createdAt');
+  const cursos = await Curso.find(filtro).select('carrera fechaRegistro createdAt');
 
   // 4. Se cuentan los cursos de cada año, de cada mes y de cada carrera.
   const porAnio = {};
