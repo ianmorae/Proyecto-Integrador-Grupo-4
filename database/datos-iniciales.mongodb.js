@@ -159,6 +159,19 @@ db.nivelesComplejidad.insertMany([
 db.areasSfia.deleteMany({});
 db.areasCfia.deleteMany({});
 
+// Notificaciones de pruebas anteriores (sus cursos se vuelven a crear)
+db.notificaciones.deleteMany({});
+
+// Roles del sistema (RF-14). La API también los crea al iniciar si faltan.
+db.roles.deleteMany({});
+db.roles.insertMany([
+  { nombre: 'Administrador' },
+  { nombre: 'Rectoría' },
+  { nombre: 'Vicerrectoría' },
+  { nombre: 'Director de Escuela' },
+  { nombre: 'Desarrollo Curricular' }
+]);
+
 // Cursos
 db.cursos.deleteMany({});
 db.cursos.insertMany([
@@ -176,6 +189,8 @@ db.cursos.insertMany([
     areaCfia: '',
     tematica: '1',
     fechaModificacion: '2026-11-20',
+    registradoPor: 'arojas@ucenfotec.ac.cr',
+    fechaRegistro: new Date('2026-11-20T12:00:00'),
     createdAt: new Date('2026-11-20T12:00:00'),
     creditos: 3,
     horasClase: 20,
@@ -215,6 +230,8 @@ db.cursos.insertMany([
     areaCfia: '',
     tematica: '1',
     fechaModificacion: '2026-11-20',
+    registradoPor: 'arojas@ucenfotec.ac.cr',
+    fechaRegistro: new Date('2026-11-20T12:00:00'),
     createdAt: new Date('2026-11-20T12:00:00'),
     creditos: 3,
     horasClase: 20,
@@ -254,6 +271,8 @@ db.cursos.insertMany([
     areaCfia: '',
     tematica: '2',
     fechaModificacion: '2026-11-20',
+    registradoPor: 'arojas@ucenfotec.ac.cr',
+    fechaRegistro: new Date('2026-11-20T12:00:00'),
     createdAt: new Date('2026-11-20T12:00:00'),
     creditos: 3,
     horasClase: 20,
@@ -284,6 +303,7 @@ db.cursos.insertMany([
 // Cursos de años anteriores, para el reporte histórico (RF-69).
 // createdAt es la fecha en que se registró cada curso: el reporte cuenta por año y por mes con ella.
 function cursoHistorico(codigo, nombreOficial, escuela, carrera, periodo, estado, fecha) {
+  // Los cursos de ESC-02 los registró el Administrador; los demás, la directora Ana Rojas.
   const curso = {
     escuela,
     carrera,
@@ -302,6 +322,8 @@ function cursoHistorico(codigo, nombreOficial, escuela, carrera, periodo, estado
     horasExtraclase: 10,
     totalHoras: 30,
     fechaModificacion: fecha,
+    registradoPor: escuela === 'ESC-02' ? 'admin@ucenfotec.ac.cr' : 'arojas@ucenfotec.ac.cr',
+    fechaRegistro: new Date(fecha + 'T12:00:00'),
     createdAt: new Date(fecha + 'T12:00:00'),
     updatedAt: new Date(fecha + 'T12:00:00')
   };
@@ -334,5 +356,5 @@ db.cursos.insertMany([
 ]);
 
 // Muestra cuántos documentos quedaron en cada colección.
-['usuarios', 'escuelas', 'carreras', 'casasCertificadoras', 'certificaciones', 'tematicas', 'metodologias', 'nivelesComplejidad', 'cursos']
+['usuarios', 'roles', 'escuelas', 'carreras', 'casasCertificadoras', 'certificaciones', 'tematicas', 'metodologias', 'nivelesComplejidad', 'cursos']
   .map((nombre) => nombre + ': ' + db.getCollection(nombre).countDocuments());

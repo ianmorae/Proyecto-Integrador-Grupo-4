@@ -142,6 +142,7 @@
   "detalle.esta_seguro_de_que_desea": "¿Está seguro de que desea aprobar este curso?",
   "detalle.esta_seguro_de_que_desea_2": "¿Está seguro de que desea publicar este curso?",
   "detalle.fecha": "Fecha",
+  "detalle.fecha_de_registro": "Fecha de registro",
   "detalle.horas_clase": "Horas clase",
   "detalle.horas_extraclase": "Horas extraclase",
   "detalle.indispensables": "Indispensables",
@@ -158,6 +159,8 @@
   "detalle.programa_y_certificacion": "Programa y certificación",
   "detalle.publicar": "Publicar",
   "detalle.publicar_curso": "Publicar curso",
+  "detalle.registrado_por": "Registrado por",
+  "detalle.registro_y_aprobacion": "Registro y aprobación",
   "detalle.requisitos": "Requisitos",
   "detalle.titulo_pagina": "Detalle del curso | Sistema de Gestión Curricular",
   "detalle.volver_a_cursos": "Volver a cursos",
@@ -284,5 +287,6 @@
   "usuarios.selecciona_el_avatar_que_identificara": "Selecciona el avatar que identificará tu cuenta.",
   "usuarios.sexo_obligatorio": "Sexo *",
   "usuarios.titulo_pagina": "Usuarios | Sistema de Gestión Curricular",
-  "usuarios.usuarios": "Usuarios"
+  "usuarios.usuarios": "Usuarios",
+  "inicio.resumen_de_cursos": "Resumen de cursos por estado"
 }

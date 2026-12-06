@@ -471,5 +471,11 @@
   "Femenino": "Female",
   "Masculino": "Male",
   "Prefiere no decirlo": "Prefers not to say",
-  "catalogos.buscar_certificacion": "Search by code, name or certifying body"
+  "catalogos.buscar_certificacion": "Search by code, name or certifying body",
+  "detalle.registro_y_aprobacion": "Registration and approval",
+  "detalle.registrado_por": "Registered by",
+  "detalle.fecha_de_registro": "Registration date",
+  "inicio.resumen_de_cursos": "Course summary by status",
+  "No se pudo cargar el resumen de cursos.": "The course summary could not be loaded.",
+  "Rol no válido": "Invalid role"
 }

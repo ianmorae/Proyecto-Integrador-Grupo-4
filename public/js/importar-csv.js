@@ -103,7 +103,7 @@ async function importarCsv(evento) {
 
   // Desactiva el botón mientras la API revisa el archivo.
   boton.disabled = true;
-  boton.textContent = t("Importando…");
+  mostrarEspera(boton, t("Importando…"));
 
   try {
     let contenido = await leerTextoCsv(archivo);

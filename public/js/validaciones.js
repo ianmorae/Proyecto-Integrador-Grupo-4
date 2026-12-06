@@ -340,11 +340,25 @@ function agregarEventosBlur(ids) {
   }
 }
 
+// Muestra un mensaje del sistema como alerta de Bootstrap: roja si es un error y verde si salió bien.
+// tipo: "error" o "valido". Nunca se usan las alertas del navegador.
 function mostrarMensaje(id, texto, tipo) {
   let mensaje = document.getElementById(id);
   mensaje.textContent = texto;
-  mensaje.classList.remove("oculto", "error", "valido");
-  mensaje.classList.add(tipo);
+  mensaje.classList.remove("oculto", "error", "valido", "alert-danger", "alert-success");
+  mensaje.classList.add("alert", tipo, tipo === "error" ? "alert-danger" : "alert-success");
+  mensaje.setAttribute("role", tipo === "error" ? "alert" : "status");
+}
+
+// Muestra un spinner de Bootstrap en un botón mientras se espera una respuesta.
+function mostrarEspera(boton, texto) {
+  let spinner = document.createElement("span");
+
+  spinner.className = "spinner-border spinner-border-sm me-2";
+  spinner.setAttribute("aria-hidden", "true");
+  boton.textContent = "";
+  boton.appendChild(spinner);
+  boton.appendChild(document.createTextNode(texto));
 }
 
 function ocultarMensaje(id) {

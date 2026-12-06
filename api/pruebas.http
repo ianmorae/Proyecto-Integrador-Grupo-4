@@ -2184,3 +2184,37 @@ DELETE {{api}}/sesiones/actual
 
 ### 278. Lab 17: los avisos piden sesión, debe responder 401
 GET {{api}}/eventos
+
+### 279. Roles: piden sesión, debe responder 401
+GET {{api}}/roles
+
+### 280. Iniciar sesión como Desarrollo Curricular
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "arojas@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### 281. Roles: listar los roles guardados en la colección roles, debe responder 200
+GET {{api}}/roles
+
+### 282. Cursos: al registrar se guarda quién lo registró y la fecha, debe responder 201
+# La respuesta trae registradoPor (correo de la sesión) y fechaRegistro.
+POST {{api}}/cursos
+Content-Type: application/json
+
+{
+  "escuela": "ESC-01",
+  "codigo": "",
+  "codigoDc": true,
+  "nombreOficial": "Curso para probar el registro",
+  "nombrePowerCampus": "Curso para probar el registro",
+  "ecommerce": "No",
+  "periodo": "I cuatrimestre",
+  "tematica": "1"
+}
+
+### 283. Cerrar la sesión
+DELETE {{api}}/sesiones/actual

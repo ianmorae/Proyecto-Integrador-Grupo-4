@@ -49,7 +49,7 @@ async function pedirSugerencia(campo, boton, idMensaje) {
 
   // Desactiva el botón mientras espera, para no pedir dos veces.
   boton.disabled = true;
-  boton.textContent = t("Pidiendo propuesta…");
+  mostrarEspera(boton, t("Pidiendo propuesta…"));
 
   try {
     let resultado = await pedirApi("POST", "/sugerencias", {
