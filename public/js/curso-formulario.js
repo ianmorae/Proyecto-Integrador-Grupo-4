@@ -245,7 +245,7 @@ function numeroCampo(id) {
   return Number(valor);
 }
 
-async function crearCurso(estadoPorDefecto) {
+async function crearCurso() {
   return {
     escuela: valorCampo("escuela"),
     carrera: valorCampo("carrera"),
@@ -459,7 +459,7 @@ async function registrarCurso(campos, modo) {
       return;
     }
 
-    let curso = await crearCurso("Borrador");
+    let curso = await crearCurso();
 
     // No se envían documentos vacíos al editar.
     if (!curso.documentoWord) {
