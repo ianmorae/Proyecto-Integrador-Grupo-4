@@ -23,6 +23,7 @@ async function cargarCursoDetalle() {
     mostrarEstadoCurso();
     configurarCambioEstado();
     configurarAccionesRevision();
+    await configurarEdicionCurso();
 
   } catch (error) {
     mostrarMensaje("mensajeDetalle", error.message, "error");
@@ -39,6 +40,61 @@ async function cargarCatalogosDetalle() {
   for (let i = 0; i < rutas.length; i++) {
     catalogosDetalle[rutas[i]] = await pedirApi("GET", "/" + rutas[i]);
   }
+}
+
+// HU-18: configura el botón Editar según el rol y el estado del curso.
+async function configurarEdicionCurso() {
+  const sesion = obtenerSesion();
+  const botonEditar = document.getElementById("btnEditarCurso");
+
+  let puedeEditar = false;
+
+  if (sesion && sesion.rol === "Administrador") {
+    puedeEditar = true;
+  }
+
+  if (
+    sesion &&
+    sesion.rol === "Desarrollo Curricular" &&
+    cursoActual.estado === "En desarrollo"
+  ) {
+    puedeEditar = true;
+  }
+
+  if (
+    sesion &&
+    sesion.rol === "Director de Escuela" &&
+    cursoActual.estado === "Borrador"
+  ) {
+    const escuelas = await pedirApi("GET", "/escuelas");
+
+    const correo = (
+      sesion.correo || sesion.correoInstitucional || ""
+    ).toLowerCase();
+
+    for (let i = 0; i < escuelas.length; i++) {
+      if (
+        String(escuelas[i].codigo) === String(cursoActual.escuela) &&
+        escuelas[i].director.toLowerCase() === correo
+      ) {
+        puedeEditar = true;
+        break;
+      }
+    }
+  }
+
+  if (!puedeEditar) {
+    botonEditar.classList.add("oculto");
+    return;
+  }
+
+  botonEditar.classList.remove("oculto");
+
+  botonEditar.addEventListener("click", function () {
+    window.location.href =
+      "curso-formulario.html?id=" +
+      encodeURIComponent(cursoActual._id);
+  });
 }
 
 // Devuelve el nombre de un registro del catálogo a partir de su código.
@@ -105,6 +161,10 @@ function mostrarDatosCurso() {
   escribirDato("detalleMetadata", curso.metadata);
   escribirDato("detalleFechaMetadata", curso.fechaMetadata);
 }
+
+// HU-19: muestra quién aprobó el curso y la fecha de aprobación.
+escribirDato("detalleAprobadoPor", curso.aprobadoPor);
+escribirDato("detalleFechaAprobacion", curso.fechaAprobacion);
 
 // RF-52: muestra los documentos del curso con un enlace para descargarlos.
 function mostrarDocumentos() {
@@ -327,6 +387,12 @@ async function aprobarCurso() {
     );
 
   } catch (error) {
+    const modal = bootstrap.Modal.getInstance(
+      document.getElementById("modalAprobar")
+     );
+     if (modal) {
+      modal.hide();
+    }
     mostrarMensaje("mensajeDetalle", error.message, "error");
   }
 }
@@ -360,9 +426,16 @@ async function publicarCurso() {
     );
 
   } catch (error) {
+    const modal = bootstrap.Modal.getInstance(
+      document.getElementById("modalPublicar")
+    );
+
+    if (modal) {
+      modal.hide();
+    }
+
     mostrarMensaje("mensajeDetalle", error.message, "error");
   }
 }
-
 // Inicia la consulta del curso.
 cargarCursoDetalle();
