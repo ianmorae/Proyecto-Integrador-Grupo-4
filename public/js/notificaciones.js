@@ -171,11 +171,18 @@ async function activarNotificaciones() {
   actualizarBotonActivar();
 }
 
+// La conexión de avisos abierta, o null si esta pestaña no está escuchando.
+let conexionAvisos = null;
+
 // Abre la conexión de avisos con la API. Si se corta, EventSource se vuelve a conectar solo.
 function escucharAvisos() {
-  const avisos = new EventSource(URL_API + "/eventos", { withCredentials: true });
+  if (conexionAvisos !== null) {
+    return;
+  }
 
-  avisos.addEventListener("notificacion", function (evento) {
+  conexionAvisos = new EventSource(URL_API + "/eventos", { withCredentials: true });
+
+  conexionAvisos.addEventListener("notificacion", function (evento) {
     const datos = JSON.parse(evento.data);
 
     cargarNotificaciones();
@@ -183,9 +190,38 @@ function escucharAvisos() {
   });
 }
 
+// Cierra la conexión de avisos.
+function dejarDeEscuchar() {
+  if (conexionAvisos !== null) {
+    conexionAvisos.close();
+    conexionAvisos = null;
+  }
+}
+
+// El navegador solo deja 6 conexiones abiertas a la vez con la API. Si cada pestaña
+// mantuviera la suya, con varias pestañas abiertas las demás peticiones se quedarían esperando.
+// Por eso solo escucha la pestaña que se está viendo; al volver a ella se pone al día.
+document.addEventListener("visibilitychange", function () {
+  if (obtenerSesion() === null) {
+    return;
+  }
+
+  if (document.hidden) {
+    dejarDeEscuchar();
+  } else {
+    cargarNotificaciones();
+    escucharAvisos();
+  }
+});
+
+window.addEventListener("pagehide", dejarDeEscuchar);
+
 // Inicia la campana solo si hay una sesión abierta.
 if (obtenerSesion() !== null) {
   crearCampana();
   cargarNotificaciones();
-  escucharAvisos();
+
+  if (!document.hidden) {
+    escucharAvisos();
+  }
 }
