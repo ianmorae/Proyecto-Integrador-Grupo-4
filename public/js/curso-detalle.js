@@ -226,8 +226,9 @@ function mostrarEstadoCurso() {
   }
 }
 
-// Configura el botón para desactivar el curso (HU-20).
-// Cualquier curso que no esté Inactivo se puede pasar a Inactivo, sin eliminarlo.
+// Configura el botón para cambiar el estado del curso (HU-20).
+// Un curso que no está Inactivo se puede pasar a Inactivo, sin eliminarlo.
+// Un curso Inactivo se puede reactivar: vuelve al estado que tenía antes.
 function configurarCambioEstado() {
   const botonCambiar = document.querySelector(
     '[data-bs-target="#modalInactivar"]'
@@ -237,25 +238,29 @@ function configurarCambioEstado() {
     "btnConfirmarInactivar"
   );
 
-  if (!puede("cursos:inactivar") || cursoActual.estado === "Inactivo") {
-    botonCambiar.classList.add("oculto");
+  const mensaje = document.getElementById("mensajeCambioEstado");
+
+  if (cursoActual.estado === "Inactivo" && puede("cursos:reactivar")) {
+    mensaje.textContent = t("¿Desea reactivar este curso? Volverá al estado ") +
+      (cursoActual.estadoAnterior || "Borrador") + ".";
+    // onclick (y no addEventListener) para que el botón tenga una sola acción a la vez.
+    botonConfirmar.onclick = reactivarCurso;
+    botonCambiar.classList.remove("oculto");
     return;
   }
 
-  botonCambiar.classList.remove("oculto");
+  if (cursoActual.estado !== "Inactivo" && puede("cursos:inactivar")) {
+    mensaje.textContent = t("¿Está seguro de que desea pasar este curso a Inactivo?");
+    botonConfirmar.onclick = cambiarEstadoCurso;
+    botonCambiar.classList.remove("oculto");
+    return;
+  }
 
-  document.getElementById("mensajeCambioEstado").textContent =
-    t("¿Está seguro de que desea pasar este curso a Inactivo?");
-
-  botonConfirmar.addEventListener(
-    "click",
-    cambiarEstadoCurso
-  );
+  botonCambiar.classList.add("oculto");
 }
 
-// Envía la solicitud para pasar el curso a Inactivo.
-async function cambiarEstadoCurso() {
-  // Cierra el modal; el resultado se muestra en la página.
+// Cierra el modal de cambio de estado; el resultado se muestra en la página.
+function cerrarModalEstado() {
   const modal = bootstrap.Modal.getInstance(
     document.getElementById("modalInactivar")
   );
@@ -263,6 +268,11 @@ async function cambiarEstadoCurso() {
   if (modal) {
     modal.hide();
   }
+}
+
+// Envía la solicitud para pasar el curso a Inactivo.
+async function cambiarEstadoCurso() {
+  cerrarModalEstado();
 
   try {
     await pedirApi(
@@ -271,18 +281,43 @@ async function cambiarEstadoCurso() {
       { estado: "Inactivo" }
     );
 
-    // Actualiza el curso mostrado y quita los botones que ya no aplican.
+    // El curso recuerda su estado anterior, para poder reactivarlo.
+    cursoActual.estadoAnterior = cursoActual.estado;
     cursoActual.estado = "Inactivo";
-
-    mostrarEstadoCurso();
-    configurarCambioEstado();
-    configurarAccionesRevision();
+    actualizarEstadoEnPantalla();
 
     mostrarMensaje("mensajeDetalle", t("El estado del curso se cambió a ") + "Inactivo.", "valido");
 
   } catch (error) {
     mostrarMensaje("mensajeDetalle", error.message, "error");
   }
+}
+
+// Envía la solicitud para reactivar el curso.
+async function reactivarCurso() {
+  cerrarModalEstado();
+
+  try {
+    const respuesta = await pedirApi(
+      "PATCH",
+      "/cursos/" + encodeURIComponent(cursoActual._id) + "/reactivar"
+    );
+
+    cursoActual = respuesta.curso;
+    actualizarEstadoEnPantalla();
+
+    mostrarMensaje("mensajeDetalle", t("El curso se reactivó y volvió a ") + cursoActual.estado + ".", "valido");
+
+  } catch (error) {
+    mostrarMensaje("mensajeDetalle", error.message, "error");
+  }
+}
+
+// Muestra el estado nuevo y los botones que le corresponden.
+function actualizarEstadoEnPantalla() {
+  mostrarEstadoCurso();
+  configurarCambioEstado();
+  configurarAccionesRevision();
 }
 
 

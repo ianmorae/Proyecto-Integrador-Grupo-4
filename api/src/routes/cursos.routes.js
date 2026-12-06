@@ -54,11 +54,18 @@ router.patch(
   controlador.publicar
 );
 
-// HU-20: cambiar entre Activo e Inactivo.
+// HU-20: pasar un curso a Inactivo.
 router.patch(
   '/:id/estado',
   requierePermiso('cursos:inactivar'),
   controlador.cambiarEstado
+);
+
+// HU-20: reactivar un curso Inactivo.
+router.patch(
+  '/:id/reactivar',
+  requierePermiso('cursos:reactivar'),
+  controlador.reactivar
 );
 
 module.exports = router;

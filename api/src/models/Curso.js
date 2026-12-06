@@ -58,7 +58,10 @@ const cursoSchema = new mongoose.Schema(
 
     // HU-19: información de la aprobación del curso.
     aprobadoPor: textoOpcional,
-    fechaAprobacion: textoOpcional
+    fechaAprobacion: textoOpcional,
+
+    // HU-20: estado que tenía el curso antes de pasar a Inactivo, para reactivarlo.
+    estadoAnterior: textoOpcional
   },
   { timestamps: true }
 );

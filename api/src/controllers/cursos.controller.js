@@ -666,6 +666,8 @@ async function cambiarEstado(req, res) {
     }
   }
 
+  // Guarda el estado que tenía, para poder reactivarlo después.
+  curso.estadoAnterior = curso.estado;
   curso.estado = estado;
   curso.fechaModificacion = fechaDeHoy();
   await curso.save();
@@ -676,4 +678,45 @@ async function cambiarEstado(req, res) {
   });
 }
 
-module.exports = {listar, obtener, crear, actualizar, listarPendientes, enviarRevision, aprobar, publicar, cambiarEstado};
+// HU-20: reactiva un curso Inactivo; vuelve al estado que tenía antes de inactivarse.
+async function reactivar(req, res) {
+  const curso = await Curso.findById(req.params.id);
+
+  if (!curso) {
+    return res.status(404).json({
+      mensaje: 'El curso no existe.'
+    });
+  }
+
+  if (curso.estado !== 'Inactivo') {
+    return res.status(400).json({
+      mensaje: 'Solo se puede reactivar un curso Inactivo.'
+    });
+  }
+
+  const usuario = req.session.usuario;
+
+  // El Director solamente puede reactivar cursos de su escuela.
+  if (usuario.rol === 'Director de Escuela') {
+    const propias = await escuelasDelDirector(usuario);
+
+    if (!propias.includes(curso.escuela)) {
+      return res.status(403).json({
+        mensaje: 'No tienes permiso para modificar este curso.'
+      });
+    }
+  }
+
+  // Un curso inactivado antes de guardar su estado anterior vuelve a Borrador.
+  curso.estado = curso.estadoAnterior || 'Borrador';
+  curso.estadoAnterior = '';
+  curso.fechaModificacion = fechaDeHoy();
+  await curso.save();
+
+  res.json({
+    mensaje: 'El curso se reactivó y volvió a ' + curso.estado + '.',
+    curso
+  });
+}
+
+module.exports = {listar, obtener, crear, actualizar, listarPendientes, enviarRevision, aprobar, publicar, cambiarEstado, reactivar};
