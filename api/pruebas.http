@@ -2040,3 +2040,42 @@ PATCH {{api}}/notificaciones/leidas
 Content-Type: application/json
 
 {}
+
+### HU-18: Iniciar sesión como Desarrollo Curricular
+POST {{api}}/sesiones/login
+Content-Type: application/json
+
+{
+  "correo": "cvargas@ucenfotec.ac.cr",
+  "contrasena": "Cenfo2026A"
+}
+
+### HU-18: Consultar cursos pendientes de revisión
+GET {{api}}/cursos/pendientes/revision
+
+### HU-18: Consultar un curso para editarlo
+# Sustituir el identificador por uno existente.
+GET {{api}}/cursos/ID_DEL_CURSO
+
+### HU-18: Actualizar un curso en revisión
+# Sustituir el identificador por uno existente.
+PUT {{api}}/cursos/ID_DEL_CURSO
+Content-Type: application/json
+
+{
+  "nombreOficial": "Curso actualizado durante la revisión"
+}
+
+### HU-19: Aprobar un curso
+# Utilizar un curso En desarrollo que tenga un código asignado.
+PATCH {{api}}/cursos/ID_DEL_CURSO/aprobar
+Content-Type: application/json
+
+{}
+
+### HU-19: Publicar un curso aprobado
+# Utilizar el identificador de un curso Aprobado.
+PATCH {{api}}/cursos/ID_DEL_CURSO/publicar
+Content-Type: application/json
+
+{}
